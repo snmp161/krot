@@ -368,9 +368,9 @@ Hinweise:
   für 1.5 sollten daher Profile ohne diese Tags bevorzugt werden.
 - Der Client muss AmneziaWG 1.5 oder neuer unterstützen.
 - Bei einem langen `I1` passt die Konfiguration möglicherweise nicht in einen
-  QR-Code: `--qr` endet dann mit Code `3` (der Client wurde bereits hinzugefügt
-  und die Konfiguration ausgegeben). Übertragen Sie die Konfiguration als Datei
-  oder verwenden Sie `--amnezia-key`.
+  QR-Code: `--qr` endet dann mit Code `3`, bevor der Client hinzugefügt wird, und gibt
+  nichts aus. Kürzen Sie `I1` oder führen Sie den Befehl ohne `--qr` erneut aus, um die
+  Konfiguration als Datei zu übertragen oder `--amnezia-key` zu verwenden.
 
 ### JSON
 

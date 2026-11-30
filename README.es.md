@@ -379,9 +379,9 @@ Notas:
   usar perfiles sin ellas.
 - El cliente debe soportar AmneziaWG 1.5 o más reciente.
 - Con un `I1` largo, la configuración puede no caber en un código QR:
-  `--qr` entonces sale con código `3` (el cliente ya está añadido y la
-  configuración ya está impresa). Transfiere la configuración como archivo
-  o usa `--amnezia-key`.
+  `--qr` entonces sale con código `3` antes de añadir el cliente y no imprime nada.
+  Acorta `I1` o vuelve a ejecutar el comando sin `--qr` para transferir la
+  configuración como archivo o usar `--amnezia-key`.
 
 ### JSON
 

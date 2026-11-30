@@ -373,9 +373,9 @@ Remarques :
   depuis 0.2.15 ; pour 1.5, privilégiez donc les profils qui ne les utilisent pas.
 - Le client doit prendre en charge AmneziaWG 1.5 ou une version plus récente.
 - Avec un `I1` long, la configuration peut ne pas tenir dans un code QR : `--qr`
-  quitte alors avec le code `3` (le client est déjà ajouté et la configuration est
-  affichée). Transférez la configuration sous forme de fichier ou utilisez
-  `--amnezia-key`.
+  quitte alors avec le code `3` avant d’ajouter le client et n’affiche rien. Raccourcissez
+  `I1` ou relancez la commande sans `--qr` pour transférer la configuration sous forme
+  de fichier ou utiliser `--amnezia-key`.
 
 ### JSON
 

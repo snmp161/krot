@@ -341,9 +341,9 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
   （由 `sip` profile 產生）自 0.2.15 起受 amneziawg-go 支援，因此 1.5
   建議使用不含這些標籤的 profile。
 - 客戶端必須支援 AmneziaWG 1.5 或更新版本。
-- 使用較長的 `I1` 時，設定檔可能無法放入 QR Code：`--qr` 將以結束碼 `3`
-  結束（客戶端已新增且設定檔已顯示）。請以檔案傳送設定檔或使用
-  `--amnezia-key`。
+- 使用較長的 `I1` 時，設定檔可能無法放入 QR Code：`--qr` 將在新增客戶端前以結束碼 `3`
+  結束，且不會輸出任何內容。請縮短 `I1`，或在不使用 `--qr` 的情況下重新執行，
+  以透過檔案傳送設定檔或使用 `--amnezia-key`。
 
 ### JSON
 

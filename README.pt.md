@@ -376,9 +376,9 @@ Notas:
   amneziawg-go desde 0.2.15, portanto para 1.5 prefira perfis sem elas.
 - O cliente deve suportar AmneziaWG 1.5 ou mais recente.
 - Com um `I1` longo, a configuração pode não caber em um código QR:
-  `--qr` então sai com código `3` (o cliente já foi adicionado e a
-  configuração já foi impressa). Transfira a configuração como arquivo ou
-  use `--amnezia-key`.
+  `--qr` então sai com código `3` antes de adicionar o cliente e não imprime nada.
+  Encurte o `I1` ou execute novamente sem `--qr` para transferir a configuração
+  como arquivo ou usar `--amnezia-key`.
 
 ### JSON
 
