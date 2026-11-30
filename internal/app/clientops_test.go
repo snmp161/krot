@@ -1,7 +1,6 @@
 package app
 
 import (
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -183,22 +182,24 @@ func TestUnlockClient(t *testing.T) {
 		e.fake.Calls = nil
 		cfg := conf.Parse([]byte(e.read(path)))
 		p, _ := cfg.PeerByID("phone-sergei")
-		var pskFile string
 		e.fake.Handler = func(c execx.Call) *execx.Response {
 			if i := slices.Index(c.Args, "preshared-key"); i >= 0 {
-				pskFile = c.Args[i+1]
-				st, err := os.Stat(pskFile)
-				b, _ := os.ReadFile(pskFile)
-				if err != nil || st.Mode().Perm() != 0o600 || strings.TrimSpace(string(b)) != p.PresharedKey() {
-					t.Errorf("psk file: %v %v %q", st, err, b)
+				if got := c.Args[i+1]; got != "/dev/stdin" {
+					t.Errorf("preshared-key path = %q; want /dev/stdin", got)
+				}
+				if c.Stdin != p.PresharedKey()+"\n" {
+					t.Errorf("stdin does not match the configured PSK")
 				}
 			}
 			return nil
 		}
 		e.mustRun(0, "--unlock-client", "--interface", "awg0", "--id", "phone-sergei")
-		want := "awg set awg0 peer " + p.PublicKey() + " allowed-ips 10.8.0.2/32,fd00:8::2/128 preshared-key " + pskFile
-		if pskFile == "" || !e.called(want) || e.exists(pskFile) {
-			t.Fatalf("want %q (file removed), calls %q", want, e.fake.CommandLines())
+		want := "awg set awg0 peer " + p.PublicKey() + " allowed-ips 10.8.0.2/32,fd00:8::2/128 preshared-key /dev/stdin"
+		if !e.called(want) {
+			t.Fatalf("want %q, calls %q", want, e.fake.CommandLines())
+		}
+		if strings.Contains(strings.Join(e.fake.CommandLines(), "\n"), p.PresharedKey()) {
+			t.Fatal("PSK leaked into a command line")
 		}
 		if e.read(path) != fixture(t, "awg0_two_clients.conf") {
 			t.Fatal("lock+unlock must restore the original config")

@@ -14,6 +14,11 @@ func TestOS(t *testing.T) {
 	if err != nil || string(res.Stdout) != "hello world\n" || res.ExitCode != 0 {
 		t.Fatalf("echo: %+v, %v", res, err)
 	}
+	// /dev/stdin должен читать переданное содержимое, как при wg preshared-key.
+	res, err = r.RunWithStdin("sh", "psk\n", "-c", "cat /dev/stdin")
+	if err != nil || string(res.Stdout) != "psk\n" {
+		t.Fatalf("stdin: %+v, %v", res, err)
+	}
 	res, err = r.Run("sh", "-c", "echo out; echo err >&2; exit 3")
 	if err == nil || res.ExitCode != 3 || string(res.Stdout) != "out\n" || string(res.Stderr) != "err\n" {
 		t.Fatalf("exit 3: %+v, %v", res, err)
@@ -115,6 +120,22 @@ func TestFakeHandler(t *testing.T) {
 	}
 	if got := f.Calls[0]; got.Name != "awg" || !slices.Equal(got.Args, []string{"set", "awg0"}) {
 		t.Fatalf("call = %+v", got)
+	}
+}
+
+// SPEC 6.5, 8.2: фейк записывает stdin, не включая его содержимое в командную строку.
+func TestFakeStdin(t *testing.T) {
+	f := &Fake{}
+	var r Runner = f
+	if _, err := r.RunWithStdin("wg", "secret\n", "set", "wg0"); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.Calls) != 1 {
+		t.Fatalf("calls = %d; want 1", len(f.Calls))
+	}
+	got := f.Calls[0]
+	if got.Stdin != "secret\n" || got.String() != "wg set wg0" {
+		t.Fatalf("call = %+v; command line = %q", got, got.String())
 	}
 }
 

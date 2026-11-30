@@ -1,7 +1,6 @@
 package app
 
 import (
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -108,27 +107,22 @@ func checkClient(t *testing.T, server *conf.Config, client *conf.Config, id stri
 func TestAddClientLive(t *testing.T) {
 	e := newEnv(t)
 	path := setupAWG0(t, e, true)
-	var pskFile string
 	e.fake.Handler = func(c execx.Call) *execx.Response {
 		if c.Name != "awg" || len(c.Args) < 2 || c.Args[0] != "set" {
 			return nil
 		}
-		// PSK передаётся через временный файл 0600 (SPEC 6.5 п.5).
+		// PSK передаётся через /dev/stdin и не попадает в аргументы (SPEC 6.5 п.5).
 		i := slices.Index(c.Args, "preshared-key")
 		if i < 0 {
 			t.Errorf("no preshared-key in %q", c.String())
 			return nil
 		}
-		pskFile = c.Args[i+1]
-		st, err := os.Stat(pskFile)
-		if err != nil || st.Mode().Perm() != 0o600 {
-			t.Errorf("psk file %s: %v %v", pskFile, st, err)
-			return nil
+		if got := c.Args[i+1]; got != "/dev/stdin" {
+			t.Errorf("preshared-key path = %q; want /dev/stdin", got)
 		}
-		b, _ := os.ReadFile(pskFile)
 		cfg := conf.Parse([]byte(e.read(path)))
-		if p, ok := cfg.PeerByID("tablet"); !ok || strings.TrimSpace(string(b)) != p.PresharedKey() {
-			t.Errorf("psk file content %q does not match config", b)
+		if p, ok := cfg.PeerByID("tablet"); !ok || c.Stdin != p.PresharedKey()+"\n" {
+			t.Errorf("stdin does not match the configured PSK")
 		}
 		return nil
 	}
@@ -138,12 +132,12 @@ func TestAddClientLive(t *testing.T) {
 		[]string{"10.8.0.4/32", "fd00:8::3/128"}, "vpn.example.com:51820", "0.0.0.0/0,::/0", true)
 
 	sp, _ := server.PeerByID("tablet")
-	want := "awg set awg0 peer " + sp.PublicKey() + " allowed-ips 10.8.0.4/32,fd00:8::3/128 preshared-key " + pskFile
+	want := "awg set awg0 peer " + sp.PublicKey() + " allowed-ips 10.8.0.4/32,fd00:8::3/128 preshared-key /dev/stdin"
 	if !e.called(want) {
 		t.Fatalf("live call missing: want %q, calls %q", want, e.fake.CommandLines())
 	}
-	if pskFile == "" || e.exists(pskFile) {
-		t.Fatalf("psk temp file %q not removed", pskFile)
+	if strings.Contains(strings.Join(e.fake.CommandLines(), "\n"), sp.PresharedKey()) {
+		t.Fatal("PSK leaked into a command line")
 	}
 	assertOnlyPeerOps(t, e, "awg", "awg0")
 	golden(t, "add_client_live.golden", e.stdout.String())
