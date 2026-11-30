@@ -301,7 +301,7 @@ func TestAddClientEndpoint(t *testing.T) {
 	}
 }
 
-// SPEC 6.5 п.7: --qr — QR-код после конфига; не помещается — конфиг выводится, затем код 3.
+// SPEC 6.5: --qr — QR-код после конфига; переполнение — код 3 до каких-либо изменений.
 func TestAddClientQR(t *testing.T) {
 	e := newEnv(t)
 	setupAWG0(t, e, false)
@@ -315,12 +315,28 @@ func TestAddClientQR(t *testing.T) {
 	path := e.awgConf("awg0")
 	big := strings.Replace(fixture(t, "create_awg_i1.golden"), "<b 0xf6ab3267fa><r 16>", "<b 0x"+strings.Repeat("ab", 1500)+">", 1)
 	e.write(path, big)
+	e.fake.On("awg show interfaces", "awg0\n")
 	e.mustRun(errs.Invalid, "--add-client", "--interface", "awg0", "--id", "q2", "--allowed-ips", "0.0.0.0/0", "--qr")
-	if !strings.Contains(e.stdout.String(), "[Peer]") || !strings.Contains(e.stderr.String(), "config too large for QR") {
+	if e.stdout.Len() != 0 || !strings.Contains(e.stderr.String(), "config too large for QR") {
 		t.Fatalf("stdout %q\nstderr %q", e.stdout, e.stderr)
 	}
+	if got := e.read(path); got != big {
+		t.Fatal("server config changed after QR validation failure")
+	}
+	if _, ok := conf.Parse([]byte(e.read(path))).PeerByID("q2"); ok {
+		t.Fatal("client was added despite QR validation failure")
+	}
+	for _, call := range e.fake.CommandLines() {
+		if strings.HasPrefix(call, "awg set ") {
+			t.Fatalf("peer was applied despite QR validation failure: %q", call)
+		}
+	}
+
+	// После устранения причины тот же ID можно добавить повторно, без конфликта 5.
+	e.write(path, fixture(t, "create_awg_i1.golden"))
+	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "q2", "--allowed-ips", "0.0.0.0/0", "--qr")
 	if _, ok := conf.Parse([]byte(e.read(path))).PeerByID("q2"); !ok {
-		t.Fatal("client must stay added")
+		t.Fatal("client was not added after the oversized I1 was removed")
 	}
 }
 
@@ -384,19 +400,22 @@ func TestAddClientAmneziaKeyWG(t *testing.T) {
 	assertOnlyPeerOps(t, e, "wg", "wg0")
 }
 
-// SPEC 6.5: конфиг не помещается в QR — конфиг и ключ выведены, затем код 3.
+// SPEC 6.5: при переполнении QR конфиг, AmneziaVPN-ключ и Keenetic не выводятся,
+// а серверный конфиг не изменяется.
 func TestAddClientAmneziaKeyQRTooLarge(t *testing.T) {
 	e := newEnv(t)
 	path := e.awgConf("awg0")
 	big := strings.Replace(fixture(t, "create_awg_i1.golden"), "<b 0xf6ab3267fa><r 16>", "<b 0x"+strings.Repeat("ab", 1500)+">", 1)
 	e.write(path, big)
-	e.mustRun(errs.Invalid, "--add-client", "--interface", "awg0", "--id", "q2", "--allowed-ips", "0.0.0.0/0", "--amnezia-key", "--qr")
-	cfg, rest := splitKey(t, e.stdout.String())
-	if rest != amnezia.Key(cfg)+"\n" || !strings.Contains(e.stderr.String(), "config too large for QR") {
+	e.mustRun(errs.Invalid, "--add-client", "--interface", "awg0", "--id", "q2", "--allowed-ips", "0.0.0.0/0", "--amnezia-key", "--qr", "--keenetic")
+	if e.stdout.Len() != 0 || !strings.Contains(e.stderr.String(), "config too large for QR") {
 		t.Fatalf("stdout %q\nstderr %q", e.stdout, e.stderr)
 	}
-	if _, ok := conf.Parse([]byte(e.read(path))).PeerByID("q2"); !ok {
-		t.Fatal("client must stay added")
+	if got := e.read(path); got != big {
+		t.Fatal("server config changed after QR validation failure")
+	}
+	if _, ok := conf.Parse([]byte(e.read(path))).PeerByID("q2"); ok {
+		t.Fatal("client was added despite QR validation failure")
 	}
 }
 
