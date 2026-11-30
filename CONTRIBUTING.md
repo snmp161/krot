@@ -16,6 +16,12 @@ in public issues or pull requests.
   the maintainer before implementation. Do not change `docs/SPEC.md` on your own
   initiative. If it is ambiguous or contradicts tests or code, stop and propose
   options instead of guessing.
+- Keep open and deferred tasks in `docs/BACKLOG.md`; do not list them in
+  `docs/SPEC.md`. `docs/SPEC.md`, section 10, lists only completed tasks and
+  serves as their history. Start a task only after the maintainer approves it,
+  and assign it the next free number (`T<number>`) for commit bodies. When the
+  task is complete, remove it from the backlog and record it in section 10 in
+  the task's final commit.
 - Keep tasks small and ordered. A user-visible feature, a documentation update,
   and unrelated cleanup should not share a commit.
 

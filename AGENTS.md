@@ -14,7 +14,7 @@
    6. Make all checks pass: `make fmt-check` succeeds, `go vet ./...` is clean, and `go test -race ./...` passes;
    7. Commit the code: `feat|fix|refactor(<scope>): <summary of changes>`.
 4. **Create a git commit after every task.** A task is not complete until it has been committed. Do not combine changes from multiple tasks in a single commit.
-5. Take tasks in order from `SPEC.md`, section 10 (T0, T1, …).
+5. Keep open and deferred tasks in `docs/BACKLOG.md`; do not list them in `docs/SPEC.md`. `docs/SPEC.md`, section 10, lists only completed tasks and serves as their history. Start a task only after the project owner approves it, and assign it the next free number (`T<number>`) for commit bodies. When the task is complete, remove it from the backlog and record it in section 10 in the task's final commit; this record does not require a separate decision from a human.
 
 ## Commits
 
