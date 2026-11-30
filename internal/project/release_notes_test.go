@@ -123,7 +123,7 @@ func TestReleaseNotes075(t *testing.T) {
 	if !strings.HasPrefix(strings.TrimLeft(changelog, "\n"), "0.7.5\n") {
 		t.Fatalf("CHANGELOG.md must start with the 0.7.5 entry:\n%.200s", changelog)
 	}
-	for _, want := range []string{"--udp-listener", "stopped tunnel", "--qr", "empty stdout", "/dev/stdin", "repeated AWG keys", "symbolic links"} {
+	for _, want := range []string{"--udp-listener", "stopped tunnel", "--qr", "empty stdout", "/dev/stdin", "repeated AWG keys", "CRLF", "symbolic links"} {
 		if !strings.Contains(changelog, want) {
 			t.Errorf("0.7.5 release notes miss %q", want)
 		}
