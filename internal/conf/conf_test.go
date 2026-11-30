@@ -196,6 +196,21 @@ func TestOperations(t *testing.T) {
 	assertBytes(t, c.Bytes(), read(t, "bare_locked.unlock.golden"))
 }
 
+// SPEC 5.1, 5.3: ручные отступы перед #~ сохраняются при снятии блокировки.
+func TestUnlockPeerIndentedMarker(t *testing.T) {
+	input := []byte("# krot:id=a\r\n# krot:locked=2026-10-17T02:00:00Z\r\n  #~ [Peer]\r\n\t#~ PublicKey = A\r\n  #~AllowedIPs = 10.0.0.2/32\r\n")
+	want := []byte("# krot:id=a\r\n  [Peer]\r\n\tPublicKey = A\r\n  AllowedIPs = 10.0.0.2/32\r\n")
+	c := Parse(input)
+	if err := c.UnlockPeer("a"); err != nil {
+		t.Fatal(err)
+	}
+	assertBytes(t, c.Bytes(), want)
+	p, ok := c.PeerByID("a")
+	if !ok || p.Locked || p.PublicKey() != "A" || !slices.Equal(p.AllowedIPs(), []string{"10.0.0.2/32"}) {
+		t.Fatalf("unlocked peer = %+v, ok=%v", p, ok)
+	}
+}
+
 // Обратимость: add→delete и lock→unlock возвращают исходный файл байт-в-байт.
 func TestReversible(t *testing.T) {
 	for _, name := range []string{"spec_example.conf", "foreign_wg.conf"} {
