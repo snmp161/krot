@@ -354,6 +354,10 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
 `null`）、`rx_bytes`、`tx_bytes`、`endpoint`（或 `null`）、`created`
 （非 krot 管理的 peer 為 `null`）。空結果為 `[]`。
 
+`--udp-listener --json` 在成功開啟所有套接字後輸出一行啟動資訊：
+`{"port_start":51820,"port_end":51822,"status":"listening"}`。對於單一端口，
+`port_start` 和 `port_end` 相同。
+
 ## 結束碼
 
 | 代碼 | 含義 |
@@ -415,6 +419,9 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 - 支援不含 krot 元資料的設定檔（手動建立）：`--list` 會顯示它們，
   `--list-client` 會輸出其 peer，且 id 為 `-`（`--id` 操作不適用於此類
   peer）；任何寫入都會逐位元組保留所有原始行、註解與順序。
+- 介面設定檔可以是指向普通檔案的符號連結，與 `wg-quick`/`awg-quick` 相同。
+  連結名稱用作介面名稱。更改會寫入目標檔案而不會替換連結，`--delete` 僅刪除連結。
+  失效的連結會在警告後略過。
 - 寫入採原子方式（暫存檔 → `fsync` → `rename` → 目錄 `fsync`），
   權限為 `0600`。
 - 所有變更操作都會對 `/run/lock/krot.lock` 取得獨佔 `flock`——

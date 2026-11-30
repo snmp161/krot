@@ -381,6 +381,10 @@ Hinweise:
 `tx_bytes`, `endpoint` (oder `null`), `created` (oder `null` für nicht von krot verwaltete Peers) aus.
 Ein leeres Ergebnis ist `[]`.
 
+`--udp-listener --json` gibt nach dem Öffnen aller Sockets eine einzige Startzeile aus:
+`{"port_start":51820,"port_end":51822,"status":"listening"}`. Bei einem einzelnen Port
+sind `port_start` und `port_end` gleich.
+
 ## Exit-Codes
 
 | Code | Bedeutung |
@@ -445,6 +449,10 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
   `--list` zeigt sie an, `--list-client` gibt ihre Peers mit der ID `-` aus
   (Operationen über `--id` gelten nicht für solche Peers), und jeder Schreibvorgang
   bewahrt alle ursprünglichen Zeilen, Kommentare und ihre Reihenfolge Byte für Byte.
+- Interface-Konfigurationen können wie bei `wg-quick`/`awg-quick` symbolische Links
+  auf normale Dateien sein. Der Linkname dient als Interface-Name. Änderungen werden
+  in die Zieldatei geschrieben, ohne den Link zu ersetzen; `--delete` entfernt nur den
+  Link. Defekte Links werden mit einer Warnung übersprungen.
 - Schreibvorgänge sind atomar (temporäre Datei → `fsync` → `rename` → `fsync` des
   Verzeichnisses), mit den Berechtigungen `0600`.
 - Alle verändernden Aktionen nehmen eine exklusive `flock`-Sperre auf

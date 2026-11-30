@@ -386,6 +386,10 @@ Remarques :
 `tx_bytes`, `endpoint` (ou `null`), `created` (ou `null` pour les pairs non gérés par krot).
 Un résultat vide est `[]`.
 
+`--udp-listener --json` affiche une ligne de démarrage après l’ouverture de tous les
+sockets : `{"port_start":51820,"port_end":51822,"status":"listening"}`. Pour un port
+unique, `port_start` et `port_end` sont identiques.
+
 ## Codes de sortie
 
 | Code | Signification |
@@ -450,6 +454,11 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
   charge : `--list` les affiche, `--list-client` affiche leurs pairs avec l'id `-`
   (les opérations par `--id` ne s'appliquent pas à ces pairs), et toute écriture
   préserve les lignes, commentaires et l'ordre d'origine, octet par octet.
+- Les fichiers de configuration d’interface peuvent être des liens symboliques vers
+  des fichiers ordinaires, comme avec `wg-quick`/`awg-quick`. Le nom du lien sert de nom
+  d’interface. Les modifications sont écrites dans le fichier cible sans remplacer le
+  lien, et `--delete` supprime uniquement le lien. Les liens brisés sont ignorés avec
+  un avertissement.
 - Les écritures sont atomiques (fichier temporaire → `fsync` → `rename` → `fsync`
   du répertoire), avec les permissions `0600`.
 - Toutes les actions de modification prennent un `flock` exclusif sur

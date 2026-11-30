@@ -374,6 +374,10 @@ Notes:
 `tx_bytes`, `endpoint` (or `null`), `created` (or `null` for peers not managed by krot).
 An empty result is `[]`.
 
+`--udp-listener --json` prints one startup line after all sockets have opened:
+`{"port_start":51820,"port_end":51822,"status":"listening"}`. For a single port,
+`port_start` and `port_end` are equal.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -437,6 +441,10 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
   shows them, `--list-client` prints their peers with id `-` (operations by
   `--id` don't apply to such peers), and any write preserves all original
   lines, comments, and ordering byte-for-byte.
+- Interface config files can be symbolic links to regular files, as with
+  `wg-quick`/`awg-quick`. The link name identifies the interface. Changes are written
+  to the target without replacing the link, and `--delete` removes only the link.
+  Broken links are skipped with a warning.
 - Writes are atomic (temp file → `fsync` → `rename` → directory `fsync`),
   permissions `0600`.
 - All mutating actions take an exclusive `flock` on `/run/lock/krot.lock` —

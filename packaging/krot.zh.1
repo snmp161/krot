@@ -176,6 +176,12 @@ detail 值不本地化。
 响应无效或发生本地网络错误时报告
 .B error 。
 收到 SIGINT 或 SIGTERM 时，仅输出已完成端口的结果，并以状态 10 退出。
+.PP
+使用 \-\-json 时，监听器在成功打开所有套接字后输出一行启动信息：
+.nf
+{"port_start":51820,"port_end":51822,"status":"listening"}
+.fi
+对于单个端口，port_start 和 port_end 相同。
 .SH 环境
 .TP
 .B LC_ALL
@@ -264,6 +270,10 @@ help、version、doctor 或 UDP 检查不需要 root。UDP 监听器仅在端口
 自动分配会忽略 peer 的 AllowedIPs 中宽于 /32 或 /128 的前缀：这些前缀被视为路由，
 而不是已占用地址。因此，客户端可能会获得此类路由内的地址。添加客户端前，请检查
 现有的站点间（site-to-site）路由。
+.PP
+接口配置文件可以是指向普通文件的符号链接，与 wg-quick/awg-quick 相同。链接名称用作
+接口名称。更改会写入目标文件而不会替换链接，\-\-delete 仅删除链接。失效的链接会在
+警告后跳过。
 .PP
 krot 不安装 WireGuard 或 AmneziaWG，也不配置 NAT、转发、防火墙规则或 sysctl 设置。
 .SH "另请参阅"

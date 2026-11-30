@@ -178,6 +178,12 @@ cuando una respuesta agota el tiempo de espera y
 .B error
 ante una respuesta no válida o un error de red local. SIGINT o SIGTERM imprime
 resultados solo para puertos completados y termina con estado 10.
+.PP
+Con \-\-json, el listener imprime una línea de inicio después de abrir todos los sockets:
+.nf
+{"port_start":51820,"port_end":51822,"status":"listening"}
+.fi
+Para un solo puerto, port_start y port_end coinciden.
 .SH ENTORNO
 .TP
 .B LC_ALL
@@ -271,6 +277,11 @@ La asignación automática ignora los prefijos AllowedIPs de los peers más ampl
 /32 o /128: se consideran rutas, no direcciones ocupadas. Por lo tanto, un cliente puede
 recibir una dirección dentro de una de esas rutas. Revisa las rutas site-to-site
 existentes antes de añadir clientes.
+.PP
+Las configuraciones de interfaz pueden ser enlaces simbólicos a archivos normales,
+como con wg-quick/awg-quick. El nombre del enlace identifica la interfaz. Los cambios
+se escriben en el archivo de destino sin reemplazar el enlace, y \-\-delete elimina
+solo el enlace. Los enlaces rotos se omiten con una advertencia.
 .PP
 krot no instala WireGuard ni AmneziaWG y no configura NAT, forwarding, reglas de
 firewall ni parámetros sysctl.

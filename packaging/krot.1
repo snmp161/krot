@@ -181,6 +181,12 @@ when a reply times out, and
 .B error
 for an invalid response or local network error. SIGINT or SIGTERM prints results
 for completed ports only and exits with status 10.
+.PP
+With \-\-json, the listener prints one startup line after opening all sockets:
+.nf
+{"port_start":51820,"port_end":51822,"status":"listening"}
+.fi
+For a single port, port_start and port_end are equal.
 .SH ENVIRONMENT
 .TP
 .B LC_ALL
@@ -273,6 +279,11 @@ are unreadable. Other actions require root.
 Automatic allocation ignores peers' AllowedIPs prefixes wider than /32 or /128:
 they are treated as routes, not occupied addresses. A client can therefore receive
 an address inside such a route. Review existing site-to-site routes before adding clients.
+.PP
+Interface configurations can be symbolic links to regular files, as with
+wg-quick/awg-quick. The link name identifies the interface. Changes are written to
+the target without replacing the link, and \-\-delete removes only the link.
+Broken links are skipped with a warning.
 .PP
 krot does not install WireGuard or AmneziaWG and does not configure NAT,
 forwarding, firewall rules, or sysctl settings.
