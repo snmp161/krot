@@ -266,6 +266,11 @@ Root não é necessário para help, version, doctor ou UDP checking. O listener 
 requer root somente para portas abaixo de 1024 ou quando /proc/net/udp e
 /proc/net/udp6 não podem ser lidos. As outras ações requerem root.
 .PP
+A alocação automática ignora os prefixos AllowedIPs dos peers mais amplos que /32
+ou /128: eles são tratados como rotas, não como endereços ocupados. Assim, um cliente
+pode receber um endereço dentro de uma dessas rotas. Revise as rotas site-to-site
+existentes antes de adicionar clientes.
+.PP
 O krot não instala WireGuard ou AmneziaWG e não configura NAT, forwarding, regras
 de firewall ou parâmetros sysctl.
 .SH "VEJA TAMBÉM"

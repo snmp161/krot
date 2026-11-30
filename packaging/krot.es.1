@@ -267,6 +267,11 @@ No se requiere root para help, version, doctor ni UDP checking. El listener UDP
 requiere root solo para puertos inferiores a 1024 o cuando /proc/net/udp y
 /proc/net/udp6 no se pueden leer. Las demás acciones requieren root.
 .PP
+La asignación automática ignora los prefijos AllowedIPs de los peers más amplios que
+/32 o /128: se consideran rutas, no direcciones ocupadas. Por lo tanto, un cliente puede
+recibir una dirección dentro de una de esas rutas. Revisa las rutas site-to-site
+existentes antes de añadir clientes.
+.PP
 krot no instala WireGuard ni AmneziaWG y no configura NAT, forwarding, reglas de
 firewall ni parámetros sysctl.
 .SH "VÉASE TAMBIÉN"

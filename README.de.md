@@ -268,6 +268,11 @@ Netzwerkadresse, Broadcast-Adresse und Server-Adresse. Point-to-Point-Subnetze
 sind nutzbar, sodass ein Tunnel „Server + ein Client“ mit
 `--create … --ip 10.8.0.0/31,fd00:8::/127` erstellt werden kann.
 
+Die automatische Zuweisung ignoriert `AllowedIPs`-Präfixe von Peers, die breiter als
+`/32` oder `/128` sind: Sie werden als Routen und nicht als belegte Adressen behandelt.
+Ein Client kann daher eine Adresse innerhalb einer solchen Route erhalten. Prüfen Sie
+vorhandene Site-to-Site-Routen, bevor Sie Clients hinzufügen.
+
 Speichern Sie die erzeugte Konfiguration sofort: Sie kann nicht erneut abgerufen
 werden; Sie können den Client nur löschen und erneut hinzufügen. QR-Codes werden
 mit Unicode-Halbblockzeichen ausgegeben und setzen einen dunklen

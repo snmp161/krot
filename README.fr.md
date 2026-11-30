@@ -271,6 +271,11 @@ serveur. Les sous-réseaux point à point `/31` et `/127` (RFC 3021, RFC 6164) s
 créer un tunnel « serveur + un client » avec
 `--create … --ip 10.8.0.0/31,fd00:8::/127`.
 
+L’allocation automatique ignore les préfixes `AllowedIPs` des pairs plus larges que
+`/32` ou `/128` : ils sont traités comme des routes et non comme des adresses occupées.
+Un client peut donc recevoir une adresse à l’intérieur d’une telle route. Vérifiez les
+routes site-to-site existantes avant d’ajouter des clients.
+
 Enregistrez immédiatement la configuration générée : elle ne peut pas être
 réaffichée ; vous pouvez seulement supprimer le client puis l'ajouter à nouveau.
 Les codes QR sont affichés avec des demi-blocs Unicode et supposent un terminal

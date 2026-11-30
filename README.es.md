@@ -275,6 +275,11 @@ del servidor. También se admiten subredes punto a punto `/31` y `/127`
 túnel "servidor + un cliente" se puede crear con
 `--create … --ip 10.8.0.0/31,fd00:8::/127`.
 
+La asignación automática ignora los prefijos `AllowedIPs` de los peers más amplios
+que `/32` o `/128`: se consideran rutas, no direcciones ocupadas. Por lo tanto, un
+cliente puede recibir una dirección dentro de una de esas rutas. Revisa las rutas
+site-to-site existentes antes de añadir clientes.
+
 Guarda la configuración generada inmediatamente: no se puede recuperar de
 nuevo; solo puedes eliminar el cliente y añadirlo otra vez. Los códigos QR
 se imprimen con medios bloques Unicode y asumen un fondo de terminal oscuro.

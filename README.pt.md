@@ -273,6 +273,11 @@ também são suportadas: ambos os endereços são utilizáveis, portanto um
 túnel "servidor + um cliente" pode ser criado com
 `--create … --ip 10.8.0.0/31,fd00:8::/127`.
 
+A alocação automática ignora os prefixos `AllowedIPs` dos peers mais amplos que
+`/32` ou `/128`: eles são tratados como rotas, não como endereços ocupados. Assim,
+um cliente pode receber um endereço dentro de uma dessas rotas. Revise as rotas
+site-to-site existentes antes de adicionar clientes.
+
 Salve a configuração gerada imediatamente: ela não pode ser recuperada
 novamente; você só pode excluir o cliente e adicioná-lo novamente. Os
 códigos QR são impressos com meio blocos Unicode e pressupõem um fundo de

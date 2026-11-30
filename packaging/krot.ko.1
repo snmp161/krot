@@ -264,6 +264,11 @@ help, version, doctor 또는 UDP 검사에는 root가 필요하지 않습니다.
 1024 미만 포트이거나 /proc/net/udp와 /proc/net/udp6를 읽을 수 없을 때만 root가
 필요합니다. 다른 작업에는 root가 필요합니다.
 .PP
+자동 주소 할당은 /32 또는 /128보다 넓은 peer의 AllowedIPs 프리픽스를 무시합니다.
+이러한 프리픽스는 점유된 주소가 아니라 경로로 취급되므로, 클라이언트에 해당 경로 안의
+주소가 할당될 수 있습니다. 클라이언트를 추가하기 전에 기존 사이트 간(site-to-site)
+경로를 검토하십시오.
+.PP
 krot는 WireGuard나 AmneziaWG를 설치하지 않으며 NAT, 포워딩, 방화벽 규칙 또는
 sysctl 설정을 구성하지 않습니다.
 .SH "함께 보기"

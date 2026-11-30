@@ -261,6 +261,10 @@ krot \-\-udp\-checker \-\-address 203.0.113.1 \e
 help、version、doctor 或 UDP 检查不需要 root。UDP 监听器仅在端口低于 1024
 或 /proc/net/udp 和 /proc/net/udp6 不可读时需要 root。其他操作需要 root。
 .PP
+自动分配会忽略 peer 的 AllowedIPs 中宽于 /32 或 /128 的前缀：这些前缀被视为路由，
+而不是已占用地址。因此，客户端可能会获得此类路由内的地址。添加客户端前，请检查
+现有的站点间（site-to-site）路由。
+.PP
 krot 不安装 WireGuard 或 AmneziaWG，也不配置 NAT、转发、防火墙规则或 sysctl 设置。
 .SH "另请参阅"
 .BR wg (8),

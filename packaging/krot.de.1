@@ -269,6 +269,11 @@ Root ist für help, version, doctor oder UDP-Prüfung nicht erforderlich. Der UD
 erfordert root nur für Ports unter 1024 oder wenn /proc/net/udp und /proc/net/udp6
 nicht lesbar sind. Andere Aktionen erfordern root.
 .PP
+Die automatische Zuweisung ignoriert AllowedIPs-Präfixe von Peers, die breiter als
+/32 oder /128 sind: Sie werden als Routen und nicht als belegte Adressen behandelt.
+Ein Client kann daher eine Adresse innerhalb einer solchen Route erhalten. Prüfen Sie
+vorhandene Site-to-Site-Routen, bevor Sie Clients hinzufügen.
+.PP
 krot installiert weder WireGuard noch AmneziaWG und konfiguriert keine NAT-,
 Forwarding- oder Firewall-Regeln oder sysctl-Einstellungen.
 .SH "SIEHE AUCH"

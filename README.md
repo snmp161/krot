@@ -265,6 +265,11 @@ network address, broadcast address, and server address. Point-to-point subnets
 usable, so a "server + one client" tunnel can be created with
 `--create … --ip 10.8.0.0/31,fd00:8::/127`.
 
+Automatic allocation ignores peers' `AllowedIPs` prefixes wider than `/32` or
+`/128`: they are treated as routes, not occupied addresses. A client can therefore
+receive an address inside such a route. Review existing site-to-site routes before
+adding clients.
+
 Save the generated config immediately: it cannot be retrieved again; you can
 only delete the client and add it again. QR codes use compact Unicode quadrant
 characters (2×2 modules per character) and assume a dark terminal background.

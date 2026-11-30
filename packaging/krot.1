@@ -270,6 +270,10 @@ Root is not required for help, version, doctor, or UDP checking. The UDP listene
 requires root only for ports below 1024 or when /proc/net/udp and /proc/net/udp6
 are unreadable. Other actions require root.
 .PP
+Automatic allocation ignores peers' AllowedIPs prefixes wider than /32 or /128:
+they are treated as routes, not occupied addresses. A client can therefore receive
+an address inside such a route. Review existing site-to-site routes before adding clients.
+.PP
 krot does not install WireGuard or AmneziaWG and does not configure NAT,
 forwarding, firewall rules, or sysctl settings.
 .SH "SEE ALSO"
