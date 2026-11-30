@@ -31,6 +31,7 @@ var iKeys = []string{"I1", "I2", "I3", "I4", "I5"}
 // SPEC 6.5: --add-client.
 func (a *App) addClient(cmd *cli.Command) error {
 	var clientText string
+	var qrCode string
 	var kgBlock string
 	err := a.withLock(func() error {
 		t, err := a.findTunnel(cmd.Interface)
@@ -178,9 +179,19 @@ func (a *App) addClient(cmd *cli.Command) error {
 			kgBlock = block
 		}
 
+		addrStrs := prefixStrings(addrs)
+		// Клиентский конфиг и QR полностью готовятся до изменений (SPEC 6.5).
+		clientText = renderClient(ifc, priv.String(), addrStrs, clientDNS(ifc, cmd.DNS), serverPub.String(), psk, endpoint, cmd.AllowedIPs, chain)
+		if cmd.QR {
+			var err error
+			qrCode, err = qr.Render(clientText)
+			if err != nil {
+				return errs.Wrap(errs.Invalid, err)
+			}
+		}
+
 		// Запись peer'а в конфиг.
 		orig := t.conf.Bytes()
-		addrStrs := prefixStrings(addrs)
 		t.conf.AddPeer(conf.NewPeer{
 			ID:           cmd.ID,
 			Created:      a.Now().UTC().Format("2006-01-02T15:04:05Z"),
@@ -196,7 +207,6 @@ func (a *App) addClient(cmd *cli.Command) error {
 			return a.rollback(t, orig, err)
 		}
 
-		clientText = renderClient(ifc, priv.String(), addrStrs, clientDNS(ifc, cmd.DNS), serverPub.String(), psk, endpoint, cmd.AllowedIPs, chain)
 		return nil
 	})
 	if err != nil {
@@ -209,11 +219,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 		a.printf("\n%s\n", amnezia.Key(clientText))
 	}
 	if cmd.QR {
-		code, err := qr.Render(clientText)
-		if err != nil {
-			return errs.Invalidf("config too large for QR (client %s was added, use the text config above)", cmd.ID)
-		}
-		a.printf("\n%s", code)
+		a.printf("\n%s", qrCode)
 	}
 	if kgBlock != "" {
 		a.printf("\n%s\n", kgBlock)
