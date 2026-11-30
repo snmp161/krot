@@ -474,6 +474,28 @@ func TestAddClientDNS(t *testing.T) {
 	}
 }
 
+// SPEC 7.5: при повторяющемся AWG-ключе в клиентский конфиг попадает последнее значение.
+func TestAddClientDuplicateAWGKeyUsesLast(t *testing.T) {
+	e := newEnv(t)
+	path := e.awgConf("awg0")
+	base := fixture(t, "create_awg_i1.golden")
+	server := strings.Replace(base, "Jc = 12\n", "Jc = 12\nJc = 99\n", 1)
+	if server == base {
+		t.Fatal("fixture changed: Jc was not duplicated")
+	}
+	e.write(path, server)
+	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "duplicate", "--allowed-ips", "0.0.0.0/0")
+
+	out := e.stdout.String()
+	cifc, _ := clientConfig(t, out).Interface()
+	if got := cifc.Get("Jc"); got != "99" || strings.Count(out, "Jc = ") != 1 {
+		t.Fatalf("client must contain only the last Jc value; got %q:\n%s", got, out)
+	}
+	if !strings.HasPrefix(e.read(path), server) {
+		t.Fatal("server AWG keys must remain unchanged")
+	}
+}
+
 // SPEC 6.5: ListenPort чужого конфига должен быть целым 1..65535, иначе код 3 до изменений.
 func TestAddClientInvalidListenPort(t *testing.T) {
 	for _, port := range []string{"-1", "0", "70000", "abc"} {
