@@ -65,6 +65,51 @@ func TestUDPListenerWithoutRoot(t *testing.T) {
 	}
 }
 
+// SPEC 2.4, 6.14: listener без root не зависит от ошибок чтения каталогов конфигов.
+func TestUDPListenerWithoutRootIgnoresConfigReadErrors(t *testing.T) {
+	port := freeUDPPort(t)
+	e := newEnv(t)
+	e.app.Euid = func() int { return 1000 }
+	e.app.Paths.WGDir = e.root + "/wg-not-a-directory"
+	e.app.Paths.AWGDir = e.root + "/awg-not-a-directory"
+	e.write(e.app.Paths.WGDir, "not a directory")
+	e.write(e.app.Paths.AWGDir, "not a directory")
+
+	cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	if err := e.app.runUDPListener(ctx, cmd); err != nil {
+		t.Fatalf("listener depends on tunnel config access: %v", err)
+	}
+	if !strings.Contains(e.stdout.String(), "Listening on UDP") {
+		t.Fatalf("listener did not start; stdout:\n%s", e.stdout)
+	}
+}
+
+// SPEC 6.14: ListenPort остановленного туннеля разрешено использовать для диагностики.
+func TestUDPListenerAllowsStoppedTunnelPort(t *testing.T) {
+	port := freeUDPPort(t)
+	e := newEnv(t)
+	cfg := strings.Replace(fixture(t, "wg0_empty.conf"), "ListenPort = 51821", "ListenPort = "+itoa(port), 1)
+	e.write(e.wgConf("wg0"), cfg)
+
+	cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	if err := e.app.runUDPListener(ctx, cmd); err != nil {
+		t.Fatalf("listener cannot use a stopped tunnel port: %v", err)
+	}
+	if !strings.Contains(e.stdout.String(), "Listening on UDP") {
+		t.Fatalf("listener did not start; stdout:\n%s", e.stdout)
+	}
+}
+
 // SPEC 2.4, 6.14: --udp-listener требует root для привилегированного порта.
 func TestUDPListenerPrivilegedPortRequiresRoot(t *testing.T) {
 	e := newEnv(t)
