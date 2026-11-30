@@ -64,3 +64,26 @@ func TestContributingFollowsAgents(t *testing.T) {
 		}
 	}
 }
+
+// SPEC 10: открытые и отложенные задачи ведутся в docs/BACKLOG.md, а раздел 10
+// SPEC хранит только историю выполненных задач; правило одинаково для агентов
+// (AGENTS.md) и людей (CONTRIBUTING.md).
+func TestTaskTrackingRule(t *testing.T) {
+	for _, name := range []string{"AGENTS.md", "CONTRIBUTING.md"} {
+		text := readRepoFile(t, name)
+		for _, want := range []string{
+			"Keep open and deferred tasks in `docs/BACKLOG.md`",
+			"`docs/SPEC.md`, section 10, lists only completed tasks",
+		} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s misses task tracking rule %q", name, want)
+			}
+		}
+	}
+	if spec := readRepoFile(t, "docs/SPEC.md"); !strings.Contains(spec, "\n## 10. Выполненные задачи\n") {
+		t.Error("docs/SPEC.md section 10 is not titled as the completed task history")
+	}
+	if backlog := readRepoFile(t, "docs/BACKLOG.md"); !strings.Contains(backlog, "раздел 10 `docs/SPEC.md`") {
+		t.Error("docs/BACKLOG.md does not explain where completed tasks go")
+	}
+}
