@@ -379,12 +379,14 @@ func renderClient(ifc conf.Interface, priv string, addrs []string, dns, serverPu
 		b.WriteString("MTU = " + mtu + "\n")
 	}
 	// Все AWG-параметры сервера — без изменений, в каноническом порядке;
-	// I-параметры пропускаются, если есть сгенерированная цепочка.
+	// при повторах берётся последнее значение; I-параметры пропускаются,
+	// если есть сгенерированная цепочка.
 	for _, k := range awg.Keys {
 		if mimic != nil && slices.Contains(iKeys, k) {
 			continue
 		}
-		for _, kv := range ifc.Keys {
+		for i := len(ifc.Keys) - 1; i >= 0; i-- {
+			kv := ifc.Keys[i]
 			if strings.EqualFold(kv.Key, k) {
 				b.WriteString(k + " = " + kv.Value + "\n")
 				break
