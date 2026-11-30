@@ -9,8 +9,9 @@ import (
 
 // Call — записанный вызов.
 type Call struct {
-	Name string
-	Args []string
+	Name  string
+	Args  []string
+	Stdin string // содержимое RunWithStdin; в String не включается
 }
 
 // String — командная строка вызова.
@@ -62,7 +63,15 @@ func (f *Fake) add(prefix string, r Response) *Fake {
 
 // Run записывает вызов и возвращает ответ: Handler, затем последнее подходящее правило.
 func (f *Fake) Run(name string, args ...string) (Result, error) {
-	c := Call{Name: name, Args: append([]string(nil), args...)}
+	return f.run(Call{Name: name, Args: append([]string(nil), args...)})
+}
+
+// RunWithStdin записывает вызов вместе с содержимым стандартного ввода.
+func (f *Fake) RunWithStdin(name, stdin string, args ...string) (Result, error) {
+	return f.run(Call{Name: name, Args: append([]string(nil), args...), Stdin: stdin})
+}
+
+func (f *Fake) run(c Call) (Result, error) {
 	f.mu.Lock()
 	f.Calls = append(f.Calls, c)
 	rules := f.rules

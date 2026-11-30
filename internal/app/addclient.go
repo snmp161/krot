@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -228,7 +227,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 }
 
 // applyPeer добавляет peer в поднятый интерфейс точечно: `wg|awg set <if> peer ...` (SPEC 6.5, 6.10).
-// PSK передаётся через временный файл 0600, удаляемый сразу после вызова.
+// PSK передаётся через /dev/stdin без создания временного файла.
 func (a *App) applyPeer(t *tunnel, pub string, allowed []string, psk string) error {
 	up, err := a.isUp(t)
 	if err != nil || !up {
@@ -236,19 +235,9 @@ func (a *App) applyPeer(t *tunnel, pub string, allowed []string, psk string) err
 	}
 	args := []string{"set", t.name, "peer", pub, "allowed-ips", strings.Join(allowed, ",")}
 	if psk != "" {
-		f, err := os.CreateTemp("", "krot-psk-*")
-		if err != nil {
-			return err
-		}
-		defer os.Remove(f.Name())
-		_, werr := f.WriteString(psk + "\n")
-		if cerr := f.Close(); werr == nil {
-			werr = cerr
-		}
-		if werr != nil {
-			return werr
-		}
-		args = append(args, "preshared-key", f.Name())
+		args = append(args, "preshared-key", "/dev/stdin")
+		_, err = a.Exec.RunWithStdin(t.tool(), psk+"\n", args...)
+		return err
 	}
 	_, err = a.Exec.Run(t.tool(), args...)
 	return err

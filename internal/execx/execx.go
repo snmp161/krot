@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"strings"
@@ -30,6 +31,7 @@ func (r Result) Message() string {
 // Runner запускает внешние команды. Ошибка возвращается и при ненулевом коде выхода.
 type Runner interface {
 	Run(name string, args ...string) (Result, error)
+	RunWithStdin(name, stdin string, args ...string) (Result, error)
 	LookPath(name string) (string, error)
 }
 
@@ -40,10 +42,20 @@ const Timeout = 2 * time.Minute
 type OS struct{}
 
 // Run выполняет команду с LC_ALL=C (вывод утилит разбирается).
-func (OS) Run(name string, args ...string) (Result, error) {
+func (o OS) Run(name string, args ...string) (Result, error) {
+	return o.run(name, nil, args)
+}
+
+// RunWithStdin выполняет команду, передавая stdin через стандартный ввод.
+func (o OS) RunWithStdin(name, stdin string, args ...string) (Result, error) {
+	return o.run(name, strings.NewReader(stdin), args)
+}
+
+func (OS) run(name string, stdin io.Reader, args []string) (Result, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), Timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...) // #nosec G204 -- no shell; name and args are validated by callers
+	cmd.Stdin = stdin
 	cmd.Env = append(os.Environ(), "LC_ALL=C")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
