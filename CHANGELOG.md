@@ -1,4 +1,15 @@
 
+0.7.5
+=============
+2026-11-30
+
+* Changed --udp-listener to check only ports that are actually in use through /proc/net/udp and /proc/net/udp6. It no longer reads tunnel configs and can listen on the configured ListenPort of a stopped tunnel for diagnostics. Root requirements remain unchanged. (faef5a2)
+* Changed --add-client --qr to validate QR capacity before writing or applying the peer. An oversized config now returns exit code 3 with empty stdout and does not add the client. Previously the peer was saved and the text config was printed. Shorten the config and rerun, or rerun without --qr. (bce9c23)
+* Changed live client updates to pass the PresharedKey through /dev/stdin instead of a temporary file. The key is not included in command arguments, and no temporary PSK file is created. (f2a5617)
+* Fixed --add-client for foreign configs with repeated AWG keys. Only the last value is copied to the client config, consistent with Interface.Get and other interface operations. (e09a8d5)
+* Fixed --unlock-client for manually edited locked blocks with spaces or tabs before #~. The lock marker is removed while the original indentation and CRLF line endings are preserved. (6c8b7f2)
+* Updated all README translations and manual pages to cover symbolic links to configs, the --udp-listener --json startup line, wide peer routes in address allocation, and QR failure behavior. Corrected the --mimic applicability matrix in SPEC. No config migration is required. (7a8fc2e)
+
 0.7.4
 =============
 2026-11-27

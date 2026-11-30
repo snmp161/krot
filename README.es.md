@@ -68,7 +68,7 @@ incluye una versión anterior (por ejemplo, Ubuntu 24.04), instala un `gh` actua
 desde los [releases oficiales de GitHub CLI](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.7.4
+VERSION=0.7.5
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # descargar el paquete y la lista de sumas de comprobación

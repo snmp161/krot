@@ -67,7 +67,7 @@ oferecer uma versão mais antiga (por exemplo, Ubuntu 24.04), instale um `gh` at
 nos [releases oficiais do GitHub CLI](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.7.4
+VERSION=0.7.5
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # baixar o pacote e a lista de somas de verificação

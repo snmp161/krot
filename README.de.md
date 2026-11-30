@@ -66,7 +66,7 @@ eine ältere Version bereitstellt (beispielsweise Ubuntu 24.04), installieren Si
 aktuelles `gh` aus den [offiziellen GitHub-CLI-Releases](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.7.4
+VERSION=0.7.5
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # Paket und Liste der Prüfsummen herunterladen
