@@ -373,7 +373,8 @@ func (c *Config) LockPeer(id, at string) error {
 	return nil
 }
 
-// UnlockPeer снимает префикс "#~ " с блока и удаляет "# krot:locked".
+// UnlockPeer снимает префикс "#~ " с блока с сохранением начальных отступов
+// и удаляет "# krot:locked".
 func (c *Config) UnlockPeer(id string) error {
 	s, p, ok := c.findPeer(id)
 	if !ok {
@@ -384,10 +385,12 @@ func (c *Config) UnlockPeer(id string) error {
 	}
 	for i := s.header; i <= s.end; i++ {
 		l := c.lines[i]
-		if strings.HasPrefix(l, lockPrefix) {
-			c.lines[i] = l[len(lockPrefix):]
+		trimmed := strings.TrimLeft(l, " \t")
+		indent := l[:len(l)-len(trimmed)]
+		if strings.HasPrefix(trimmed, lockPrefix) {
+			c.lines[i] = indent + trimmed[len(lockPrefix):]
 		} else {
-			c.lines[i] = strings.TrimPrefix(l, "#~")
+			c.lines[i] = indent + strings.TrimPrefix(trimmed, "#~")
 		}
 	}
 	for i := s.header - 1; i >= s.metaStart; i-- {
