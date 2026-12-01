@@ -1004,8 +1004,10 @@ artifact attestation.
 ### 9.3. Настройки GitHub-репозитория
 
 - Активный ruleset `Protect main` для default branch запрещает non-fast-forward
-  обновления и удаление ветки. Обязательные PR не требуются: сохраняется процесс
-  прямых коммитов maintainer'а в `main`.
+  обновления и удаление ветки. Изменения в `main` вносятся только через pull request;
+  прямые push запрещены. Обязательных ревью нет, но merge требует успешного
+  завершения всех 12 проверок из `ci.yml`; обновление PR до последнего состояния
+  `main` не требуется. Обход ruleset не разрешён.
 - Для `refs/tags/v*` активны раздельные правила: создание разрешено только
   maintainer/admin через creation-only ruleset с bypass; отдельный ruleset без
   bypass запрещает update и deletion. Workflow дополнительно проверяет формат,
