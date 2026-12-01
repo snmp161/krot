@@ -18,6 +18,7 @@
 
 ## Commits
 
+- `main` is protected. Work on each task in a separate branch and merge it into `main` through a pull request; do not commit or push directly to `main`.
 - Use the Conventional Commits format: `type(scope): description`.
 - Allowed types: `test`, `feat`, `fix`, `refactor`, `docs`, `ci`, `build`, `chore`.
 - Include the task number and relevant specification sections in the commit body: `Task: T5`, `Spec: 7.3`.
