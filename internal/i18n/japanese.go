@@ -59,6 +59,7 @@ var japaneseMessages = map[string]string{
 	"%dh ago":                                              "%d 時間前",
 	"%dd ago":                                              "%d 日前",
 	"timeout":                                              "タイムアウト",
+	"invalid response":                                     "無効な応答",
 
 	"Interface %s created\n":                 "インターフェース %s を作成しました\n",
 	"  type:     %s\n":                       "  タイプ:      %s\n",

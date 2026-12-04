@@ -42,6 +42,15 @@ type Checker struct {
 	Rand     io.Reader
 }
 
+type exchangeStatus uint8
+
+const (
+	exchangeValid exchangeStatus = iota
+	exchangeTimedOut
+	exchangeInvalid
+	exchangeFailed
+)
+
 // Check проверяет все порты и возвращает результаты.
 func (c *Checker) Check(ctx context.Context) ([]Result, error) {
 	if c.Timeout <= 0 {
@@ -135,6 +144,18 @@ func (c *Checker) checkPort(ctx context.Context, rng io.Reader, port int) (Resul
 
 	r := Result{Port: port}
 	var rtts []time.Duration
+	var timedOut, invalid bool
+	record := func(status exchangeStatus) bool {
+		switch status {
+		case exchangeValid:
+			return true
+		case exchangeTimedOut, exchangeFailed:
+			timedOut = true
+		case exchangeInvalid:
+			invalid = true
+		}
+		return false
+	}
 
 	for seq := 1; seq <= c.Count; seq++ {
 		if err := ctx.Err(); err != nil {
@@ -142,26 +163,27 @@ func (c *Checker) checkPort(ctx context.Context, rng io.Reader, port int) (Resul
 		}
 		// ping
 		r.PingSent++
-		if c.exchange(ctx, conn, PingRequest(seq), func(data []byte) bool {
+		if status := c.exchange(ctx, conn, PingRequest(seq), func(data []byte) bool {
 			s, ok := ParsePong(data)
 			return ok && s == seq
-		}) {
+		}); record(status) {
 			r.PingOK++
 		}
 		// echo
 		r.EchoSent++
 		text := randomText(rng, c.EchoSize)
-		if c.exchange(ctx, conn, EchoRequest(text), func(data []byte) bool {
+		if status := c.exchange(ctx, conn, EchoRequest(text), func(data []byte) bool {
 			return IsEchoReply(data, text)
-		}) {
+		}); record(status) {
 			r.EchoOK++
 		}
 		// time
 		r.TimeSent++
-		if d, ok := c.exchangeRTT(ctx, conn, TimeRequest(), func(data []byte) bool {
+		d, status := c.exchangeRTT(ctx, conn, TimeRequest(), func(data []byte) bool {
 			_, ok := ParseTimeReply(data)
 			return ok
-		}); ok {
+		})
+		if record(status) {
 			r.TimeOK++
 			rtts = append(rtts, d)
 		}
@@ -171,7 +193,11 @@ func (c *Checker) checkPort(ctx context.Context, rng io.Reader, port int) (Resul
 	}
 
 	r.Status = "ok"
-	if r.PingOK != r.PingSent || r.EchoOK != r.EchoSent {
+	switch {
+	case invalid:
+		r.Status = "error"
+		r.Detail = "invalid response"
+	case timedOut:
 		r.Status = "filtered"
 		r.Detail = "timeout"
 	}
@@ -188,28 +214,34 @@ func (c *Checker) checkPort(ctx context.Context, rng io.Reader, port int) (Resul
 	return r, nil
 }
 
-func (c *Checker) exchange(ctx context.Context, conn *net.UDPConn, req []byte, check func([]byte) bool) bool {
-	_, ok := c.exchangeRTT(ctx, conn, req, check)
-	return ok
+func (c *Checker) exchange(ctx context.Context, conn *net.UDPConn, req []byte, check func([]byte) bool) exchangeStatus {
+	_, status := c.exchangeRTT(ctx, conn, req, check)
+	return status
 }
 
-func (c *Checker) exchangeRTT(ctx context.Context, conn *net.UDPConn, req []byte, check func([]byte) bool) (time.Duration, bool) {
+func (c *Checker) exchangeRTT(ctx context.Context, conn *net.UDPConn, req []byte, check func([]byte) bool) (time.Duration, exchangeStatus) {
 	_ = conn.SetWriteDeadline(time.Now().Add(c.Timeout))
 	if _, err := conn.Write(req); err != nil {
-		return 0, false
+		if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
+			return 0, exchangeTimedOut
+		}
+		return 0, exchangeFailed
 	}
 	buf := make([]byte, 2048)
 	start := time.Now()
 	_ = conn.SetReadDeadline(time.Now().Add(c.Timeout))
 	n, err := conn.Read(buf)
 	if err != nil {
-		return 0, false
+		if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
+			return 0, exchangeTimedOut
+		}
+		return 0, exchangeFailed
 	}
 	rtt := time.Since(start)
 	if !check(buf[:n]) {
-		return 0, false
+		return 0, exchangeInvalid
 	}
-	return rtt, true
+	return rtt, exchangeValid
 }
 
 type lockedReader struct {

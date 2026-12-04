@@ -59,6 +59,7 @@ var chineseSimplifiedMessages = map[string]string{
 	"%dh ago":                                              "%d 小时前",
 	"%dd ago":                                              "%d 天前",
 	"timeout":                                              "超时",
+	"invalid response":                                     "无效响应",
 
 	"Interface %s created\n":                 "接口 %s 已创建\n",
 	"  type:     %s\n":                       "  类型：    %s\n",

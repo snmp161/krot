@@ -59,6 +59,7 @@ var chineseTraditionalMessages = map[string]string{
 	"%dh ago":                                              "%d 小時前",
 	"%dd ago":                                              "%d 天前",
 	"timeout":                                              "超時",
+	"invalid response":                                     "無效響應",
 
 	"Interface %s created\n":                 "接口 %s 已創建\n",
 	"  type:     %s\n":                       "  類型：    %s\n",

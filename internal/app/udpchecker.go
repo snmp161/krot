@@ -95,10 +95,12 @@ func (a *App) printUDPCheckerTable(results []portcheck.Result) error {
 }
 
 func localizedUDPDetail(detail string) string {
-	if detail == "timeout" {
+	switch detail {
+	case "timeout", "invalid response":
 		return i18n.Text(detail)
+	default:
+		return detail
 	}
-	return detail
 }
 
 func (a *App) printUDPCheckerJSON(results []portcheck.Result) error {

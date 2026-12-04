@@ -59,6 +59,7 @@ var germanMessages = map[string]string{
 	"%dh ago":                                              "vor %d h",
 	"%dd ago":                                              "vor %d Tagen",
 	"timeout":                                              "Zeitüberschreitung",
+	"invalid response":                                     "ungültige Antwort",
 
 	"Interface %s created\n":                 "Schnittstelle %s erstellt\n",
 	"  type:     %s\n":                       "  Typ:      %s\n",
