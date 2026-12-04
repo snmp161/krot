@@ -8,6 +8,7 @@ import (
 	"math"
 	"net"
 	"slices"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -124,7 +125,7 @@ sendJobs:
 }
 
 func (c *Checker) checkPort(ctx context.Context, rng io.Reader, port int) (Result, error) {
-	addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", c.Address, port))
+	addr, err := net.ResolveUDPAddr("udp", net.JoinHostPort(c.Address, strconv.Itoa(port)))
 	if err != nil {
 		if ctx.Err() != nil {
 			return Result{Port: port}, ctx.Err()

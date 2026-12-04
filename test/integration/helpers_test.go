@@ -26,6 +26,8 @@ const (
 	nsCli    = "krot-it-cli"
 	srvAddr  = "192.0.2.1" // TEST-NET-1, только внутри netns
 	cliAddr  = "192.0.2.2"
+	srvAddr6 = "2001:db8::1" // документационный префикс, только внутри netns
+	cliAddr6 = "2001:db8::2"
 	prefix   = "krtit" // имена серверных интерфейсов
 	cliIface = "krtc0" // имя клиентского интерфейса (отличается: UAPI-сокеты amneziawg общие)
 	wgDir    = "/etc/wireguard"
@@ -112,6 +114,8 @@ func setupNetns() error {
 		{"ip", "-n", nsCli, "link", "set", "lo", "up"},
 		{"ip", "-n", nsSrv, "addr", "add", srvAddr + "/24", "dev", "veth-it-srv"},
 		{"ip", "-n", nsCli, "addr", "add", cliAddr + "/24", "dev", "veth-it-cli"},
+		{"ip", "-n", nsSrv, "addr", "add", srvAddr6 + "/64", "dev", "veth-it-srv", "nodad"},
+		{"ip", "-n", nsCli, "addr", "add", cliAddr6 + "/64", "dev", "veth-it-cli", "nodad"},
 		{"ip", "-n", nsSrv, "link", "set", "veth-it-srv", "up"},
 		{"ip", "-n", nsCli, "link", "set", "veth-it-cli", "up"},
 	}
@@ -120,7 +124,10 @@ func setupNetns() error {
 			return err
 		}
 	}
-	_, err := run("ip", "netns", "exec", nsCli, "ping", "-c", "1", "-W", "2", srvAddr)
+	if _, err := run("ip", "netns", "exec", nsCli, "ping", "-c", "1", "-W", "2", srvAddr); err != nil {
+		return err
+	}
+	_, err := run("ip", "netns", "exec", nsCli, "ping", "-6", "-c", "1", "-W", "2", srvAddr6)
 	return err
 }
 

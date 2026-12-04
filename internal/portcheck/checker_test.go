@@ -71,6 +71,36 @@ func TestCheckerOK(t *testing.T) {
 	}
 }
 
+// SPEC 6.14, 6.15 T62: один listener и checker работают с обоими семействами loopback.
+func TestCheckerLoopbackFamilies(t *testing.T) {
+	port := startTestListener(t)
+	for _, tt := range []struct {
+		name    string
+		address string
+	}{
+		{name: "ipv4", address: "127.0.0.1"},
+		{name: "ipv6", address: "::1"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &Checker{
+				Address: tt.address, Ports: []int{port}, Timeout: time.Second,
+				Count: 1, EchoSize: 64, Rand: seededReader(20),
+			}
+			results, err := c.Check(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(results) != 1 {
+				t.Fatalf("len(results) = %d, want 1", len(results))
+			}
+			r := results[0]
+			if r.Status != "ok" || r.PingOK != 1 || r.EchoOK != 1 || r.TimeOK != 1 {
+				t.Fatalf("result = %+v, want all checks ok", r)
+			}
+		})
+	}
+}
+
 // SPEC 6.15: checker помечает недоступный порт filtered.
 func TestCheckerFiltered(t *testing.T) {
 	port := freeUDPPort(t)

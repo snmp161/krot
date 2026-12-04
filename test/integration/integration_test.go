@@ -367,8 +367,8 @@ func TestKeenetic(t *testing.T) {
 	mustKrot(t, "--delete", "--interface", tu.name, "--yes")
 }
 
-// SPEC 6.14, 6.15, 8.3 T36: listener и checker работают между netns;
-// DROP одного порта меняет только его статус на filtered.
+// SPEC 6.14, 6.15, 8.3 T36, T62: listener и checker работают между netns
+// по IPv4 и IPv6; DROP одного порта меняет только его статус на filtered.
 func TestUDPPortDetect(t *testing.T) {
 	const portRange = "51820:51822"
 	listener := exec.Command("ip", "netns", "exec", nsSrv, krotBin, "--udp-listener", "--port", portRange)
@@ -409,10 +409,10 @@ func TestUDPPortDetect(t *testing.T) {
 		Port   int    `json:"port"`
 		Status string `json:"status"`
 	}
-	check := func(want map[int]string) {
+	check := func(address string, want map[int]string) {
 		t.Helper()
 		out := mustRun(t, "ip", "netns", "exec", nsCli, krotBin,
-			"--udp-checker", "--address", srvAddr, "--port", portRange,
+			"--udp-checker", "--address", address, "--port", portRange,
 			"--json", "--count", "1", "--workers", "3", "--timeout", "500ms")
 		var got []result
 		if err := json.Unmarshal([]byte(out), &got); err != nil {
@@ -432,10 +432,14 @@ func TestUDPPortDetect(t *testing.T) {
 		}
 	}
 
-	check(map[int]string{51820: "ok", 51821: "ok", 51822: "ok"})
+	check(srvAddr, map[int]string{51820: "ok", 51821: "ok", 51822: "ok"})
+	check(srvAddr6, map[int]string{51820: "ok", 51821: "ok", 51822: "ok"})
 	mustRun(t, "ip", "netns", "exec", nsSrv, "iptables", "-I", "INPUT", "-p", "udp", "--dport", "51821", "-j", "DROP")
 	defer run("ip", "netns", "exec", nsSrv, "iptables", "-D", "INPUT", "-p", "udp", "--dport", "51821", "-j", "DROP")
-	check(map[int]string{51820: "ok", 51821: "filtered", 51822: "ok"})
+	mustRun(t, "ip", "netns", "exec", nsSrv, "ip6tables", "-I", "INPUT", "-p", "udp", "--dport", "51821", "-j", "DROP")
+	defer run("ip", "netns", "exec", nsSrv, "ip6tables", "-D", "INPUT", "-p", "udp", "--dport", "51821", "-j", "DROP")
+	check(srvAddr, map[int]string{51820: "ok", 51821: "filtered", 51822: "ok"})
+	check(srvAddr6, map[int]string{51820: "ok", 51821: "filtered", 51822: "ok"})
 }
 
 // SPEC 6.3 T37: клиент, добавленный после первого вопроса, требует повторного
