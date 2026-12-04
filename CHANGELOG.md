@@ -1,4 +1,11 @@
 
+0.7.6
+=============
+2026-12-04
+
+* Fixed --udp-checker response classification. Incorrect pong, echo, or TIME replies now return status error with detail invalid response instead of being misreported as filtered, and a protocol error takes precedence over a timeout on another request. TIME timeouts now return filtered. Text output localizes the new detail. Scripts that consumed the incorrect filtered status for malformed replies will now see error; CLI flags, exit codes, and the JSON schema are unchanged. (221ec65)
+* Fixed --udp-checker for IPv6 addresses in --address by forming host:port correctly. UDP diagnostics now have unit and integration coverage over IPv4 and IPv6 with the dual-stack --udp-listener, including ip6tables filtering. IPv4 and hostname behavior is unchanged. No configuration migration is required. (692b285)
+
 0.7.5
 =============
 2026-11-30

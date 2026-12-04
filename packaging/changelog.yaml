@@ -1,3 +1,14 @@
+- semver: 0.7.6
+  date: 2026-12-04T23:25:02Z
+  packager: Sergey Ovchinnikov <sovchinnikov@gmail.com>
+  deb:
+    distributions: [stable]
+    urgency: low
+  changes:
+    - commit: 221ec65
+      note: Fixed --udp-checker response classification. Incorrect pong, echo, or TIME replies now return status error with detail invalid response instead of being misreported as filtered, and a protocol error takes precedence over a timeout on another request. TIME timeouts now return filtered. Text output localizes the new detail. Scripts that consumed the incorrect filtered status for malformed replies will now see error; CLI flags, exit codes, and the JSON schema are unchanged.
+    - commit: 692b285
+      note: Fixed --udp-checker for IPv6 addresses in --address by forming host:port correctly. UDP diagnostics now have unit and integration coverage over IPv4 and IPv6 with the dual-stack --udp-listener, including ip6tables filtering. IPv4 and hostname behavior is unchanged. No configuration migration is required.
 - semver: 0.7.5
   date: 2026-11-30T09:20:09Z
   packager: Sergey Ovchinnikov <sovchinnikov@gmail.com>
