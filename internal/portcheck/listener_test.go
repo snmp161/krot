@@ -18,6 +18,37 @@ func freeUDPPort(t *testing.T) int {
 	return conn.LocalAddr().(*net.UDPAddr).Port
 }
 
+func startTestListener(t *testing.T) int {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	l := NewListener([]int{0})
+	ready := make(chan struct{})
+	l.OnListening = func() { close(ready) }
+	done := make(chan error, 1)
+	finished := false
+	go func() { done <- l.Listen(ctx) }()
+	t.Cleanup(func() {
+		cancel()
+		if finished {
+			return
+		}
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("listener did not stop")
+		}
+	})
+	select {
+	case <-ready:
+	case err := <-done:
+		finished = true
+		t.Fatalf("listener did not start: %v", err)
+	case <-time.After(2 * time.Second):
+		t.Fatal("listener readiness timeout")
+	}
+	return l.conns[0].LocalAddr().(*net.UDPAddr).Port
+}
+
 // SPEC 6.14: listener отвечает ping/pong, echo и time.
 func TestListenerReplies(t *testing.T) {
 	port := freeUDPPort(t)
@@ -85,6 +116,60 @@ func TestListenerReplies(t *testing.T) {
 	case <-errCh:
 	case <-time.After(time.Second):
 		t.Fatal("listener did not stop")
+	}
+}
+
+// SPEC 6.14 T62: один listener принимает ping, echo и TIME по IPv4 и IPv6.
+func TestListenerDualStack(t *testing.T) {
+	port := startTestListener(t)
+	for _, tt := range []struct {
+		name    string
+		network string
+		ip      net.IP
+	}{
+		{name: "ipv4", network: "udp4", ip: net.ParseIP("127.0.0.1")},
+		{name: "ipv6", network: "udp6", ip: net.IPv6loopback},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			conn, err := net.DialUDP(tt.network, nil, &net.UDPAddr{IP: tt.ip, Port: port})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer conn.Close()
+			requests := []struct {
+				name    string
+				request []byte
+				valid   func([]byte) bool
+			}{
+				{name: "ping", request: PingRequest(7), valid: func(data []byte) bool {
+					seq, ok := ParsePong(data)
+					return ok && seq == 7
+				}},
+				{name: "echo", request: EchoRequest("dual-stack"), valid: func(data []byte) bool {
+					return IsEchoReply(data, "dual-stack")
+				}},
+				{name: "time", request: TimeRequest(), valid: func(data []byte) bool {
+					_, ok := ParseTimeReply(data)
+					return ok
+				}},
+			}
+			for _, request := range requests {
+				if _, err := conn.Write(request.request); err != nil {
+					t.Fatalf("%s write: %v", request.name, err)
+				}
+				if err := conn.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
+					t.Fatal(err)
+				}
+				buf := make([]byte, 2048)
+				n, err := conn.Read(buf)
+				if err != nil {
+					t.Fatalf("%s read: %v", request.name, err)
+				}
+				if !request.valid(buf[:n]) {
+					t.Errorf("%s reply = %q", request.name, buf[:n])
+				}
+			}
+		})
 	}
 }
 
