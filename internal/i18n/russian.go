@@ -59,6 +59,7 @@ var russianMessages = map[string]string{
 	"%dh ago":                                              "%d ч назад",
 	"%dd ago":                                              "%d дн. назад",
 	"timeout":                                              "таймаут",
+	"invalid response":                                     "некорректный ответ",
 
 	"Interface %s created\n":                 "Интерфейс %s создан\n",
 	"  type:     %s\n":                       "  тип:      %s\n",

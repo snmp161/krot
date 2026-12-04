@@ -59,6 +59,7 @@ var spanishMessages = map[string]string{
 	"%dh ago":                                              "hace %d h",
 	"%dd ago":                                              "hace %d d",
 	"timeout":                                              "tiempo de espera agotado",
+	"invalid response":                                     "respuesta no válida",
 
 	"Interface %s created\n":                 "Interfaz %s creada\n",
 	"  type:     %s\n":                       "  tipo:      %s\n",

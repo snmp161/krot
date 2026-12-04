@@ -59,6 +59,7 @@ var arabicMessages = map[string]string{
 	"%dh ago":                                              "منذ %d ساعة",
 	"%dd ago":                                              "منذ %d يوم",
 	"timeout":                                              "انتهاء المهلة",
+	"invalid response":                                     "استجابة غير صالحة",
 
 	"Interface %s created\n":                 "أُنشئت الواجهة %s\n",
 	"  type:     %s\n":                       "  النوع:     %s\n",

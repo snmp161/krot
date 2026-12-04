@@ -98,6 +98,120 @@ func TestCheckerFiltered(t *testing.T) {
 	}
 }
 
+// SPEC 6.15 T61: полученный неверный ответ любого типа даёт error, а не filtered.
+func TestCheckerInvalidReplies(t *testing.T) {
+	tests := []struct {
+		name       string
+		kind       string
+		reply      []byte
+		wantPingOK int
+		wantEchoOK int
+		wantTimeOK int
+		wantRTT    bool
+	}{
+		{name: "pong", kind: "ping", reply: PongReply(2), wantEchoOK: 1, wantTimeOK: 1, wantRTT: true},
+		{name: "echo", kind: "echo", reply: []byte("wrong echo"), wantPingOK: 1, wantTimeOK: 1, wantRTT: true},
+		{name: "time", kind: "time", reply: []byte("not-time"), wantPingOK: 1, wantEchoOK: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			port, serverDone := startScriptedUDPServer(t, func(request, reply []byte) []byte {
+				if requestType(request) == tt.kind {
+					return tt.reply
+				}
+				return reply
+			})
+			c := &Checker{
+				Address: "127.0.0.1", Ports: []int{port}, Timeout: time.Second,
+				Count: 1, EchoSize: 64, Rand: seededReader(10),
+			}
+			results, err := c.Check(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := <-serverDone; err != nil {
+				t.Fatalf("test UDP server: %v", err)
+			}
+			if len(results) != 1 {
+				t.Fatalf("len(results) = %d, want 1", len(results))
+			}
+			r := results[0]
+			if r.Status != "error" || r.Detail != "invalid response" {
+				t.Errorf("status/detail = %q/%q, want error/invalid response", r.Status, r.Detail)
+			}
+			if r.PingSent != 1 || r.EchoSent != 1 || r.TimeSent != 1 {
+				t.Errorf("sent counts = %d/%d/%d, want 1/1/1", r.PingSent, r.EchoSent, r.TimeSent)
+			}
+			if r.PingOK != tt.wantPingOK || r.EchoOK != tt.wantEchoOK || r.TimeOK != tt.wantTimeOK {
+				t.Errorf("ok counts = %d/%d/%d, want %d/%d/%d", r.PingOK, r.EchoOK, r.TimeOK, tt.wantPingOK, tt.wantEchoOK, tt.wantTimeOK)
+			}
+			if got := r.RTTAvg > 0; got != tt.wantRTT {
+				t.Errorf("RTT present = %v, want %v", got, tt.wantRTT)
+			}
+		})
+	}
+}
+
+// SPEC 6.15 T61: протокольная ошибка не маскируется таймаутом другого запроса.
+func TestCheckerInvalidReplyPrecedesTimeout(t *testing.T) {
+	port, serverDone := startScriptedUDPServer(t, func(request, reply []byte) []byte {
+		switch requestType(request) {
+		case "ping":
+			return []byte("invalid pong")
+		case "echo":
+			return nil
+		default:
+			return reply
+		}
+	})
+	c := &Checker{
+		Address: "127.0.0.1", Ports: []int{port}, Timeout: 50 * time.Millisecond,
+		Count: 1, EchoSize: 64, Rand: seededReader(11),
+	}
+	results, err := c.Check(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := <-serverDone; err != nil {
+		t.Fatalf("test UDP server: %v", err)
+	}
+	r := results[0]
+	if r.Status != "error" || r.Detail != "invalid response" {
+		t.Fatalf("status/detail = %q/%q, want error/invalid response", r.Status, r.Detail)
+	}
+	if r.PingOK != 0 || r.EchoOK != 0 || r.TimeOK != 1 {
+		t.Fatalf("ok counts = %d/%d/%d, want 0/0/1", r.PingOK, r.EchoOK, r.TimeOK)
+	}
+}
+
+// SPEC 6.15 T61: отсутствие TIME-ответа — filtered, как и для других пакетов.
+func TestCheckerTimeTimeout(t *testing.T) {
+	port, serverDone := startScriptedUDPServer(t, func(request, reply []byte) []byte {
+		if requestType(request) == "time" {
+			return nil
+		}
+		return reply
+	})
+	c := &Checker{
+		Address: "127.0.0.1", Ports: []int{port}, Timeout: 50 * time.Millisecond,
+		Count: 1, EchoSize: 64, Rand: seededReader(12),
+	}
+	results, err := c.Check(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := <-serverDone; err != nil {
+		t.Fatalf("test UDP server: %v", err)
+	}
+	r := results[0]
+	if r.Status != "filtered" || r.Detail != "timeout" {
+		t.Fatalf("status/detail = %q/%q, want filtered/timeout", r.Status, r.Detail)
+	}
+	if r.PingOK != 1 || r.EchoOK != 1 || r.TimeOK != 0 {
+		t.Fatalf("ok counts = %d/%d/%d, want 1/1/0", r.PingOK, r.EchoOK, r.TimeOK)
+	}
+}
+
 // SPEC 6.15: checker параллельно проверяет разные порты и сохраняет их порядок.
 func TestCheckerChecksPortsInParallel(t *testing.T) {
 	const portCount = 2
@@ -305,6 +419,48 @@ func TestCheckerCancellationReturnsPartialResults(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("cancellation did not interrupt the in-flight UDP read")
 	}
+}
+
+func startScriptedUDPServer(t *testing.T, override func(request, reply []byte) []byte) (int, <-chan error) {
+	t.Helper()
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+	done := make(chan error, 1)
+	go func() { done <- serveScriptedUDP(conn, override) }()
+	return conn.LocalAddr().(*net.UDPAddr).Port, done
+}
+
+func serveScriptedUDP(conn *net.UDPConn, override func(request, reply []byte) []byte) error {
+	l := &Listener{}
+	buf := make([]byte, 2048)
+	for range 3 {
+		if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+			return err
+		}
+		n, client, err := conn.ReadFromUDP(buf)
+		if err != nil {
+			return err
+		}
+		request := buf[:n]
+		reply := l.handle(request)
+		if reply == nil {
+			return fmt.Errorf("unexpected request %q", request)
+		}
+		reply = override(request, reply)
+		if reply == nil {
+			continue
+		}
+		if err := conn.SetWriteDeadline(time.Now().Add(time.Second)); err != nil {
+			return err
+		}
+		if _, err := conn.WriteToUDP(reply, client); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func serveBarrierUDP(conn *net.UDPConn, arrived chan<- struct{}, release <-chan struct{}) error {

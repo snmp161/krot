@@ -59,6 +59,7 @@ var frenchMessages = map[string]string{
 	"%dh ago":                                              "il y a %d h",
 	"%dd ago":                                              "il y a %d j",
 	"timeout":                                              "délai d’attente dépassé",
+	"invalid response":                                     "réponse non valide",
 
 	"Interface %s created\n":                 "Interface %s créée\n",
 	"  type:     %s\n":                       "  type :     %s\n",

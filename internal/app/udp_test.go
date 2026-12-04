@@ -247,6 +247,49 @@ func TestUDPCheckerVerbose(t *testing.T) {
 	}
 }
 
+// SPEC 6.15 T61: таблица и JSON показывают неверный ответ как error.
+func TestUDPCheckerInvalidResponseOutput(t *testing.T) {
+	for _, jsonOutput := range []bool{false, true} {
+		name := "table"
+		if jsonOutput {
+			name = "json"
+		}
+		t.Run(name, func(t *testing.T) {
+			port, serverDone := startInvalidUDPAppServer(t)
+			e := newEnv(t)
+			args := []string{"--udp-checker", "--address", "127.0.0.1", "--port", itoa(port),
+				"--timeout", "500ms", "--count", "1"}
+			if jsonOutput {
+				args = append(args, "--json")
+			}
+			e.mustRun(0, args...)
+			if err := <-serverDone; err != nil {
+				t.Fatalf("test UDP server: %v", err)
+			}
+			if jsonOutput {
+				var results []struct {
+					Status string `json:"status"`
+					Detail string `json:"detail"`
+				}
+				if err := json.Unmarshal(e.stdout.Bytes(), &results); err != nil {
+					t.Fatalf("stdout is not valid JSON: %v\n%s", err, e.stdout.Bytes())
+				}
+				if len(results) != 1 || results[0].Status != "error" || results[0].Detail != "invalid response" {
+					t.Fatalf("JSON results = %+v, want error/invalid response", results)
+				}
+				return
+			}
+			out := e.stdout.String()
+			if !strings.Contains(out, "error") || !strings.Contains(out, "invalid response") {
+				t.Fatalf("table misses invalid response classification:\n%s", out)
+			}
+			if strings.Contains(out, "filtered") || strings.Contains(out, "timeout") {
+				t.Fatalf("table masks invalid response as filtering:\n%s", out)
+			}
+		})
+	}
+}
+
 // SPEC 6.15: отменённый checker печатает предварительные результаты и возвращает код 10.
 func TestUDPCheckerCancellationPrintsResults(t *testing.T) {
 	conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 0})
@@ -316,6 +359,36 @@ func TestUDPCheckerCancellationJSON(t *testing.T) {
 	if len(results) != 0 {
 		t.Fatalf("partial results = %+v, want empty", results)
 	}
+}
+
+func startInvalidUDPAppServer(t *testing.T) (int, <-chan error) {
+	t.Helper()
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+	done := make(chan error, 1)
+	go func() {
+		buf := make([]byte, 2048)
+		for range 3 {
+			if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+				done <- err
+				return
+			}
+			_, client, err := conn.ReadFromUDP(buf)
+			if err != nil {
+				done <- err
+				return
+			}
+			if _, err := conn.WriteToUDP([]byte("invalid"), client); err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	return conn.LocalAddr().(*net.UDPAddr).Port, done
 }
 
 func itoa(n int) string {

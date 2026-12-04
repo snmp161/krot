@@ -59,6 +59,7 @@ var koreanMessages = map[string]string{
 	"%dh ago":                                              "%d시간 전",
 	"%dd ago":                                              "%d일 전",
 	"timeout":                                              "시간 초과",
+	"invalid response":                                     "잘못된 응답",
 
 	"Interface %s created\n":                 "인터페이스 %s를 생성했습니다\n",
 	"  type:     %s\n":                       "  유형:      %s\n",
