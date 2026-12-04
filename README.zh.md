@@ -58,7 +58,7 @@ krot 不会自动安装上述任何组件。如果缺少必需程序，会以退
 安装新版 `gh`。
 
 ```sh
-VERSION=0.7.5
+VERSION=0.7.6
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # 下载软件包和校验和列表

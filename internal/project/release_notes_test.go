@@ -115,20 +115,20 @@ func TestReleaseFetchesAnnotatedTagObject(t *testing.T) {
 	}
 }
 
-// SPEC 9.2 T60: curated запись v0.7.5 описывает изменения поведения и совместимости
+// SPEC 9.2 T63: curated запись v0.7.6 описывает UDP-исправления и совместимость
 // и указывает на текущую версию в шаблоне bug report.
-func TestReleaseNotes075(t *testing.T) {
+func TestReleaseNotes076(t *testing.T) {
 	changelog := readRepoFile(t, "CHANGELOG.md")
-	// chglog начинает файл с пустой строки; первой записью должна быть 0.7.5.
-	if !strings.HasPrefix(strings.TrimLeft(changelog, "\n"), "0.7.5\n") {
-		t.Fatalf("CHANGELOG.md must start with the 0.7.5 entry:\n%.200s", changelog)
+	// chglog начинает файл с пустой строки; первой записью должна быть 0.7.6.
+	if !strings.HasPrefix(strings.TrimLeft(changelog, "\n"), "0.7.6\n") {
+		t.Fatalf("CHANGELOG.md must start with the 0.7.6 entry:\n%.200s", changelog)
 	}
-	for _, want := range []string{"--udp-listener", "stopped tunnel", "--qr", "empty stdout", "/dev/stdin", "repeated AWG keys", "CRLF", "symbolic links"} {
+	for _, want := range []string{"--udp-checker", "invalid response", "TIME timeouts", "IPv6", "IPv4", "JSON schema", "No configuration migration"} {
 		if !strings.Contains(changelog, want) {
-			t.Errorf("0.7.5 release notes miss %q", want)
+			t.Errorf("0.7.6 release notes miss %q", want)
 		}
 	}
-	if !strings.Contains(readRepoFile(t, ".github/ISSUE_TEMPLATE/bug.yml"), "krot v0.7.5 (") {
+	if !strings.Contains(readRepoFile(t, ".github/ISSUE_TEMPLATE/bug.yml"), "krot v0.7.6 (") {
 		t.Error("bug report template does not show the current version")
 	}
 }

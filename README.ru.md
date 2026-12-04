@@ -58,7 +58,7 @@ krot сам ничего из этого не устанавливает. Есл
 со [страницы официальных релизов GitHub CLI](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.7.5
+VERSION=0.7.6
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # скачать пакет и список контрольных сумм
