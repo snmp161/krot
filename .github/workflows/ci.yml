@@ -145,7 +145,8 @@ jobs:
         run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
       - name: build
         run: |
-          ARCHES="${{ matrix.goarch }}" \
+          KEEP_DIST=1 \
+            ARCHES="${{ matrix.goarch }}" \
             DISPLAY_VERSION="${GITHUB_SHA::7}" \
             COMMIT="${GITHUB_SHA::7}" \
             scripts/build-release.sh

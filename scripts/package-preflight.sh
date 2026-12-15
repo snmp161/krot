@@ -4,10 +4,15 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
+mkdir -p "$root/dist"
+cleanup_dist() {
+    find "$root/dist" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+}
+trap cleanup_dist EXIT
 
 DESCRIPTION="$(cat packaging/description.txt)"
 export DESCRIPTION
-./scripts/build-release.sh
+KEEP_DIST=1 ./scripts/build-release.sh
 scripts/package-lint.sh dist
 scripts/package-lifecycle.sh
 

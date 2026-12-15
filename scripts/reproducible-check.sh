@@ -11,11 +11,11 @@ for name in one two; do
 done
 (
     cd "$work/one"
-    TZ=UTC VERSION=0.0.0 DISPLAY_VERSION=dev COMMIT=none ./scripts/build-release.sh
+    TZ=UTC KEEP_DIST=1 VERSION=0.0.0 DISPLAY_VERSION=dev COMMIT=none ./scripts/build-release.sh
 )
 (
     cd "$work/two"
-    TZ=Pacific/Honolulu VERSION=0.0.0 DISPLAY_VERSION=dev COMMIT=none ./scripts/build-release.sh
+    TZ=Pacific/Honolulu KEEP_DIST=1 VERSION=0.0.0 DISPLAY_VERSION=dev COMMIT=none ./scripts/build-release.sh
 )
 
 cmp "$work/one/dist/SHA256SUMS" "$work/two/dist/SHA256SUMS"

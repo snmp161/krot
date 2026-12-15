@@ -77,8 +77,8 @@ func jobBlock(t *testing.T, workflow, name string) string {
 	return rest[:end]
 }
 
-// SPEC 9.2 T43, T46: release notes, сформированные из curated записи, доходят до
-// публикации — общая сборка очищает dist/, поэтому notes формируются после неё.
+// SPEC 9.2 T43, T46, T64: release явно сохраняет артефакты общей сборки,
+// а notes формируются после неё и доходят до публикации.
 func TestReleaseNotesSurviveSharedBuild(t *testing.T) {
 	build := jobBlock(t, readRepoFile(t, ".github/workflows/release.yml"), "build")
 	shared := strings.Index(build, "scripts/build-release.sh")
@@ -88,13 +88,13 @@ func TestReleaseNotesSurviveSharedBuild(t *testing.T) {
 		t.Fatalf("release build job misses shared build (%d), release notes (%d) or upload (%d)", shared, notes, upload)
 	}
 	if notes < shared {
-		t.Error("release notes are generated before scripts/build-release.sh, which recreates dist/ and deletes dist/release-notes.md")
+		t.Error("release notes are generated before scripts/build-release.sh, which clears dist/ contents including release-notes.md")
 	}
 	if notes > upload {
 		t.Error("release notes are generated after dist/ is uploaded")
 	}
-	if !strings.Contains(readRepoFile(t, "scripts/build-release.sh"), "rm -rf dist\n") {
-		t.Fatal("test assumption changed: scripts/build-release.sh no longer recreates dist/")
+	if !strings.Contains(build, "KEEP_DIST=1") {
+		t.Fatal("release build must explicitly retain artifacts for notes, attestations and upload")
 	}
 }
 

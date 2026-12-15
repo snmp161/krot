@@ -96,6 +96,14 @@ message.
 For package or release changes, build the affected DEB/RPM artifacts and run the
 corresponding `scripts/smoke.sh` scenarios when Docker is available.
 
+By default, `scripts/build-release.sh` and `make package-preflight` leave `dist/`
+empty when they exit, including after failures. The directory itself is kept. To
+retain freshly built artifacts for manual use, run:
+
+```sh
+KEEP_DIST=1 ./scripts/build-release.sh
+```
+
 ## Integration tests
 
 Run the full integration suite with:
