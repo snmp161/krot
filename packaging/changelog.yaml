@@ -1,3 +1,14 @@
+- semver: 0.7.7
+  date: 2026-12-15T15:19:12Z
+  packager: Sergey Ovchinnikov <sovchinnikov@gmail.com>
+  deb:
+    distributions: [stable]
+    urgency: low
+  changes:
+    - commit: 619bd7b
+      note: Updated the Go build toolchain to 1.27.5, resolving GO-2026-7038 and its potential excessive memory consumption in encoding/json. Upgrade to this release to receive the security fix. No configuration migration is required; CLI flags, exit codes, and the JSON schema are unchanged.
+    - commit: 33b32a6
+      note: Changed local release-build cleanup. scripts/build-release.sh and make package-preflight now remove only the contents of dist/ when they exit, including after failures, and keep the directory itself. Set KEEP_DIST=1 to retain freshly built artifacts for manual use. CI and release workflows continue to preserve and publish their artifacts.
 - semver: 0.7.6
   date: 2026-12-04T23:25:02Z
   packager: Sergey Ovchinnikov <sovchinnikov@gmail.com>

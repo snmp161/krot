@@ -1,4 +1,11 @@
 
+0.7.7
+=============
+2026-12-15
+
+* Updated the Go build toolchain to 1.27.5, resolving GO-2026-7038 and its potential excessive memory consumption in encoding/json. Upgrade to this release to receive the security fix. No configuration migration is required; CLI flags, exit codes, and the JSON schema are unchanged. (619bd7b)
+* Changed local release-build cleanup. scripts/build-release.sh and make package-preflight now remove only the contents of dist/ when they exit, including after failures, and keep the directory itself. Set KEEP_DIST=1 to retain freshly built artifacts for manual use. CI and release workflows continue to preserve and publish their artifacts. (33b32a6)
+
 0.7.6
 =============
 2026-12-04
