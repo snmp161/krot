@@ -8,7 +8,7 @@ import (
 
 // SPEC 9 T30: локальные и CI-проверки используют Go из go.mod и один staticcheck.
 func TestToolchainFromGoMod(t *testing.T) {
-	if goMod := readRepoFile(t, "go.mod"); !strings.Contains(goMod, "go 1.27.4") {
+	if goMod := readRepoFile(t, "go.mod"); !strings.Contains(goMod, "go 1.27.5") {
 		t.Fatal("go.mod does not contain the expected pinned Go version")
 	}
 	makefile := readRepoFile(t, "Makefile")
@@ -48,7 +48,7 @@ func TestPinnedGofmtEntryPoint(t *testing.T) {
 	}
 }
 
-// SPEC 10 T40: актуальный Go закреплён во всех toolchain references без исключений.
+// SPEC 9 T65: Go с исправлением GO-2026-7038 закреплён во всех toolchain references.
 func TestCurrentGoVersionPinnedEverywhere(t *testing.T) {
 	files := []string{"go.mod", "scripts/collect-versions.sh", "test/integration/Dockerfile"}
 	readmes, err := filepath.Glob("../../README*.md")
@@ -60,11 +60,11 @@ func TestCurrentGoVersionPinnedEverywhere(t *testing.T) {
 	}
 	for _, name := range files {
 		text := readRepoFile(t, name)
-		if !strings.Contains(text, "1.27.4") {
-			t.Errorf("%s does not reference Go 1.27.4", name)
+		if !strings.Contains(text, "1.27.5") {
+			t.Errorf("%s does not reference Go 1.27.5", name)
 		}
-		if strings.Contains(text, "1.27.2") {
-			t.Errorf("%s still references obsolete Go 1.27.2", name)
+		if strings.Contains(text, "1.27.4") {
+			t.Errorf("%s still references obsolete Go 1.27.4", name)
 		}
 	}
 }
