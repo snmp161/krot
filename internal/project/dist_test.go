@@ -34,6 +34,19 @@ func TestDistCleanupPolicy(t *testing.T) {
 	}
 }
 
+// SPEC 9.5 T64: обе независимые сборки сохраняют артефакты до побайтового сравнения.
+func TestReproducibleCheckKeepsBothBuilds(t *testing.T) {
+	check := readRepoFile(t, "scripts/reproducible-check.sh")
+	for _, want := range []string{
+		"TZ=UTC KEEP_DIST=1",
+		"TZ=Pacific/Honolulu KEEP_DIST=1",
+	} {
+		if !strings.Contains(check, want) {
+			t.Errorf("reproducible-check.sh does not retain both builds: missing %q", want)
+		}
+	}
+}
+
 // SPEC 9.1, 9.2, 9.5 T64: потребители артефактов явно отключают очистку после сборки.
 func TestDistConsumersExplicitlyKeepArtifacts(t *testing.T) {
 	for _, name := range []string{
@@ -51,7 +64,7 @@ func TestDistConsumersExplicitlyKeepArtifacts(t *testing.T) {
 
 // SPEC 9.5 T64: временный характер dist/ и способ сохранить файлы описаны maintainerам.
 func TestDistCleanupDocumentation(t *testing.T) {
-	contributing := readRepoFile(t, "CONTRIBUTING.md")
+	contributing := strings.Join(strings.Fields(readRepoFile(t, "CONTRIBUTING.md")), " ")
 	for _, want := range []string{
 		"leave `dist/` empty",
 		"including after failures",

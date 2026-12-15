@@ -88,7 +88,7 @@ func TestReleaseNotesSurviveSharedBuild(t *testing.T) {
 		t.Fatalf("release build job misses shared build (%d), release notes (%d) or upload (%d)", shared, notes, upload)
 	}
 	if notes < shared {
-		t.Error("release notes are generated before scripts/build-release.sh, which recreates dist/ and deletes dist/release-notes.md")
+		t.Error("release notes are generated before scripts/build-release.sh, which clears dist/ contents including release-notes.md")
 	}
 	if notes > upload {
 		t.Error("release notes are generated after dist/ is uploaded")

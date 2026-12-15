@@ -73,8 +73,8 @@ jobs:
       - name: reproducible binaries and packages
         run: |
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
-          VERSION="${GITHUB_REF_NAME#v}" DISPLAY_VERSION="$GITHUB_REF_NAME" scripts/build-release.sh
-      # After the shared build: scripts/build-release.sh recreates dist/.
+          KEEP_DIST=1 VERSION="${GITHUB_REF_NAME#v}" DISPLAY_VERSION="$GITHUB_REF_NAME" scripts/build-release.sh
+      # KEEP_DIST=1 retains the shared build for the following release steps.
       - name: release notes
         run: |
           git fetch --no-tags --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"

@@ -15,9 +15,23 @@ build_date="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ)"
 DESCRIPTION="$(cat packaging/description.txt)"
 export DESCRIPTION
 nfpm_bin="$(go env GOPATH)/bin/nfpm"
+keep_dist="${KEEP_DIST:-0}"
+case "$keep_dist" in
+    0|1) ;;
+    *)
+        echo "KEEP_DIST must be 0 or 1" >&2
+        exit 2
+        ;;
+esac
 
-rm -rf dist
-mkdir -p dist
+cleanup_dist() {
+    find "$root/dist" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+}
+mkdir -p "$root/dist"
+if [ "$keep_dist" = 0 ]; then
+    trap cleanup_dist EXIT
+fi
+cleanup_dist
 for arch in $arches; do
     CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -buildvcs=false -trimpath \
         -ldflags "-s -w -X main.version=$display_version -X main.commit=$commit -X main.date=$build_date" \

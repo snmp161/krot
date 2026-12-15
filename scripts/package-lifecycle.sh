@@ -13,7 +13,7 @@ for version in 0.0.1 0.0.2; do
     rm -rf "$work/source/dist"
     (
         cd "$work/source"
-        ARCHES=amd64 VERSION="$version" DISPLAY_VERSION="v$version" COMMIT=none ./scripts/build-release.sh
+        ARCHES=amd64 KEEP_DIST=1 VERSION="$version" DISPLAY_VERSION="v$version" COMMIT=none ./scripts/build-release.sh
     )
     if [ "$version" = 0.0.1 ]; then target="$work/old"; else target="$work/new"; fi
     cp "$work/source/dist/krot_${version}_amd64.deb" "$work/source/dist/krot-${version}-1.x86_64.rpm" "$target/"
