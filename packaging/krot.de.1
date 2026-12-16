@@ -95,6 +95,12 @@ erforderlich und beim Hinzufügen eine clientbezogene Überschreibung.
 .BI \-\-address " HOST"
 Adresse des Remote-Listeners für den UDP-Checker, ohne Port.
 .TP
+.BI \-\-listen\-duration " N|Nm|Nh"
+Gesamtlaufzeit des Listeners. Eine Zahl ohne Suffix bedeutet Minuten, Nm bedeutet
+Minuten und Nh bedeutet Stunden. Der Standardwert ist 15m, der Höchstwert 24h.
+Nach Ablauf werden alle Sockets geschlossen, eine Meldung auf stderr ausgegeben
+und das Programm mit Status 0 beendet.
+.TP
 .BI \-\-mtu " N"
 MTU von 576 bis 9000. Standardwerte: wg 1420, awg/awg2 1376, awg3 1280.
 .TP

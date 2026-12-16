@@ -93,6 +93,10 @@ UDP 端口或 1 至 65535 的包含端點範圍。UDP 診斷最多接受 1024 �
 .BI \-\-address " HOST"
 UDP 檢查器的遠程監聽器地址，不含端口。
 .TP
+.BI \-\-listen\-duration " N|Nm|Nh"
+總監聽時間。不帶後綴的數字表示分鐘，Nm 表示分鐘，Nh 表示小時。
+預設值為 15m，最大值為 24h。到期後關閉所有 socket，向 stderr 輸出訊息並以狀態 0 結束。
+.TP
 .BI \-\-mtu " N"
 MTU 為 576 至 9000。默認值：wg 1420、awg/awg2 1376、awg3 1280。
 .TP

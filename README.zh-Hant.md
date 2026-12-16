@@ -143,7 +143,7 @@ krot --doctor   # 不需 root：工具、核心模組、AmneziaWG 版本、目�
 
 ```sh
 # 單一連接埠
-sudo krot --udp-listener --port 51820
+sudo krot --udp-listener --port 51820 --listen-duration 30m
 
 # 連接埠範圍（最多 1024 個連接埠，每個連接埠一個 socket）
 sudo krot --udp-listener --port 51820:51830
@@ -198,7 +198,9 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 
 `--udp-checker` 不需 root。`--udp-listener` 僅在範圍包含 `<1024` 連接埠，
 或目前使用者無法讀取 `/proc/net/udp` 與 `/proc/net/udp6` 時需要 root。
-Listener 會持續執行，直到收到 `Ctrl+C`/`SIGTERM`。
+Listener 預設執行 15 分鐘。可使用 `--listen-duration N`、`--listen-duration Nm`
+或 `--listen-duration Nh` 設定其他時限，最長 24 小時。到時後結束碼為 `0`，
+並向 stderr 輸出訊息。
 
 `--list` 範例：
 

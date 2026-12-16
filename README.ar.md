@@ -145,7 +145,7 @@ krot --doctor   # يعمل بلا root: الأدوات ووحدات النواة
 
 ```sh
 # منفذ واحد
-sudo krot --udp-listener --port 51820
+sudo krot --udp-listener --port 51820 --listen-duration 30m
 
 # نطاق منافذ (حتى 1024 منفذ، مع socket واحد لكل منفذ)
 sudo krot --udp-listener --port 51820:51830
@@ -201,7 +201,9 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 
 يعمل `--udp-checker` بلا root. ولا يحتاج `--udp-listener` إلى root إلا إذا تضمن النطاق
 منافذ `<1024` أو تعذر على المستخدم الحالي قراءة `/proc/net/udp` و`/proc/net/udp6`.
-ويستمر المستمع في العمل حتى `Ctrl+C`/`SIGTERM`.
+يتوقف المستمع افتراضيًا بعد 15 دقيقة. استخدم `--listen-duration N` أو
+`--listen-duration Nm` أو `--listen-duration Nh` لتعيين حد آخر، بحد أقصى 24 ساعة.
+عند انتهاء الوقت يخرج البرنامج بالرمز `0` ويطبع رسالة إلى stderr.
 
 مثال على `--list`:
 

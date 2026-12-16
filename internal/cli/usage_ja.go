@@ -48,6 +48,7 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
                             （wg および awg 1.0/1.5/2.0 トンネル、IPv4 のみ）
   --json                    テーブルではなく JSON で出力（list、list-client、udp-listener、udp-checker）
   --yes                     確認を省略（delete）
+  --listen-duration N|Nm|Nh 合計リスニング時間: サフィックスなしの場合は分（デフォルト 15m、最大 24h）
   --timeout DURATION        パケットのタイムアウト（例: 2s や 500ms、デフォルト: 2s）
   --count N                 ポートごとの各タイプのパケット数、1..100（デフォルト: 3）
   --echo-size N             echo ペイロードサイズ、1..1400（デフォルト: 64、udp-checker のみ）
@@ -66,7 +67,7 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         （フラグなし、root なしで動作）
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 終了コード:

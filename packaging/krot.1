@@ -96,6 +96,11 @@ creation and a per-client override during addition.
 .BI \-\-address " HOST"
 Remote listener address for the UDP checker, without a port.
 .TP
+.BI \-\-listen\-duration " N|Nm|Nh"
+Total listener runtime. A bare number means minutes, Nm means minutes, and Nh
+means hours. The default is 15m and the maximum is 24h. Expiration closes all
+sockets, prints a message to standard error, and exits with status 0.
+.TP
 .BI \-\-mtu " N"
 MTU from 576 to 9000. Defaults: wg 1420, awg/awg2 1376, awg3 1280.
 .TP

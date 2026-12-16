@@ -141,7 +141,7 @@ krot --doctor   # работает и без root: утилиты, модули 
 
 ```sh
 # один порт
-sudo krot --udp-listener --port 51820
+sudo krot --udp-listener --port 51820 --listen-duration 30m
 
 # диапазон портов (до 1024 портов, по сокету на порт)
 sudo krot --udp-listener --port 51820:51830
@@ -197,7 +197,10 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 
 `--udp-checker` работает без root. `--udp-listener` требует root только если в диапазоне
 есть порты `<1024` или `/proc/net/udp` и `/proc/net/udp6` недоступны текущему пользователю.
-Listener работает до `Ctrl+C`/`SIGTERM`.
+По умолчанию listener останавливается через 15 минут. Изменить предел можно флагами
+`--listen-duration N`, `--listen-duration Nm` или `--listen-duration Nh`, максимум
+до 24 часов. По истечении времени выводится сообщение в stderr и программа
+завершается с кодом `0`.
 
 Пример `--list`:
 

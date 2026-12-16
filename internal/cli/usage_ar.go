@@ -48,6 +48,7 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
                             (أنفاق wg وawg 1.0/1.5/2.0، IPv4 فقط)
   --json                    إخراج JSON بدلًا من الجدول (list وlist-client وudp-listener وudp-checker)
   --yes                     عدم طلب التأكيد (delete)
+  --listen-duration N|Nm|Nh إجمالي وقت الاستماع: الدقائق بدون لاحقة (الافتراضي 15m، بحد أقصى 24h)
   --timeout DURATION        مهلة الحزمة، مثل 2s أو 500ms (الافتراضي: 2s)
   --count N                 حزم من كل نوع لكل منفذ، من 1 إلى 100 (الافتراضي: 3)
   --echo-size N             حجم حمولة echo، من 1 إلى 1400 (الافتراضي: 64، udp-checker فقط)
@@ -66,7 +67,7 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         (دون خيارات؛ يعمل دون root)
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 رموز الخروج:

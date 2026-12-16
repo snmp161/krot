@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -17,6 +18,8 @@ import (
 )
 
 var jsonMarshal = json.Marshal
+
+var errListenDurationExpired = errors.New("listen duration expired")
 
 // listenerStart — стартовая строка `--udp-listener --json` (SPEC 6.14).
 type listenerStart struct {
@@ -63,9 +66,18 @@ func (a *App) runUDPListener(ctx context.Context, cmd *cli.Command) error {
 		}
 	}
 
-	// После отмены ctx Listen возвращает ctx.Err() — это штатное завершение.
-	if err := listener.Listen(ctx); err != nil && ctx.Err() == nil {
+	duration := cmd.ListenDuration
+	if duration == 0 {
+		duration = cli.DefaultListenDuration
+	}
+	listenerCtx, cancel := context.WithTimeoutCause(ctx, duration, errListenDurationExpired)
+	defer cancel()
+	// После отмены контекста Listen возвращает его ошибку — это штатное завершение.
+	if err := listener.Listen(listenerCtx); err != nil && listenerCtx.Err() == nil {
 		return errs.Wrap(errs.Internal, err)
+	}
+	if errors.Is(context.Cause(listenerCtx), errListenDurationExpired) {
+		fmt.Fprintln(a.Stderr, i18n.Text("Listening time expired"))
 	}
 	return nil
 }

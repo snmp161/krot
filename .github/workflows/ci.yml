@@ -89,6 +89,8 @@ jobs:
   quality:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      SHELLCHECK_IMAGE: mirror.gcr.io/koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -100,6 +102,9 @@ jobs:
           go mod verify
       - name: translations
         run: make docs-check
+      - name: pull ShellCheck image through mirror
+        run: |
+          docker pull "mirror.gcr.io/koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
       - name: shell scripts
         run: make shellcheck
       - name: workflows
@@ -129,6 +134,12 @@ jobs:
           go-version-file: go.mod
       - name: nfpm
         run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
+      - name: pull package base images through mirror
+        run: |
+          docker pull "mirror.gcr.io/library/ubuntu:24.04"
+          docker tag "mirror.gcr.io/library/ubuntu:24.04" "ubuntu:24.04"
+          docker pull "mirror.gcr.io/library/almalinux:9"
+          docker tag "mirror.gcr.io/library/almalinux:9" "almalinux:9"
       - name: build packages and representative smoke
         run: make package-preflight
 

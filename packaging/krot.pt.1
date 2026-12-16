@@ -94,6 +94,11 @@ Obrigatório ao criar e substituição por cliente ao adicionar.
 .BI \-\-address " HOST"
 Endereço do listener remoto para o checker UDP, sem porta.
 .TP
+.BI \-\-listen\-duration " N|Nm|Nh"
+Tempo total de escuta. Um número sem sufixo indica minutos, Nm indica minutos e
+Nh indica horas. O padrão é 15m e o máximo é 24h. Ao expirar, todos os sockets
+são fechados, uma mensagem é impressa em stderr e o programa sai com status 0.
+.TP
 .BI \-\-mtu " N"
 MTU de 576 a 9000. Padrões: wg 1420, awg/awg2 1376, awg3 1280.
 .TP

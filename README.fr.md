@@ -153,7 +153,7 @@ Démarrez le listener sur le serveur :
 
 ```sh
 # port unique
-sudo krot --udp-listener --port 51820
+sudo krot --udp-listener --port 51820 --listen-duration 30m
 
 # plage de ports (1024 ports maximum, un socket par port)
 sudo krot --udp-listener --port 51820:51830
@@ -211,8 +211,10 @@ sont omis.
 
 `--udp-checker` fonctionne sans root. `--udp-listener` ne nécessite root que si
 la plage comprend des ports `<1024` ou si `/proc/net/udp` et `/proc/net/udp6`
-ne sont pas lisibles par l'utilisateur courant. Le listener fonctionne jusqu'à
-`Ctrl+C`/`SIGTERM`.
+ne sont pas lisibles par l'utilisateur courant. Par défaut, le listener s’arrête
+après 15 minutes. Utilisez `--listen-duration N`, `--listen-duration Nm` ou
+`--listen-duration Nh` pour définir une autre limite, jusqu’à 24 heures. À
+l’expiration, le programme quitte avec le code `0` et écrit un message sur stderr.
 
 Exemple de `--list` :
 
