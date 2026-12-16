@@ -61,13 +61,15 @@ jobs:
         run: |
           mkdir -p .analysis
           set -o pipefail
-          make mutation-diff 2>&1 | tee .analysis/mutation-diff.txt
+          make mutation-diff 2>&1 | tee "$RUNNER_TEMP/mutation-diff.txt"
+          cp "$RUNNER_TEMP/mutation-diff.txt" .analysis/mutation-diff.txt
       - name: analyze all code
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mutation_scope == 'all')
         run: |
           mkdir -p .analysis
           set -o pipefail
-          make mutation-all 2>&1 | tee .analysis/mutation-all.txt
+          make mutation-all 2>&1 | tee "$RUNNER_TEMP/mutation-all.txt"
+          cp "$RUNNER_TEMP/mutation-all.txt" .analysis/mutation-all.txt
       - name: upload mutation report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
