@@ -11,7 +11,7 @@ import (
 func TestReproducibleWorkflows(t *testing.T) {
 	uses := regexp.MustCompile(`(?m)^\s*(?:-\s+)?uses:\s*(\S+)`)
 	commit := regexp.MustCompile(`^[0-9a-f]{40}$`)
-	for _, name := range []string{".github/workflows/ci.yml", ".github/workflows/release.yml"} {
+	for _, name := range []string{".github/workflows/ci.yml", ".github/workflows/release.yml", ".github/workflows/analysis.yml"} {
 		text := readRepoFile(t, name)
 		matches := uses.FindAllStringSubmatch(text, -1)
 		if len(matches) == 0 {
