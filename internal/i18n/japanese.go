@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var japaneseMessages = map[string]string{
 	"Try 'krot --help' for more information.": "詳細については 'krot --help' を実行してください。",
 	"warning": "警告",
@@ -109,12 +108,12 @@ var japaneseMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "--keenetic は IPv4 エンドポイントのみをサポートします: %s は IPv6 です",
 	"invalid --keenetic: %v":             "--keenetic が無効です: %v",
 	"%v; rollback of %s also failed: %v": "%v; %s のロールバックにも失敗しました: %v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "実行中のインターフェース %s に変更を適用できなかったため、設定をロールバックしました: %w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "インターフェース %s にエンドポイントがありません。--endpoint を指定するか、%s の [Interface] の前に '# krot:endpoint=<host>' という行を追加してください",
-	"interface %s has no valid ListenPort in %s":                                                                      "インターフェース %s の %s に有効な ListenPort がありません",
-	"interface %s has no Address in %s":                                                                               "インターフェース %s の %s に Address がありません",
-	"address %s cannot be used on %s: %v":                                                                             "アドレス %s は %s には使用できません: %v",
-	"no free addresses left in %s on interface %s":                                                                    "インターフェース %s の %s に利用可能なアドレスが残っていません",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "実行中のインターフェース %s に変更を適用できなかったため、設定をロールバックしました: %w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "インターフェース %s にエンドポイントがありません。--endpoint を指定するか、%s の [Interface] の前に '# krot:endpoint=<host>' という行を追加してください",
+	"interface %s has no valid ListenPort in %s":                                                                         "インターフェース %s の %s に有効な ListenPort がありません",
+	"interface %s has no Address in %s":                                                                                  "インターフェース %s の %s に Address がありません",
+	"address %s cannot be used on %s: %v":                                                                                "アドレス %s は %s には使用できません: %v",
+	"no free addresses left in %s on interface %s":                                                                       "インターフェース %s の %s に利用可能なアドレスが残っていません",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "UDP ポート %s（%s）を %d 個の worker でチェックしています\n",
 	"UDP port %d: %s (%s)\n":                                          "UDP ポート %d: %s（%s）\n",

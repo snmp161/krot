@@ -16,6 +16,8 @@ var testHook func(step string) error
 
 var fileChmod = (*os.File).Chmod
 var fileWrite = (*os.File).Write
+var fileClose = (*os.File).Close
+var removeFile = os.Remove
 
 func step(name string) error {
 	if testHook != nil {
@@ -53,9 +55,13 @@ func WriteFileAtomic(path string, data []byte) (err error) {
 	defer func() {
 		if err != nil {
 			if !closed {
-				_ = f.Close() // #nosec G104 -- cleanup on error path, error is already being returned
+				if closeErr := fileClose(f); closeErr != nil {
+					err = errors.Join(err, closeErr)
+				}
 			}
-			_ = os.Remove(tmp) // #nosec G104 -- best-effort cleanup of temp file
+			if removeErr := removeFile(tmp); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+				err = errors.Join(err, removeErr)
+			}
 		}
 	}()
 
@@ -89,7 +95,7 @@ func WriteFileAtomic(path string, data []byte) (err error) {
 		return err
 	}
 	closed = true
-	if err = f.Close(); err != nil {
+	if err = fileClose(f); err != nil {
 		return err
 	}
 	if err = step("rename"); err != nil {
@@ -142,12 +148,10 @@ func AcquireLock(path string, timeout time.Duration) (*Lock, error) {
 		case errors.Is(err, syscall.EINTR):
 			continue
 		case !errors.Is(err, syscall.EWOULDBLOCK):
-			_ = f.Close() // #nosec G104 -- error from Flock is returned instead
-			return nil, err
+			return nil, errors.Join(err, fileClose(f))
 		}
 		if !time.Now().Before(deadline) {
-			_ = f.Close() // #nosec G104 -- timeout error is returned instead
-			return nil, ErrLockTimeout
+			return nil, errors.Join(ErrLockTimeout, fileClose(f))
 		}
 		time.Sleep(50 * time.Millisecond)
 	}

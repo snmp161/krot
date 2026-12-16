@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var spanishMessages = map[string]string{
 	"Try 'krot --help' for more information.": "Pruebe 'krot --help' para obtener más información.",
 	"warning": "advertencia",
@@ -109,12 +108,12 @@ var spanishMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "--keenetic solo admite endpoints IPv4: %s es IPv6",
 	"invalid --keenetic: %v":             "--keenetic no es válido: %v",
 	"%v; rollback of %s also failed: %v": "%v; la reversión de %s también falló: %v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "no se pudo aplicar el cambio a la interfaz activa %s; se revirtió la configuración: %w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "la interfaz %s no tiene endpoint: indique --endpoint o agregue la línea '# krot:endpoint=<host>' antes de [Interface] en %s",
-	"interface %s has no valid ListenPort in %s":                                                                      "la interfaz %s no tiene un ListenPort válido en %s",
-	"interface %s has no Address in %s":                                                                               "la interfaz %s no tiene Address en %s",
-	"address %s cannot be used on %s: %v":                                                                             "la dirección %s no se puede usar en %s: %v",
-	"no free addresses left in %s on interface %s":                                                                    "no quedan direcciones libres en %s de la interfaz %s",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "no se pudo aplicar el cambio a la interfaz activa %s; se revirtió la configuración: %w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "la interfaz %s no tiene endpoint: indique --endpoint o agregue la línea '# krot:endpoint=<host>' antes de [Interface] en %s",
+	"interface %s has no valid ListenPort in %s":                                                                         "la interfaz %s no tiene un ListenPort válido en %s",
+	"interface %s has no Address in %s":                                                                                  "la interfaz %s no tiene Address en %s",
+	"address %s cannot be used on %s: %v":                                                                                "la dirección %s no se puede usar en %s: %v",
+	"no free addresses left in %s on interface %s":                                                                       "no quedan direcciones libres en %s de la interfaz %s",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "Comprobando puertos UDP %s en %s con %d workers\n",
 	"UDP port %d: %s (%s)\n":                                          "Puerto UDP %d: %s (%s)\n",

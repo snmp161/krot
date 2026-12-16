@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var germanMessages = map[string]string{
 	"Try 'krot --help' for more information.": "Versuchen Sie 'krot --help' für weitere Informationen.",
 	"warning": "Warnung",
@@ -109,12 +108,12 @@ var germanMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "--keenetic unterstützt nur IPv4-Endpoints: %s ist IPv6",
 	"invalid --keenetic: %v":             "ungültiges --keenetic: %v",
 	"%v; rollback of %s also failed: %v": "%v; Rollback von %s ebenfalls fehlgeschlagen: %v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "Änderung konnte nicht auf die aktive Schnittstelle %s angewendet werden, Konfiguration zurückgesetzt: %w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "Schnittstelle %s hat keinen Endpoint: geben Sie --endpoint an oder fügen Sie die Zeile '# krot:endpoint=<host>' vor [Interface] in %s ein",
-	"interface %s has no valid ListenPort in %s":                                                                      "Schnittstelle %s hat keinen gültigen ListenPort in %s",
-	"interface %s has no Address in %s":                                                                               "Schnittstelle %s hat keine Address in %s",
-	"address %s cannot be used on %s: %v":                                                                             "Adresse %s kann nicht auf %s verwendet werden: %v",
-	"no free addresses left in %s on interface %s":                                                                    "keine freien Adressen mehr in %s auf Schnittstelle %s",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "Änderung konnte nicht auf die aktive Schnittstelle %s angewendet werden, Konfiguration zurückgesetzt: %w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "Schnittstelle %s hat keinen Endpoint: geben Sie --endpoint an oder fügen Sie die Zeile '# krot:endpoint=<host>' vor [Interface] in %s ein",
+	"interface %s has no valid ListenPort in %s":                                                                         "Schnittstelle %s hat keinen gültigen ListenPort in %s",
+	"interface %s has no Address in %s":                                                                                  "Schnittstelle %s hat keine Address in %s",
+	"address %s cannot be used on %s: %v":                                                                                "Adresse %s kann nicht auf %s verwendet werden: %v",
+	"no free addresses left in %s on interface %s":                                                                       "keine freien Adressen mehr in %s auf Schnittstelle %s",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "UDP-Ports %s auf %s werden mit %d Workern geprüft\n",
 	"UDP port %d: %s (%s)\n":                                          "UDP-Port %d: %s (%s)\n",

@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var arabicMessages = map[string]string{
 	"Try 'krot --help' for more information.": "جرّب 'krot --help' للحصول على مزيد من المعلومات.",
 	"warning": "تحذير",
@@ -109,12 +108,12 @@ var arabicMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "يدعم --keenetic نقاط نهاية IPv4 فقط: %s هو IPv6",
 	"invalid --keenetic: %v":             "قيمة --keenetic غير صالحة: %v",
 	"%v; rollback of %s also failed: %v": "%v؛ فشل أيضًا التراجع عن %s: %v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "تعذر تطبيق التغيير على الواجهة النشطة %s، وتم التراجع عن الإعداد: %w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "لا تحتوي الواجهة %s على نقطة نهاية: مرّر --endpoint أو أضف السطر '# krot:endpoint=<host>' قبل [Interface] في %s",
-	"interface %s has no valid ListenPort in %s":                                                                      "لا تحتوي الواجهة %s على ListenPort صالح في %s",
-	"interface %s has no Address in %s":                                                                               "لا تحتوي الواجهة %s على Address في %s",
-	"address %s cannot be used on %s: %v":                                                                             "لا يمكن استخدام العنوان %s في %s: %v",
-	"no free addresses left in %s on interface %s":                                                                    "لم تبق عناوين متاحة في %s على الواجهة %s",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "تعذر تطبيق التغيير على الواجهة النشطة %s، وتم التراجع عن الإعداد: %w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "لا تحتوي الواجهة %s على نقطة نهاية: مرّر --endpoint أو أضف السطر '# krot:endpoint=<host>' قبل [Interface] في %s",
+	"interface %s has no valid ListenPort in %s":                                                                         "لا تحتوي الواجهة %s على ListenPort صالح في %s",
+	"interface %s has no Address in %s":                                                                                  "لا تحتوي الواجهة %s على Address في %s",
+	"address %s cannot be used on %s: %v":                                                                                "لا يمكن استخدام العنوان %s في %s: %v",
+	"no free addresses left in %s on interface %s":                                                                       "لم تبق عناوين متاحة في %s على الواجهة %s",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "جارٍ فحص منافذ UDP %s على %s باستخدام %d من العمال\n",
 	"UDP port %d: %s (%s)\n":                                          "منفذ UDP %d: %s (%s)\n",

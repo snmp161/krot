@@ -88,7 +88,7 @@ func (a *App) checkUDPListenerRoot(ports []int) error {
 		if err != nil {
 			return errs.Envf("root privileges are required: cannot read %s", path)
 		}
-		_ = file.Close() // #nosec G104 -- readability check only, close error is not relevant
+		defer file.Close()
 	}
 	return nil
 }

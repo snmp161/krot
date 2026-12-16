@@ -1,6 +1,7 @@
 package awg
 
 import (
+	"encoding/binary"
 	"io"
 	"slices"
 	"strconv"
@@ -175,17 +176,23 @@ func isDigits(b []byte) bool {
 	return true
 }
 
+func u16Len(n int) uint16         { return uint16(n) }   // #nosec G115 -- protocol builders bound packet lengths to uint16
+func u32Len(n int) uint32         { return uint32(n) }   // #nosec G115 -- protocol builders bound packet lengths to uint32
+func ntpSeconds(sec int64) uint32 { return uint32(sec) } // #nosec G115 -- supported NTP timestamps fit era 1900 seconds
+
 // u16/u32 — сериализация полей пакетов (big-endian).
 func u16(b *packet, v uint16) {
-	b.buf = append(b.buf, byte(v>>8), byte(v)) // #nosec G115 -- intentional truncation for big-endian
+	b.buf = binary.BigEndian.AppendUint16(b.buf, v)
 }
 
 func u24(b *packet, v uint32) {
-	b.buf = append(b.buf, byte(v>>16), byte(v>>8), byte(v)) // #nosec G115 -- intentional truncation for big-endian
+	var raw [4]byte
+	binary.BigEndian.PutUint32(raw[:], v)
+	b.buf = append(b.buf, raw[1:]...)
 }
 
 func u32(b *packet, v uint32) {
-	b.buf = append(b.buf, byte(v>>24), byte(v>>16), byte(v>>8), byte(v)) // #nosec G115 -- intentional truncation for big-endian
+	b.buf = binary.BigEndian.AppendUint32(b.buf, v)
 }
 
 // bytes appendит n случайных байт и возвращает их срез в buf.
