@@ -38,7 +38,7 @@ func TestSelectedRepresentationsOmitPlainConfig(t *testing.T) {
 
 func decodeAmneziaKey(t *testing.T, key string) string {
 	t.Helper()
-	raw, err := base64.RawURLEncoding.DecodeString(key)
+	raw, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(key, "vpn://"))
 	if err != nil {
 		t.Fatalf("base64url: %v", err)
 	}
