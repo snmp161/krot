@@ -55,13 +55,14 @@ func TestAnalysisWorkflowT70(t *testing.T) {
 		"workflow_dispatch:", "schedule:", "mutation_scope",
 		"make analysis", "make mutation-diff", "make mutation-all",
 		"fetch-depth: 0", "timeout-minutes:", ".analysis/",
+		"$RUNNER_TEMP/mutation-diff.txt", "$RUNNER_TEMP/mutation-all.txt",
 		"actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
 	} {
 		if !strings.Contains(workflow, want) {
 			t.Errorf("analysis.yml misses %q", want)
 		}
 	}
-	for _, forbidden := range []string{"pull_request:", "@latest", "continue-on-error: true"} {
+	for _, forbidden := range []string{"pull_request:", "@latest", "continue-on-error: true", "| tee .analysis/mutation-"} {
 		if strings.Contains(workflow, forbidden) {
 			t.Errorf("analysis.yml contains forbidden report-only setting %q", forbidden)
 		}
