@@ -28,6 +28,23 @@ func TestAnalysisMakeTargetsT70(t *testing.T) {
 	}
 }
 
+// SPEC 9.6 T70: diff не строит дорогостоящую test map при небольшом числе
+// изменений, а полный отчёт выводит только результаты, требующие разбора.
+func TestMutationDiffSkipsTestMapT70(t *testing.T) {
+	makefile := readRepoFile(t, "Makefile")
+	parts := strings.SplitN(makefile, "mutation-diff:", 2)
+	if len(parts) != 2 {
+		t.Fatal("Makefile misses mutation-diff target")
+	}
+	diffRecipe := strings.SplitN(parts[1], "mutation-all:", 2)[0]
+	if strings.Contains(diffRecipe, "--test-selection") {
+		t.Error("mutation-diff builds a full test map instead of testing only changed mutants")
+	}
+	if got := strings.Count(makefile, "--output-statuses lctvef"); got != 2 {
+		t.Errorf("mutation targets filter output %d times, want 2", got)
+	}
+}
+
 // SPEC 9.6 T70: report-only workflow запускается вручную и по расписанию,
 // сохраняет отчёты и не становится обязательной проверкой PR.
 func TestAnalysisWorkflowT70(t *testing.T) {
