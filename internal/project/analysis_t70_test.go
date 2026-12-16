@@ -16,7 +16,6 @@ func TestAnalysisMakeTargetsT70(t *testing.T) {
 		"github.com/mibk/dupl@v1.1.0",
 		"--diff \"$(MUTATION_DIFF_BASE)\"",
 		"--test-selection",
-		"--fail-on=timed-out,errored,flaky",
 		"go tool cover -func=coverage.out",
 	} {
 		if !strings.Contains(makefile, want) {
@@ -25,6 +24,9 @@ func TestAnalysisMakeTargetsT70(t *testing.T) {
 	}
 	if strings.Contains(makefile, "@latest") {
 		t.Error("Makefile contains an unpinned analysis tool")
+	}
+	if strings.Contains(makefile, "--fail-on") {
+		t.Error("mutation findings must not fail a completed report-only analysis")
 	}
 }
 
