@@ -16,6 +16,10 @@ var (
 )
 
 func main() {
+	os.Exit(run(os.Args[1:]))
+}
+
+func run(args []string) int {
 	i18n.Configure(os.Getenv)
-	os.Exit(app.New(version, commit, date).Run(os.Args[1:]))
+	return app.New(version, commit, date).Run(args)
 }

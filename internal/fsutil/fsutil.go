@@ -14,6 +14,9 @@ import (
 // testHook позволяет тестам внедрить ошибку на шаге записи; в рабочем коде nil.
 var testHook func(step string) error
 
+var fileChmod = (*os.File).Chmod
+var fileWrite = (*os.File).Write
+
 func step(name string) error {
 	if testHook != nil {
 		return testHook(name)
@@ -59,7 +62,7 @@ func WriteFileAtomic(path string, data []byte) (err error) {
 	if err = step("chmod"); err != nil {
 		return err
 	}
-	if err = f.Chmod(0o600); err != nil {
+	if err = fileChmod(f, 0o600); err != nil {
 		return err
 	}
 	if err = step("chown"); err != nil {
@@ -73,7 +76,7 @@ func WriteFileAtomic(path string, data []byte) (err error) {
 	if err = step("write"); err != nil {
 		return err
 	}
-	if _, err = f.Write(data); err != nil {
+	if _, err = fileWrite(f, data); err != nil {
 		return err
 	}
 	if err = step("sync"); err != nil {
@@ -111,6 +114,8 @@ func syncDir(dir string) error {
 	return d.Sync()
 }
 
+var flock = syscall.Flock
+
 // ErrLockTimeout — не удалось получить блокировку за отведённое время (код 7).
 var ErrLockTimeout = i18n.NewError("timed out waiting for the lock")
 
@@ -130,7 +135,7 @@ func AcquireLock(path string, timeout time.Duration) (*Lock, error) {
 	}
 	deadline := time.Now().Add(timeout)
 	for {
-		err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+		err := flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
 		switch {
 		case err == nil:
 			return &Lock{f: f}, nil
