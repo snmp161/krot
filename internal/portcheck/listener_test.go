@@ -7,21 +7,13 @@ import (
 	"time"
 )
 
-// freeUDPPort возвращает свободный UDP-порт на 127.0.0.1.
-func freeUDPPort(t *testing.T) int {
-	t.Helper()
-	conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 0})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer conn.Close()
-	return conn.LocalAddr().(*net.UDPAddr).Port
-}
-
-func startTestListener(t *testing.T) int {
+func startTestListeners(t *testing.T, ports []int, configure ...func(*Listener)) ([]int, *Listener) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
-	l := NewListener([]int{0})
+	l := NewListener(ports)
+	for _, fn := range configure {
+		fn(l)
+	}
 	ready := make(chan struct{})
 	l.OnListening = func() { close(ready) }
 	done := make(chan error, 1)
@@ -46,21 +38,18 @@ func startTestListener(t *testing.T) int {
 	case <-time.After(2 * time.Second):
 		t.Fatal("listener readiness timeout")
 	}
-	return l.conns[0].LocalAddr().(*net.UDPAddr).Port
+	return l.Ports(), l
+}
+
+func startTestListener(t *testing.T, configure ...func(*Listener)) (int, *Listener) {
+	t.Helper()
+	ports, listener := startTestListeners(t, []int{0}, configure...)
+	return ports[0], listener
 }
 
 // SPEC 6.14: listener отвечает ping/pong, echo и time.
 func TestListenerReplies(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	l := NewListener([]int{port})
-	errCh := make(chan error, 1)
-	go func() { errCh <- l.Listen(ctx) }()
-	// Даём listener время забиндиться.
-	time.Sleep(50 * time.Millisecond)
-
+	port, _ := startTestListener(t)
 	addr := &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: port}
 	conn, err := net.DialUDP("udp", nil, addr)
 	if err != nil {
@@ -111,17 +100,11 @@ func TestListenerReplies(t *testing.T) {
 		t.Errorf("time reply = %d ok=%v", ms, ok)
 	}
 
-	cancel()
-	select {
-	case <-errCh:
-	case <-time.After(time.Second):
-		t.Fatal("listener did not stop")
-	}
 }
 
 // SPEC 6.14 T62: один listener принимает ping, echo и TIME по IPv4 и IPv6.
 func TestListenerDualStack(t *testing.T) {
-	port := startTestListener(t)
+	port, _ := startTestListener(t)
 	for _, tt := range []struct {
 		name    string
 		network string
@@ -175,30 +158,17 @@ func TestListenerDualStack(t *testing.T) {
 
 // SPEC 6.14: listener сообщает о клиентских ping, echo и time через OnRequest.
 func TestListenerOnRequest(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-
 	type event struct {
 		client  string
 		port    int
 		request string
 	}
 	events := make(chan event, 3)
-	l := NewListener([]int{port})
-	l.OnRequest = func(client *net.UDPAddr, localPort int, request string) {
-		events <- event{client: client.String(), port: localPort, request: request}
-	}
-	listenerDone := make(chan error, 1)
-	go func() { listenerDone <- l.Listen(ctx) }()
-	defer func() {
-		cancel()
-		select {
-		case <-listenerDone:
-		case <-time.After(time.Second):
-			t.Error("listener did not stop")
+	port, _ := startTestListener(t, func(l *Listener) {
+		l.OnRequest = func(client *net.UDPAddr, localPort int, request string) {
+			events <- event{client: client.String(), port: localPort, request: request}
 		}
-	}()
-	time.Sleep(50 * time.Millisecond)
+	})
 
 	conn, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: port})
 	if err != nil {
@@ -237,24 +207,7 @@ func TestListenerOnRequest(t *testing.T) {
 
 // SPEC 6.14: listener на диапазоне — отдельный сокет на каждый порт.
 func TestListenerRange(t *testing.T) {
-	port := freeUDPPort(t)
-	// Используем port, port+1, port+2; freeUDPPort возвращает случайный свободный,
-	// но последовательные порты могут быть заняты. Для надёжности проверим, что
-	// port+1 и port+2 свободны, иначе пропускаем.
-	ports := []int{port, port + 1, port + 2}
-	for _, p := range ports[1:] {
-		c, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: p})
-		if err != nil {
-			t.Skipf("port %d not free: %v", p, err)
-		}
-		c.Close()
-	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	l := NewListener(ports)
-	go l.Listen(ctx)
-	time.Sleep(50 * time.Millisecond)
+	ports, _ := startTestListeners(t, []int{0, 0, 0})
 
 	for _, p := range ports {
 		addr := &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: p}

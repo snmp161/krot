@@ -1,12 +1,8 @@
 package app
 
 import (
-	"context"
 	"strings"
 	"testing"
-	"time"
-
-	"github.com/snmp161/krot/internal/portcheck"
 
 	"github.com/snmp161/krot/internal/errs"
 	"github.com/snmp161/krot/internal/i18n"
@@ -104,12 +100,7 @@ func TestEnglishFallbackOutput(t *testing.T) {
 // SPEC 4.7, 6.15: UDP-таблица и verbose переводятся на русский.
 func TestRussianUDPCheckerOutput(t *testing.T) {
 	useRussian(t)
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	listener := portcheck.NewListener([]int{port})
-	go func() { _ = listener.Listen(ctx) }()
-	time.Sleep(50 * time.Millisecond)
+	port := startUDPAppListener(t)
 
 	e := newEnv(t)
 	e.mustRun(0, "--udp-checker", "--address", "127.0.0.1", "--port", itoa(port),
@@ -130,7 +121,7 @@ func TestRussianUDPCheckerOutput(t *testing.T) {
 // SPEC 4.7: значения JSON не локализуются даже при русской таблице.
 func TestRussianUDPJSONRemainsEnglish(t *testing.T) {
 	useRussian(t)
-	port := freeUDPPort(t)
+	port := 51820
 	e := newEnv(t)
 	e.mustRun(0, "--udp-checker", "--address", "127.0.0.1", "--port", itoa(port),
 		"--timeout", "10ms", "--count", "1", "--json")
