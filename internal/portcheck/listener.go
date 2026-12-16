@@ -2,6 +2,7 @@ package portcheck
 
 import (
 	"context"
+	"errors"
 	"net"
 	"sync"
 	"time"
@@ -34,8 +35,7 @@ func (l *Listener) Listen(ctx context.Context) error {
 		addr := &net.UDPAddr{IP: net.ParseIP("0.0.0.0"), Port: port}
 		conn, err := net.ListenUDP("udp", addr)
 		if err != nil {
-			_ = l.Close() // #nosec G104 -- listen error is returned instead
-			return i18n.Errorf("listen udp :%d: %w", port, err)
+			return errors.Join(i18n.Errorf("listen udp :%d: %w", port, err), l.Close())
 		}
 		l.conns = append(l.conns, conn)
 	}
@@ -47,9 +47,9 @@ func (l *Listener) Listen(ctx context.Context) error {
 		go l.serve(ctx, conn)
 	}
 	<-ctx.Done()
-	_ = l.Close() // #nosec G104 -- listener is shutting down, ctx.Err() is returned
+	closeErr := l.Close()
 	l.wg.Wait()
-	return ctx.Err()
+	return errors.Join(ctx.Err(), closeErr)
 }
 
 func (l *Listener) serve(ctx context.Context, conn *net.UDPConn) {
@@ -120,8 +120,11 @@ func (l *Listener) handle(data []byte) []byte {
 
 // Close закрывает все сокеты.
 func (l *Listener) Close() error {
+	var err error
 	for _, conn := range l.conns {
-		_ = conn.Close()
+		if closeErr := conn.Close(); closeErr != nil {
+			err = errors.Join(err, closeErr)
+		}
 	}
-	return nil
+	return err
 }

@@ -39,7 +39,7 @@ func renderDebianChangelog(t *testing.T, changes string) (string, error) {
 	if err != nil {
 		return string(result.Stderr), err
 	}
-	file, err := os.Open(filepath.Join(root, "dist", "changelog.Debian.gz")) // #nosec G304 -- test fixture in t.TempDir
+	file, err := os.Open(filepath.Join(root, "dist", "changelog.Debian.gz"))
 	if err != nil {
 		t.Fatal(err)
 	}

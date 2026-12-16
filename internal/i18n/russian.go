@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var russianMessages = map[string]string{
 	"Try 'krot --help' for more information.": "Попробуйте 'krot --help' для получения дополнительной информации.",
 	"warning": "предупреждение",
@@ -109,12 +108,12 @@ var russianMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "--keenetic поддерживает только IPv4-endpoint: %s является IPv6-адресом",
 	"invalid --keenetic: %v":             "недопустимое значение --keenetic: %v",
 	"%v; rollback of %s also failed: %v": "%v; откат %s также завершился ошибкой: %v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "не удалось применить изменение к активному интерфейсу %s; конфиг откачен: %w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "в интерфейсе %s не задан endpoint: передайте --endpoint или добавьте строку '# krot:endpoint=<host>' перед [Interface] в %s",
-	"interface %s has no valid ListenPort in %s":                                                                      "в интерфейсе %s нет допустимого ListenPort в %s",
-	"interface %s has no Address in %s":                                                                               "в интерфейсе %s нет Address в %s",
-	"address %s cannot be used on %s: %v":                                                                             "адрес %s нельзя использовать в %s: %v",
-	"no free addresses left in %s on interface %s":                                                                    "в подсети %s интерфейса %s не осталось свободных адресов",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "не удалось применить изменение к активному интерфейсу %s; конфиг откачен: %w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "в интерфейсе %s не задан endpoint: передайте --endpoint или добавьте строку '# krot:endpoint=<host>' перед [Interface] в %s",
+	"interface %s has no valid ListenPort in %s":                                                                         "в интерфейсе %s нет допустимого ListenPort в %s",
+	"interface %s has no Address in %s":                                                                                  "в интерфейсе %s нет Address в %s",
+	"address %s cannot be used on %s: %v":                                                                                "адрес %s нельзя использовать в %s: %v",
+	"no free addresses left in %s on interface %s":                                                                       "в подсети %s интерфейса %s не осталось свободных адресов",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "Проверка UDP-портов %s на %s, параллельных проверок: %d\n",
 	"UDP port %d: %s (%s)\n":                                          "UDP-порт %d: %s (%s)\n",

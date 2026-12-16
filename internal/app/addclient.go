@@ -259,7 +259,7 @@ func clientEndpoint(t *tunnel, ifc conf.Interface, override string) (string, err
 		host = ifc.Meta["endpoint"]
 	}
 	if host == "" {
-		return "", errs.Invalidf("interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s", t.name, t.path)
+		return "", errs.Invalidf("interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s", t.name, t.path)
 	}
 	port := ifc.Get("ListenPort")
 	if p, err := strconv.Atoi(port); err != nil || p < 1 || p > 65535 {

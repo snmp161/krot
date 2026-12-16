@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var koreanMessages = map[string]string{
 	"Try 'krot --help' for more information.": "자세한 정보는 'krot --help'를 실행하세요.",
 	"warning": "경고",
@@ -109,12 +108,12 @@ var koreanMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "--keenetic은 IPv4 엔드포인트만 지원합니다: %s는 IPv6입니다",
 	"invalid --keenetic: %v":             "잘못된 --keenetic: %v",
 	"%v; rollback of %s also failed: %v": "%v; %s 롤백도 실패했습니다: %v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "실행 중인 인터페이스 %s에 변경 사항을 적용하지 못해 구성을 롤백했습니다: %w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "인터페이스 %s에 엔드포인트가 없습니다. --endpoint를 지정하거나 %s의 [Interface] 앞에 '# krot:endpoint=<host>' 줄을 추가하세요",
-	"interface %s has no valid ListenPort in %s":                                                                      "인터페이스 %s에 %s의 유효한 ListenPort가 없습니다",
-	"interface %s has no Address in %s":                                                                               "인터페이스 %s에 %s의 Address가 없습니다",
-	"address %s cannot be used on %s: %v":                                                                             "주소 %s는 %s에 사용할 수 없습니다: %v",
-	"no free addresses left in %s on interface %s":                                                                    "인터페이스 %s의 %s에 남은 사용 가능한 주소가 없습니다",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "실행 중인 인터페이스 %s에 변경 사항을 적용하지 못해 구성을 롤백했습니다: %w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "인터페이스 %s에 엔드포인트가 없습니다. --endpoint를 지정하거나 %s의 [Interface] 앞에 '# krot:endpoint=<host>' 줄을 추가하세요",
+	"interface %s has no valid ListenPort in %s":                                                                         "인터페이스 %s에 %s의 유효한 ListenPort가 없습니다",
+	"interface %s has no Address in %s":                                                                                  "인터페이스 %s에 %s의 Address가 없습니다",
+	"address %s cannot be used on %s: %v":                                                                                "주소 %s는 %s에 사용할 수 없습니다: %v",
+	"no free addresses left in %s on interface %s":                                                                       "인터페이스 %s의 %s에 남은 사용 가능한 주소가 없습니다",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "UDP 포트 %s(%s)를 worker %d개로 검사합니다\n",
 	"UDP port %d: %s (%s)\n":                                          "UDP 포트 %d: %s(%s)\n",

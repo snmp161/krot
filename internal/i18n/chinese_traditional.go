@@ -1,6 +1,5 @@
 package i18n
 
-// #nosec G101 -- this catalog contains user interface messages, not credentials.
 var chineseTraditionalMessages = map[string]string{
 	"Try 'krot --help' for more information.": "請嘗試 'krot --help' 獲取更多信息。",
 	"warning": "警告",
@@ -109,12 +108,12 @@ var chineseTraditionalMessages = map[string]string{
 	"--keenetic supports IPv4 endpoints only: %s is IPv6":                                                      "--keenetic 僅支持 IPv4 端點：%s 是 IPv6",
 	"invalid --keenetic: %v":             "無效的 --keenetic：%v",
 	"%v; rollback of %s also failed: %v": "%v；%s 的回滾也失敗：%v",
-	"failed to apply the change to the running interface %s, config rolled back: %w":                                  "無法將更改應用到活動接口 %s，配置已回滾：%w",
-	"interface %s has no endpoint: pass --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "接口 %s 沒有端點：請傳入 --endpoint，或在 %s 的 [Interface] 前添加行 '# krot:endpoint=<host>'",
-	"interface %s has no valid ListenPort in %s":                                                                      "接口 %s 在 %s 中沒有有效的 ListenPort",
-	"interface %s has no Address in %s":                                                                               "接口 %s 在 %s 中沒有 Address",
-	"address %s cannot be used on %s: %v":                                                                             "地址 %s 不能用於 %s：%v",
-	"no free addresses left in %s on interface %s":                                                                    "接口 %s 的 %s 中沒有剩餘可用地址",
+	"failed to apply the change to the running interface %s, config rolled back: %w":                                     "無法將更改應用到活動接口 %s，配置已回滾：%w",
+	"interface %s has no endpoint: specify --endpoint or add the line '# krot:endpoint=<host>' before [Interface] in %s": "接口 %s 沒有端點：請傳入 --endpoint，或在 %s 的 [Interface] 前添加行 '# krot:endpoint=<host>'",
+	"interface %s has no valid ListenPort in %s":                                                                         "接口 %s 在 %s 中沒有有效的 ListenPort",
+	"interface %s has no Address in %s":                                                                                  "接口 %s 在 %s 中沒有 Address",
+	"address %s cannot be used on %s: %v":                                                                                "地址 %s 不能用於 %s：%v",
+	"no free addresses left in %s on interface %s":                                                                       "接口 %s 的 %s 中沒有剩餘可用地址",
 
 	"Checking UDP ports %s on %s with %d workers\n":                   "正在檢查 UDP 端口 %s，目標 %s，使用 %d 個 worker\n",
 	"UDP port %d: %s (%s)\n":                                          "UDP 端口 %d：%s（%s）\n",
