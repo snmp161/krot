@@ -89,6 +89,8 @@ jobs:
   quality:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      SHELLCHECK_IMAGE: mirror.gcr.io/koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -103,7 +105,6 @@ jobs:
       - name: pull ShellCheck image through mirror
         run: |
           docker pull "mirror.gcr.io/koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
-          docker tag "mirror.gcr.io/koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d" "koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
       - name: shell scripts
         run: make shellcheck
       - name: workflows

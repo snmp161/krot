@@ -9,7 +9,7 @@ GO_VERSION := $(shell awk '$$1 == "go" { print $$2 }' go.mod)
 export GOTOOLCHAIN := go$(GO_VERSION)
 GOFMT := $(shell GOTOOLCHAIN=$(GOTOOLCHAIN) go env GOROOT)/bin/gofmt
 # koalaman/shellcheck v0.11.0.
-SHELLCHECK_IMAGE := koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
+SHELLCHECK_IMAGE ?= koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
 MUTATION_DIFF_BASE ?= origin/main
 MUTATION_WORKERS ?= 4
 MUTATION_PATHS ?= ./...
