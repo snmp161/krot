@@ -1,12 +1,14 @@
 package app
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/snmp161/krot/internal/cli"
@@ -163,3 +165,29 @@ func TestAddClientRandomFailures(t *testing.T) {
 type failingEntropy struct{}
 
 func (failingEntropy) Read([]byte) (int, error) { return 0, errors.New("no entropy") }
+
+// SPEC 6.5, 8.2 T67: ошибки предварительных проверок не меняют серверный конфиг.
+func TestAddClientPrerequisiteErrors(t *testing.T) {
+	t.Run("missing tool", func(t *testing.T) {
+		e := newEnv(t)
+		setupAWG0(t, e, true)
+		e.fake.Missing = map[string]bool{"awg": true}
+		e.mustRun(errs.Env, "--add-client", "--interface", "awg0", "--id", "new", "--allowed-ips", "0.0.0.0/0")
+	})
+
+	t.Run("invalid server private key", func(t *testing.T) {
+		e := newEnv(t)
+		path := e.awgConf("awg0")
+		key := "8PmO8wRo4aJLy+bo7GiQC3n1mSPkbnDAH/sWWs85NW8="
+		e.write(path, strings.Replace(fixture(t, "awg0_two_clients.conf"), key, "invalid", 1))
+		e.mustRun(errs.Internal, "--add-client", "--interface", "awg0", "--id", "new", "--allowed-ips", "0.0.0.0/0")
+	})
+}
+
+// SPEC 6.5, 8.2 T67: ошибка второго чтения entropy для PSK возвращается.
+func TestAddClientPresharedEntropyError(t *testing.T) {
+	e := newEnv(t)
+	setupAWG0(t, e, true)
+	e.app.Rand = bytes.NewReader(make([]byte, 32))
+	e.mustRun(errs.Internal, "--add-client", "--interface", "awg0", "--id", "new", "--allowed-ips", "0.0.0.0/0", "--psk")
+}

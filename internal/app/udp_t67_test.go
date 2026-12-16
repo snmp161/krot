@@ -15,10 +15,11 @@ import (
 // SPEC 6.15, 8.2 T67: verbose выводит detail результата проверки.
 func TestUDPCheckerVerboseDetail(t *testing.T) {
 	e := newEnv(t)
-	cmd, err := cli.Parse([]string{"--udp-checker", "--address", "bad address", "--port", "51820", "--count", "1", "--verbose"})
+	cmd, err := cli.Parse([]string{"--udp-checker", "--address", "127.0.0.1", "--port", "51820", "--count", "1", "--verbose"})
 	if err != nil {
 		t.Fatal(err)
 	}
+	cmd.Address = "bad address"
 	if err := e.app.runUDPChecker(context.Background(), cmd); err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +46,7 @@ func TestUDPCheckerDeadlineExceeded(t *testing.T) {
 func TestUDPCheckerOutputErrors(t *testing.T) {
 	for _, jsonOutput := range []bool{false, true} {
 		e := newEnv(t)
-		args := []string{"--udp-checker", "--address", "bad address", "--port", "51820", "--count", "1"}
+		args := []string{"--udp-checker", "--address", "127.0.0.1", "--port", "51820", "--count", "1"}
 		if jsonOutput {
 			args = append(args, "--json")
 		}
@@ -53,6 +54,7 @@ func TestUDPCheckerOutputErrors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		cmd.Address = "bad address"
 		e.app.Stdout = errorWriter{}
 		if err := e.app.runUDPChecker(context.Background(), cmd); err == nil || !strings.Contains(err.Error(), "write failed") {
 			t.Errorf("json = %v; error = %v", jsonOutput, err)
