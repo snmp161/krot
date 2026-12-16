@@ -225,6 +225,14 @@ checks for every localized variant, and add
 `Review: AI native-level technical proofreading` to the body of each commit that
 adds or changes proofread text.
 
+Run `make docs-check` to verify translation structure and source hashes. It also
+runs in the ordinary unit suite and required CI. `.github/translations.json`
+tracks four independent source components per language: README, application
+messages extracted through the Go AST, `usageText`, and the English man page.
+After synchronizing and proofreading the affected translations, update their
+baseline hashes with `make docs-hashes`. This command only recomputes hashes; it
+does not translate or review the text.
+
 Update installation examples to the current release version. Do not add
 instructions that bypass checksum verification.
 

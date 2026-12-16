@@ -98,6 +98,8 @@ jobs:
         run: |
           go mod tidy -diff
           go mod verify
+      - name: translations
+        run: make docs-check
       - name: shell scripts
         run: make shellcheck
       - name: workflows
