@@ -2,6 +2,7 @@ package awg
 
 import (
 	"encoding/binary"
+	"errors"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -449,6 +450,59 @@ func TestMimicChainKeys(t *testing.T) {
 		}
 		if len(cps) > maxCPSLen*4 { // каждый пакет умеренного размера
 			t.Fatalf("chain[%d] too long: %d", i, len(cps))
+		}
+	}
+}
+
+// SPEC 7.6, 8.2 T67: ошибка генератора профиля возвращается напрямую.
+func TestGenerateMimicChainGeneratorError(t *testing.T) {
+	const profile = "test-generator-error"
+	boom := errors.New("generator failed")
+	mimicProfiles[profile] = func(g *gen, now time.Time) ([]packet, error) {
+		return nil, boom
+	}
+	defer delete(mimicProfiles, profile)
+
+	if _, err := GenerateMimicChain(profile, seeded(1), time.Now()); !errors.Is(err, boom) {
+		t.Fatalf("error = %v; want injected generator error", err)
+	}
+}
+
+// SPEC 7.6, 8.2 T67: ошибка чтения entropy возвращается до построения шаблонов.
+func TestGenerateMimicChainRandomError(t *testing.T) {
+	const profile = "test-random-error"
+	mimicProfiles[profile] = func(g *gen, now time.Time) ([]packet, error) {
+		var p packet
+		g.bytes(&p, 1)
+		p.mark(tagRand, 1)
+		return []packet{p}, nil
+	}
+	defer delete(mimicProfiles, profile)
+
+	_, err := GenerateMimicChain(profile, failReader{}, time.Now())
+	if err == nil || !strings.Contains(err.Error(), "no entropy") {
+		t.Fatalf("error = %v; want entropy failure", err)
+	}
+}
+
+// SPEC 7.6 п.2, 8.2 T67: после восьми неуникальных пакетов возвращается последняя ошибка.
+func TestGenerateMimicChainRetriesExhausted(t *testing.T) {
+	const profile = "test-retries-exhausted"
+	attempts := 0
+	mimicProfiles[profile] = func(g *gen, now time.Time) ([]packet, error) {
+		attempts++
+		p := packet{buf: []byte{7, 7}, dyn: []dynField{{kind: tagRand, off: 0, length: 1}}}
+		return []packet{p}, nil
+	}
+	defer delete(mimicProfiles, profile)
+
+	_, err := GenerateMimicChain(profile, seeded(1), time.Now())
+	if attempts != 8 {
+		t.Fatalf("generator attempts = %d; want 8", attempts)
+	}
+	for _, want := range []string{"could not generate mimic chain", "occurs 2 times"} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("error = %v; want substring %q", err, want)
 		}
 	}
 }

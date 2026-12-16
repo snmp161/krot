@@ -16,6 +16,8 @@ import (
 	"github.com/snmp161/krot/internal/portcheck"
 )
 
+var jsonMarshal = json.Marshal
+
 // listenerStart — стартовая строка `--udp-listener --json` (SPEC 6.14).
 type listenerStart struct {
 	PortStart int    `json:"port_start"`
@@ -47,7 +49,7 @@ func (a *App) runUDPListener(ctx context.Context, cmd *cli.Command) error {
 	}
 	var startLine []byte
 	if cmd.JSON {
-		b, err := json.Marshal(listenerStart{PortStart: cmd.PortRange.Start, PortEnd: cmd.PortRange.End, Status: "listening"})
+		b, err := jsonMarshal(listenerStart{PortStart: cmd.PortRange.Start, PortEnd: cmd.PortRange.End, Status: "listening"})
 		if err != nil {
 			return err
 		}
