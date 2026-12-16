@@ -295,14 +295,14 @@ func TestAddClientEndpoint(t *testing.T) {
 	}
 }
 
-// SPEC 6.5: --qr — QR-код после конфига; переполнение — код 3 до каких-либо изменений.
+// SPEC 6.5 T73: --qr заменяет стандартный конфиг QR-кодом; переполнение — код 3 до изменений.
 func TestAddClientQR(t *testing.T) {
 	e := newEnv(t)
 	setupAWG0(t, e, false)
 	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "q1", "--allowed-ips", "0.0.0.0/0", "--qr")
 	out := e.stdout.String()
-	if !strings.Contains(out, "PersistentKeepalive = 25\n\n") || !strings.Contains(out, "█") {
-		t.Fatalf("no QR after config:\n%s", out)
+	if strings.Contains(out, "[Interface]") || !strings.Contains(out, "PersistentKeepalive = 25\n\n") || !strings.Contains(out, "█") {
+		t.Fatalf("QR-only output is wrong:\n%s", out)
 	}
 
 	e = newEnv(t)
@@ -344,31 +344,36 @@ func splitKey(t *testing.T, out string) (cfg, rest string) {
 	return out[:i], out[i+1:]
 }
 
-// SPEC 6.5 п.7: --amnezia-key — после конфига пустая строка и ключ AmneziaVPN с этим же конфигом;
+// SPEC 6.5 п.7 T73: --amnezia-key заменяет стандартный конфиг ключом AmneziaVPN;
 // с --qr — затем пустая строка и QR-код текста конфига (не ключа).
 func TestAddClientAmneziaKey(t *testing.T) {
 	e := newEnv(t)
 	path := setupAWG0(t, e, true)
 	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "k1", "--allowed-ips", "0.0.0.0/0", "--amnezia-key")
 	cfg, rest := splitKey(t, e.stdout.String())
-	if !strings.HasSuffix(cfg, "PersistentKeepalive = 25\n") {
-		t.Fatalf("config must end before the key:\n%s", cfg)
+	if cfg != "" {
+		t.Fatalf("plain config must be omitted:\n%s", cfg)
 	}
-	if want := amnezia.Key(cfg) + "\n"; rest != want {
+	decoded := decodeAmneziaKey(t, strings.TrimSuffix(rest, "\n"))
+	if want := amnezia.Key(decoded) + "\n"; rest != want {
 		t.Fatalf("after the config:\n%q\nwant:\n%q", rest, want)
 	}
-	checkClient(t, conf.Parse([]byte(e.read(path))), conf.Parse([]byte(cfg)), "k1",
+	checkClient(t, conf.Parse([]byte(e.read(path))), conf.Parse([]byte(decoded)), "k1",
 		[]string{"10.8.0.4/32", "fd00:8::3/128"}, "vpn.example.com:51820", "0.0.0.0/0", false)
 	assertOnlyPeerOps(t, e, "awg", "awg0")
 
 	// --qr: ключ, затем QR-код конфига.
 	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "k2", "--allowed-ips", "0.0.0.0/0", "--psk", "--amnezia-key", "--qr")
 	cfg, _ = splitKey(t, e.stdout.String())
-	code, err := qr.Render(cfg)
+	if cfg != "" {
+		t.Fatalf("plain config must be omitted:\n%s", cfg)
+	}
+	decoded = decodeAmneziaKey(t, strings.TrimSuffix(rest, "\n"))
+	code, err := qr.Render(decoded)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := cfg + "\n" + amnezia.Key(cfg) + "\n\n" + code; e.stdout.String() != want {
+	if want := "\n" + rest + "\n" + code; e.stdout.String() != want {
 		t.Fatalf("output:\n%s\nwant:\n%s", e.stdout, want)
 	}
 	assertOnlyPeerOps(t, e, "awg", "awg0")
@@ -388,7 +393,11 @@ func TestAddClientAmneziaKeyWG(t *testing.T) {
 	e.fake.On("wg show interfaces", "")
 	e.mustRun(0, "--add-client", "--interface", "wg0", "--id", "c1", "--allowed-ips", "0.0.0.0/0", "--amnezia-key")
 	cfg, rest := splitKey(t, e.stdout.String())
-	if rest != amnezia.Key(cfg)+"\n" {
+	if cfg != "" {
+		t.Fatalf("plain config must be omitted:\n%s", cfg)
+	}
+	decoded := decodeAmneziaKey(t, strings.TrimSuffix(rest, "\n"))
+	if rest != amnezia.Key(decoded)+"\n" {
 		t.Fatalf("after the config:\n%q", rest)
 	}
 	assertOnlyPeerOps(t, e, "wg", "wg0")

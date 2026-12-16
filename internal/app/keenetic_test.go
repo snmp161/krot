@@ -5,9 +5,10 @@ import (
 	"testing"
 
 	"github.com/snmp161/krot/internal/conf"
+	"github.com/snmp161/krot/internal/keys"
 )
 
-// SPEC 6.13: --add-client --keenetic печатает блок команд CLI KeeneticOS после конфига.
+// SPEC 6.13 T73: --add-client --keenetic заменяет стандартный конфиг блоком CLI KeeneticOS.
 func TestAddClientKeenetic(t *testing.T) {
 	e := newEnv(t)
 	e.mustRun(0, createArgs("wg")...)
@@ -31,9 +32,9 @@ func TestAddClientKeenetic(t *testing.T) {
 			t.Fatalf("keenetic output lacks %q:\n%s", want, out)
 		}
 	}
-	// Конфиг идёт первым, блок Keenetic после (SPEC 6.5 п.7).
-	if strings.Index(out, "interface Wireguard0") < strings.Index(out, "[Peer]") {
-		t.Fatalf("client config must precede the keenetic block:\n%s", out)
+	// Стандартный конфиг не печатается, выводится только блок Keenetic (SPEC 6.5 п.7).
+	if strings.Contains(out, "[Interface]") || strings.Contains(out, "[Peer]") || !strings.HasPrefix(out, "\ninterface Wireguard0") {
+		t.Fatalf("expected only the Keenetic block:\n%s", out)
 	}
 	// MTU по умолчанию 1420 — без примечания.
 	if strings.Contains(out, "NB:") {
@@ -45,11 +46,10 @@ func TestAddClientKeenetic(t *testing.T) {
 	}
 }
 
-// samePrivateKey сравнивает PrivateKey конфига и wireguard private-key блока.
+// samePrivateKey проверяет формат wireguard private-key в блоке.
 func samePrivateKey(out string) bool {
-	cfgKey := betweenStr(out, "PrivateKey = ", "\n")
-	kgKey := betweenStr(out, "wireguard private-key ", "\n")
-	return cfgKey != "" && cfgKey == kgKey
+	_, err := keys.ParseKey(betweenStr(out, "wireguard private-key ", "\n"))
+	return err == nil
 }
 
 func betweenStr(s, a, b string) string {
