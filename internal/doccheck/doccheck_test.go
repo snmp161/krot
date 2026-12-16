@@ -54,6 +54,32 @@ var _ = i18n.Text("hello2")
 	}
 }
 
+// SPEC 4.7 T71: косвенно переданные английские сообщения и format-only строки
+// входят в канонический набор, а не считаются лишними переводами.
+func TestSourceMessagesIncludesIndirectAndFormatOnly(t *testing.T) {
+	root := t.TempDir()
+	writeFixtureFile(t, root, "internal/awg/versions.go", `package awg
+type Requirement struct{ Label string }
+var req = Requirement{Label: "dynamic label"}
+`)
+	writeFixtureFile(t, root, "internal/awg/validate.go", `package awg
+func validate() error { return rule("V-05", "%s: %v", "key", nil) }
+`)
+	writeFixtureFile(t, root, "internal/i18n/russian.go", `package i18n
+var russianMessages = map[string]string{
+ "dynamic label": "динамическая метка",
+ "%s: %v": "%s：%v",
+}
+`)
+	messages, err := sourceMessages(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := strings.Join(messages, "|"), "%s: %v|dynamic label"; got != want {
+		t.Fatalf("messages = %q, want %q", got, want)
+	}
+}
+
 // SPEC 4.7 T71: справка извлекается из usageText и сохраняет CLI и коды выхода.
 func TestUsageStructure(t *testing.T) {
 	root := t.TempDir()
@@ -119,6 +145,24 @@ func TestMarkdownStructure(t *testing.T) {
 				t.Fatal("expected structural mismatch")
 			}
 		})
+	}
+}
+
+// SPEC 4.7 T71: порядок и повторение inline code зависят от языка, но набор
+// технических токенов и непереводимые placeholders сохраняются.
+func TestMarkdownInlineCodeSet(t *testing.T) {
+	source := "`--mimic <profile>` and `I1`\n"
+	reordered := "`I1` and `--mimic <profile>`; `I1` again\n"
+	if err := checkMarkdown(source, reordered); err != nil {
+		t.Fatal(err)
+	}
+	for _, changed := range []string{
+		"`I1` and `--mimic <профиль>`\n",
+		"`I1` and `--mimic <profile>`; `unexpected`\n",
+	} {
+		if err := checkMarkdown(source, changed); err == nil {
+			t.Fatalf("expected inline code mismatch for %q", changed)
+		}
 	}
 }
 
