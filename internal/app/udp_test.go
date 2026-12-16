@@ -25,14 +25,55 @@ func freeUDPPort(t *testing.T) int {
 	return conn.LocalAddr().(*net.UDPAddr).Port
 }
 
+func startUDPAppListener(t *testing.T) int {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	listener := portcheck.NewListener([]int{0})
+	ready := make(chan struct{})
+	listener.OnListening = func() { close(ready) }
+	done := make(chan error, 1)
+	finished := false
+	go func() { done <- listener.Listen(ctx) }()
+	t.Cleanup(func() {
+		cancel()
+		if finished {
+			return
+		}
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("listener did not stop")
+		}
+	})
+	select {
+	case <-ready:
+	case err := <-done:
+		finished = true
+		t.Fatalf("listener did not start: %v", err)
+	case <-time.After(2 * time.Second):
+		t.Fatal("listener readiness timeout")
+	}
+	return listener.Ports()[0]
+}
+
+func withUDPListener(t *testing.T, attempt func(port int) error) error {
+	t.Helper()
+	var err error
+	for range 10 {
+		port := freeUDPPort(t)
+		if err = attempt(port); err == nil {
+			return nil
+		}
+		if !strings.Contains(err.Error(), "address already in use") {
+			return err
+		}
+	}
+	return fmt.Errorf("could not bind UDP listener after 10 attempts: %w", err)
+}
+
 // SPEC 2.4: --udp-checker работает без root.
 func TestUDPCheckerWithoutRoot(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	l := portcheck.NewListener([]int{port})
-	go l.Listen(ctx)
-	time.Sleep(50 * time.Millisecond)
+	port := startUDPAppListener(t)
 
 	e := newEnv(t)
 	e.app.Euid = func() int { return 1000 }
@@ -45,29 +86,26 @@ func TestUDPCheckerWithoutRoot(t *testing.T) {
 // SPEC 2.4, 6.14: --udp-listener без root разрешён для непривилегированных портов
 // при доступных /proc/net/udp{,6}.
 func TestUDPListenerWithoutRoot(t *testing.T) {
-	port := freeUDPPort(t)
 	e := newEnv(t)
 	e.app.Euid = func() int { return 1000 }
-
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		e.run("--udp-listener", "--port", itoa(port))
-	}()
-	select {
-	case <-done:
-		// listener не должен был завершиться сам; если завершился — проверим код.
-		if code := e.run("--udp-listener", "--port", itoa(port)); code != 0 {
-			t.Fatalf("listener exited with code %d; stdout:\n%s\nstderr:\n%s", code, e.stdout, e.stderr)
+	if err := withUDPListener(t, func(port int) error {
+		cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
+		if err != nil {
+			return err
 		}
-	case <-time.After(200 * time.Millisecond):
-		// listener запустился и работает — это ожидаемо.
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		defer cancel()
+		return e.app.runUDPListener(ctx, cmd)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(e.stdout.String(), "Listening on UDP") {
+		t.Fatalf("listener did not start; stdout:\n%s", e.stdout)
 	}
 }
 
 // SPEC 2.4, 6.14: listener без root не зависит от ошибок чтения каталогов конфигов.
 func TestUDPListenerWithoutRootIgnoresConfigReadErrors(t *testing.T) {
-	port := freeUDPPort(t)
 	e := newEnv(t)
 	e.app.Euid = func() int { return 1000 }
 	e.app.Paths.WGDir = e.root + "/wg-not-a-directory"
@@ -75,13 +113,15 @@ func TestUDPListenerWithoutRootIgnoresConfigReadErrors(t *testing.T) {
 	e.write(e.app.Paths.WGDir, "not a directory")
 	e.write(e.app.Paths.AWGDir, "not a directory")
 
-	cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
-	defer cancel()
-	if err := e.app.runUDPListener(ctx, cmd); err != nil {
+	if err := withUDPListener(t, func(port int) error {
+		cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
+		if err != nil {
+			return err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		defer cancel()
+		return e.app.runUDPListener(ctx, cmd)
+	}); err != nil {
 		t.Fatalf("listener depends on tunnel config access: %v", err)
 	}
 	if !strings.Contains(e.stdout.String(), "Listening on UDP") {
@@ -91,18 +131,18 @@ func TestUDPListenerWithoutRootIgnoresConfigReadErrors(t *testing.T) {
 
 // SPEC 6.14: ListenPort остановленного туннеля разрешено использовать для диагностики.
 func TestUDPListenerAllowsStoppedTunnelPort(t *testing.T) {
-	port := freeUDPPort(t)
 	e := newEnv(t)
-	cfg := strings.Replace(fixture(t, "wg0_empty.conf"), "ListenPort = 51821", "ListenPort = "+itoa(port), 1)
-	e.write(e.wgConf("wg0"), cfg)
-
-	cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
-	defer cancel()
-	if err := e.app.runUDPListener(ctx, cmd); err != nil {
+	if err := withUDPListener(t, func(port int) error {
+		cfg := strings.Replace(fixture(t, "wg0_empty.conf"), "ListenPort = 51821", "ListenPort = "+itoa(port), 1)
+		e.write(e.wgConf("wg0"), cfg)
+		cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port)})
+		if err != nil {
+			return err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		defer cancel()
+		return e.app.runUDPListener(ctx, cmd)
+	}); err != nil {
 		t.Fatalf("listener cannot use a stopped tunnel port: %v", err)
 	}
 	if !strings.Contains(e.stdout.String(), "Listening on UDP") {
@@ -122,7 +162,7 @@ func TestUDPListenerPrivilegedPortRequiresRoot(t *testing.T) {
 
 // SPEC 2.4, 6.14: --udp-listener требует root, если /proc/net/udp недоступен.
 func TestUDPListenerProcNetRequiresRoot(t *testing.T) {
-	port := freeUDPPort(t)
+	port := 51820
 	e := newEnv(t)
 	e.app.Euid = func() int { return 1000 }
 	// Удаляем фейковые файлы, чтобы имитировать недоступность /proc/net/udp{,6}.
@@ -136,7 +176,7 @@ func TestUDPListenerProcNetRequiresRoot(t *testing.T) {
 
 // SPEC 6.14: --udp-listener не стартует, если порт занят (код 5).
 func TestUDPListenerPortConflict(t *testing.T) {
-	port := freeUDPPort(t)
+	port := 51820
 	e := newEnv(t)
 	// Помечаем порт занятым в фейковом /proc/net/udp, чтобы checkUDPPortsFree
 	// сработала без root и без реального слушающего процесса.
@@ -180,13 +220,7 @@ func TestUDPListenerStartMessageAfterBind(t *testing.T) {
 
 // SPEC 6.15: --udp-checker выводит таблицу результатов.
 func TestUDPCheckerOutput(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	l := portcheck.NewListener([]int{port})
-	go l.Listen(ctx)
-	time.Sleep(50 * time.Millisecond)
+	port := startUDPAppListener(t)
 
 	e := newEnv(t)
 	e.mustRun(0, "--udp-checker", "--address", "127.0.0.1", "--port", itoa(port), "--timeout", "500ms")
@@ -200,13 +234,7 @@ func TestUDPCheckerOutput(t *testing.T) {
 
 // SPEC 6.15: --udp-checker с --json.
 func TestUDPCheckerJSON(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	l := portcheck.NewListener([]int{port})
-	go l.Listen(ctx)
-	time.Sleep(50 * time.Millisecond)
+	port := startUDPAppListener(t)
 
 	e := newEnv(t)
 	e.mustRun(0, "--udp-checker", "--address", "127.0.0.1", "--port", itoa(port), "--timeout", "500ms", "--json")
@@ -219,13 +247,7 @@ func TestUDPCheckerJSON(t *testing.T) {
 // SPEC 6.15: --verbose сообщает диапазон и промежуточные результаты в stderr,
 // не смешивая их с JSON в stdout; --workers задаёт число работников.
 func TestUDPCheckerVerbose(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	l := portcheck.NewListener([]int{port})
-	go l.Listen(ctx)
-	time.Sleep(50 * time.Millisecond)
+	port := startUDPAppListener(t)
 
 	e := newEnv(t)
 	e.mustRun(0, "--udp-checker", "--address", "127.0.0.1", "--port", itoa(port),
@@ -410,19 +432,22 @@ func itoa(n int) string {
 func TestUDPListenerJSONStart(t *testing.T) {
 	for _, span := range []int{0, 2} {
 		t.Run(fmt.Sprintf("span%d", span), func(t *testing.T) {
-			start := freeUDPPort(t)
-			ports := itoa(start)
-			if span > 0 {
-				ports += ":" + itoa(start+span)
-			}
-			cmd, err := cli.Parse([]string{"--udp-listener", "--port", ports, "--json"})
-			if err != nil {
-				t.Fatal(err)
-			}
 			e := newEnv(t)
-			ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
-			defer cancel()
-			if err := e.app.runUDPListener(ctx, cmd); err != nil {
+			start := 0
+			if err := withUDPListener(t, func(port int) error {
+				start = port
+				ports := itoa(start)
+				if span > 0 {
+					ports += ":" + itoa(start+span)
+				}
+				cmd, err := cli.Parse([]string{"--udp-listener", "--port", ports, "--json"})
+				if err != nil {
+					return err
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+				defer cancel()
+				return e.app.runUDPListener(ctx, cmd)
+			}); err != nil {
 				t.Fatal(err)
 			}
 

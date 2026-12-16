@@ -27,13 +27,7 @@ func seededReader(seed uint64) *bytes.Reader {
 
 // SPEC 6.15: checker помечает доступный порт ok и считает RTT.
 func TestCheckerOK(t *testing.T) {
-	port := freeUDPPort(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	l := NewListener([]int{port})
-	go l.Listen(ctx)
-	time.Sleep(50 * time.Millisecond)
+	port, _ := startTestListener(t)
 
 	c := &Checker{
 		Address:  "127.0.0.1",
@@ -73,7 +67,7 @@ func TestCheckerOK(t *testing.T) {
 
 // SPEC 6.14, 6.15 T62: один listener и checker работают с обоими семействами loopback.
 func TestCheckerLoopbackFamilies(t *testing.T) {
-	port := startTestListener(t)
+	port, _ := startTestListener(t)
 	for _, tt := range []struct {
 		name    string
 		address string
@@ -103,7 +97,7 @@ func TestCheckerLoopbackFamilies(t *testing.T) {
 
 // SPEC 6.15: checker помечает недоступный порт filtered.
 func TestCheckerFiltered(t *testing.T) {
-	port := freeUDPPort(t)
+	port := 51820
 	c := &Checker{
 		Address:  "127.0.0.1",
 		Ports:    []int{port},
@@ -345,14 +339,7 @@ waitForServers:
 // SPEC 6.14, 6.15: параллельный checker совместим с listener на диапазоне портов.
 func TestCheckerParallelRangeWithListener(t *testing.T) {
 	const portCount = 4
-	ports := freeUDPPorts(t, portCount)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	l := NewListener(ports)
-	listenerDone := make(chan error, 1)
-	go func() { listenerDone <- l.Listen(ctx) }()
-	time.Sleep(50 * time.Millisecond)
+	ports, _ := startTestListeners(t, []int{0, 0, 0, 0})
 
 	wantOrder := []int{ports[3], ports[1], ports[2], ports[0]}
 	c := &Checker{
@@ -379,22 +366,11 @@ func TestCheckerParallelRangeWithListener(t *testing.T) {
 		}
 	}
 
-	cancel()
-	select {
-	case <-listenerDone:
-	case <-time.After(time.Second):
-		t.Fatal("listener did not stop")
-	}
 }
 
 // SPEC 6.15: при отмене checker возвращает только полностью проверенные порты.
 func TestCheckerCancellationReturnsPartialResults(t *testing.T) {
-	goodPort := freeUDPPort(t)
-	listenerCtx, stopListener := context.WithCancel(context.Background())
-	defer stopListener()
-	l := NewListener([]int{goodPort})
-	go l.Listen(listenerCtx)
-	time.Sleep(50 * time.Millisecond)
+	goodPort, _ := startTestListener(t)
 
 	blockedConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 0})
 	if err != nil {
@@ -521,27 +497,4 @@ func serveBarrierUDP(conn *net.UDPConn, arrived chan<- struct{}, release <-chan 
 		}
 	}
 	return nil
-}
-
-func freeUDPPorts(t *testing.T, count int) []int {
-	t.Helper()
-	conns := make([]*net.UDPConn, count)
-	defer func() {
-		for _, conn := range conns {
-			if conn != nil {
-				_ = conn.Close()
-			}
-		}
-	}()
-
-	ports := make([]int, count)
-	for i := range conns {
-		conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 0})
-		if err != nil {
-			t.Fatal(err)
-		}
-		conns[i] = conn
-		ports[i] = conn.LocalAddr().(*net.UDPAddr).Port
-	}
-	return ports
 }

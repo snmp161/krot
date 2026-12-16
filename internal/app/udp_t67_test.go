@@ -65,26 +65,26 @@ func TestUDPCheckerOutputErrors(t *testing.T) {
 // SPEC 6.14, 8.2 T67: verbose регистрирует входящие UDP-запросы.
 func TestUDPListenerVerboseRequest(t *testing.T) {
 	e := newEnv(t)
-	port := freeUDPPort(t)
-	cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port), "--verbose"})
-	if err != nil {
-		t.Fatal(err)
-	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { done <- e.app.runUDPListener(ctx, cmd) }()
-	time.Sleep(50 * time.Millisecond)
+	listenerPort := 0
+	if err := withUDPListener(t, func(port int) error {
+		listenerPort = port
+		cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port), "--verbose"})
+		if err != nil {
+			return err
+		}
+		go func() { done <- e.app.runUDPListener(ctx, cmd) }()
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 
-	conn, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: port})
+	conn, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: listenerPort})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := conn.Write(portcheck.PingRequest(1)); err != nil {
-		t.Fatal(err)
-	}
-	_ = conn.SetReadDeadline(time.Now().Add(time.Second))
-	buf := make([]byte, 32)
-	if _, _, err := conn.ReadFromUDP(buf); err != nil {
+	if err := exchangePingWithRetry(conn); err != nil {
 		t.Fatal(err)
 	}
 	_ = conn.Close()
@@ -109,7 +109,7 @@ func TestUDPListenerStartJSONError(t *testing.T) {
 	boom := errors.New("marshal failed")
 	jsonMarshal = func(v any) ([]byte, error) { return nil, boom }
 	e := newEnv(t)
-	port := freeUDPPort(t)
+	port := 51820
 	cmd, err := cli.Parse([]string{"--udp-listener", "--port", itoa(port), "--json"})
 	if err != nil {
 		t.Fatal(err)
@@ -117,4 +117,24 @@ func TestUDPListenerStartJSONError(t *testing.T) {
 	if err := e.app.runUDPListener(context.Background(), cmd); !errors.Is(err, boom) {
 		t.Fatalf("error = %v; want injected marshal error", err)
 	}
+}
+
+func exchangePingWithRetry(conn *net.UDPConn) error {
+	for range 10 {
+		if _, err := conn.Write(portcheck.PingRequest(1)); err != nil {
+			return err
+		}
+		if err := conn.SetReadDeadline(time.Now().Add(50 * time.Millisecond)); err != nil {
+			return err
+		}
+		buf := make([]byte, 32)
+		_, _, err := conn.ReadFromUDP(buf)
+		if err == nil {
+			return nil
+		}
+		if netErr, ok := err.(net.Error); !ok || (!netErr.Timeout() && !strings.Contains(err.Error(), "connection refused")) {
+			return err
+		}
+	}
+	return errors.New("no pong after 10 attempts")
 }

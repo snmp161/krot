@@ -118,6 +118,15 @@ func (l *Listener) handle(data []byte) []byte {
 	return nil
 }
 
+// Ports возвращает фактические локальные UDP-порты открытых сокетов.
+func (l *Listener) Ports() []int {
+	ports := make([]int, len(l.conns))
+	for i, conn := range l.conns {
+		ports[i] = conn.LocalAddr().(*net.UDPAddr).Port
+	}
+	return ports
+}
+
 // Close закрывает все сокеты.
 func (l *Listener) Close() error {
 	var err error
