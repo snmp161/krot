@@ -48,6 +48,8 @@ Flags (--flag value oder --flag=value):
                             (wg- und awg-1.0/1.5/2.0-Tunnel, nur IPv4)
   --json                    JSON-Ausgabe statt Tabelle (list, list-client, udp-listener, udp-checker)
   --yes                     fragt nicht nach Bestätigung (delete)
+  --listen-duration N|Nm|Nh Gesamtlaufzeit des Listeners: Minuten ohne Suffix
+                            (Standard 15m, maximal 24h)
   --timeout DURATION        Paket-Timeout, z. B. 2s oder 500ms (Standard: 2s)
   --count N                 Pakete jedes Typs pro Port, 1..100 (Standard: 3)
   --echo-size N             Größe der Echo-Nutzdaten, 1..1400 (Standard: 64, nur udp-checker)
@@ -66,7 +68,7 @@ Flags pro Aktion:
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         (keine Flags; funktioniert ohne root)
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 Exit-Codes:

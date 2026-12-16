@@ -14,10 +14,13 @@ func TestListenerDurationDocumentationT72(t *testing.T) {
 			t.Errorf("SPEC misses listener duration %q", want)
 		}
 	}
-	for _, name := range []string{"README.md", "packaging/krot.1", "internal/cli/usage.go"} {
+	for _, name := range []string{"README.md", "internal/cli/usage.go"} {
 		if text := readRepoFile(t, name); !strings.Contains(text, "--listen-duration") {
 			t.Errorf("%s misses --listen-duration", name)
 		}
+	}
+	if man := readRepoFile(t, "packaging/krot.1"); !strings.Contains(man, `\-\-listen\-duration`) {
+		t.Error("packaging/krot.1 misses roff --listen-duration")
 	}
 	if backlog := readRepoFile(t, "docs/BACKLOG.md"); strings.Contains(backlog, "**Время работы `--udp-listener`.**") {
 		t.Error("completed T72 remains in BACKLOG")

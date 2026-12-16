@@ -149,7 +149,7 @@ krot --doctor   # root 不要: ツール、カーネルモジュール、Amnezia
 
 ```sh
 # 単一ポート
-sudo krot --udp-listener --port 51820
+sudo krot --udp-listener --port 51820 --listen-duration 30m
 
 # ポート範囲（最大 1024 ポート、ポートごとに 1 ソケット）
 sudo krot --udp-listener --port 51820:51830
@@ -205,7 +205,10 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 
 `--udp-checker` は root 不要で動作します。`--udp-listener` は、範囲に `<1024` のポートが含まれる場合、
 または現在のユーザーが `/proc/net/udp` と `/proc/net/udp6` を読み取れない場合のみ root が必要です。
-リスナー は `Ctrl+C`/`SIGTERM` まで実行を続けます。
+リスナーはデフォルトで 15 分後に停止します。`--listen-duration N`、
+`--listen-duration Nm`、または `--listen-duration Nh` を使用して、最大 24 時間まで
+別の制限を設定できます。時間が経過すると、コード `0` で終了し、stderr に
+メッセージを出力します。
 
 `--list` の例:
 

@@ -146,7 +146,7 @@ krot --doctor   # root 없이 작동: 도구, 커널 모듈, AmneziaWG 버전, �
 
 ```sh
 # 단일 포트
-sudo krot --udp-listener --port 51820
+sudo krot --udp-listener --port 51820 --listen-duration 30m
 
 # 포트 범위(최대 1024개 포트, 포트당 소켓 하나)
 sudo krot --udp-listener --port 51820:51830
@@ -202,7 +202,10 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 
 `--udp-checker`는 root 없이 작동합니다. `--udp-listener`는 범위에 `<1024` 포트가 포함되거나
 현재 사용자가 `/proc/net/udp`와 `/proc/net/udp6`를 읽을 수 없는 경우에만 root가 필요합니다.
-Listener는 `Ctrl+C`/`SIGTERM`을 받을 때까지 실행됩니다.
+Listener는 기본적으로 15분 후에 중지됩니다. `--listen-duration N`,
+`--listen-duration Nm` 또는 `--listen-duration Nh`를 사용하여 최대 24시간까지
+다른 제한 시간을 설정할 수 있습니다. 시간이 만료되면 코드 `0`으로 종료하고
+stderr에 메시지를 출력합니다.
 
 `--list` 예:
 

@@ -48,6 +48,7 @@ const usageTextKorean = `krot — WireGuard 및 AmneziaWG 터널 관리
                             (wg 및 awg 1.0/1.5/2.0 터널, IPv4 전용)
   --json                    테이블 대신 JSON 출력(list, list-client, udp-listener, udp-checker)
   --yes                     확인하지 않습니다(delete)
+  --listen-duration N|Nm|Nh 총 수신 대기 시간: 접미사가 없으면 분(기본값 15m, 최대 24h)
   --timeout DURATION        패킷 시간 제한, 예: 2s 또는 500ms(기본값: 2s)
   --count N                 포트당 각 유형의 패킷 수, 1..100(기본값: 3)
   --echo-size N             echo 페이로드 크기, 1..1400(기본값: 64, udp-checker 전용)
@@ -66,7 +67,7 @@ const usageTextKorean = `krot — WireGuard 및 AmneziaWG 터널 관리
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         (플래그 없음; root 없이 작동)
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 종료 코드:

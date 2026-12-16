@@ -40,6 +40,11 @@ var allActions = []Action{
 	ActDoctor, ActUDPListener, ActUDPChecker,
 }
 
+const (
+	DefaultListenDuration = 15 * time.Minute
+	MaxListenDuration     = 24 * time.Hour
+)
+
 type need int
 
 const (
@@ -82,6 +87,7 @@ var paramTable = []param{
 	{"json", true, map[Action]need{ActList: opt, ActListClient: opt, ActUDPListener: opt, ActUDPChecker: opt}},
 	{"yes", true, map[Action]need{ActDelete: opt}},
 	{"address", false, map[Action]need{ActUDPChecker: req}},
+	{"listen-duration", false, map[Action]need{ActUDPListener: opt}},
 	{"timeout", false, map[Action]need{ActUDPChecker: opt}},
 	{"count", false, map[Action]need{ActUDPChecker: opt}},
 	{"echo-size", false, map[Action]need{ActUDPChecker: opt}},
@@ -122,6 +128,8 @@ type Command struct {
 	Verbose   bool
 	PortRange portcheck.PortRange
 
+	ListenDuration time.Duration
+
 	set map[string]bool
 }
 
@@ -133,6 +141,7 @@ var (
 	idRe        = regexp.MustCompile(`^[a-zA-Z0-9_.-]{1,64}$`)
 	digitsRe    = regexp.MustCompile(`^[0-9]{1,6}$`)
 	labelRe     = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
+	durationRe  = regexp.MustCompile(`^([0-9]+)([mh])?$`)
 )
 
 // ValidInterfaceName проверяет имя интерфейса (SPEC 4.4; "." и ".." Linux не допускает).
@@ -277,6 +286,7 @@ func actionList() string {
 // fill проверяет и переводит значения в типы (SPEC 4.4); ошибки — код 3.
 func (c *Command) fill(v map[string]string) error {
 	var err error
+	c.ListenDuration = DefaultListenDuration
 	if c.Has("type") {
 		var ok bool
 		if c.Type, ok = awg.ParseType(v["type"]); !ok {
@@ -368,6 +378,12 @@ func (c *Command) fill(v map[string]string) error {
 		}
 		c.Address = v["address"]
 	}
+	if c.Has("listen-duration") {
+		c.ListenDuration, err = parseListenDuration(v["listen-duration"])
+		if err != nil {
+			return err
+		}
+	}
 	if c.Has("timeout") {
 		c.Timeout, err = time.ParseDuration(v["timeout"])
 		if err != nil || c.Timeout <= 0 {
@@ -402,6 +418,25 @@ func validateI1(s string) error {
 		return errs.Invalidf("invalid --i1: %d characters, at most %d (longer values break awg, amneziawg-tools#69)", len(s), awg.MaxITotal)
 	}
 	return nil
+}
+
+func parseListenDuration(s string) (time.Duration, error) {
+	matches := durationRe.FindStringSubmatch(s)
+	if matches == nil {
+		return 0, errs.Invalidf("invalid --listen-duration %q: must be a positive number of minutes (N or Nm) or hours (Nh), at most 24h", s)
+	}
+	n, err := strconv.Atoi(matches[1])
+	if err != nil || n <= 0 {
+		return 0, errs.Invalidf("invalid --listen-duration %q: must be a positive number of minutes (N or Nm) or hours (Nh), at most 24h", s)
+	}
+	unit := time.Minute
+	if matches[2] == "h" {
+		unit = time.Hour
+	}
+	if n > int(MaxListenDuration/unit) {
+		return 0, errs.Invalidf("invalid --listen-duration %q: must be a positive number of minutes (N or Nm) or hours (Nh), at most 24h", s)
+	}
+	return time.Duration(n) * unit, nil
 }
 
 func parseInt(s string, lo, hi int) (int, error) {

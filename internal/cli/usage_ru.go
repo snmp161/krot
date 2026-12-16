@@ -48,6 +48,8 @@ const usageTextRussian = `krot — управление туннелями WireG
                             (туннели wg и awg 1.0/1.5/2.0, только IPv4)
   --json                    вывод JSON вместо таблицы (list, list-client, udp-listener, udp-checker)
   --yes                     не запрашивать подтверждение (delete)
+  --listen-duration N|Nm|Nh общее время прослушивания: минуты без суффикса
+                            (по умолчанию 15m, максимум 24h)
   --timeout DURATION        таймаут ожидания пакета, например 2s или 500ms (по умолчанию 2s)
   --count N                 пакетов каждого типа на порт, 1..100 (по умолчанию 3)
   --echo-size N             размер данных echo-запроса, 1..1400 (по умолчанию 64, только udp-checker)
@@ -66,7 +68,7 @@ const usageTextRussian = `krot — управление туннелями WireG
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         (без флагов; работает без root)
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 Коды выхода:

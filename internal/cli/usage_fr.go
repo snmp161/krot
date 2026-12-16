@@ -48,6 +48,8 @@ Options (--flag value ou --flag=value) :
                             (tunnels wg et awg 1.0/1.5/2.0, IPv4 uniquement)
   --json                    sortie JSON au lieu d’un tableau (list, list-client, udp-listener, udp-checker)
   --yes                     ne demande pas de confirmation (delete)
+  --listen-duration N|Nm|Nh durée totale d’écoute : minutes sans suffixe
+                            (15m par défaut, maximum 24h)
   --timeout DURATION        délai d’attente du paquet, ex. 2s ou 500ms (défaut : 2s)
   --count N                 paquets de chaque type par port, 1..100 (défaut : 3)
   --echo-size N             taille du payload echo, 1..1400 (défaut : 64, udp-checker uniquement)
@@ -66,7 +68,7 @@ Options par action :
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         (aucune option ; fonctionne sans root)
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 Codes de sortie :

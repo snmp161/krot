@@ -48,6 +48,7 @@ const usageTextChineseTraditional = `krot — 管理 WireGuard 和 AmneziaWG 隧
                             （wg 和 awg 1.0/1.5/2.0 隧道，僅限 IPv4）
   --json                    使用 JSON 代替表格（list、list-client、udp-listener、udp-checker）
   --yes                     不要求確認（delete）
+  --listen-duration N|Nm|Nh 總監聽時間：無後綴時為分鐘（預設 15m，最多 24h）
   --timeout DURATION        數據包超時時間，例如 2s 或 500ms（默認：2s）
   --count N                 每個端口每種類型發送的數據包數，1..100（默認：3）
   --echo-size N             echo 負載大小，1..1400（默認：64，僅限 udp-checker）
@@ -66,7 +67,7 @@ const usageTextChineseTraditional = `krot — 管理 WireGuard 和 AmneziaWG 隧
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
   --doctor         （無選項；無需 root 即可運行）
-  --udp-listener   --port [--json] [--verbose]
+  --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]
 
 退出代碼：

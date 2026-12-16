@@ -16,7 +16,7 @@ func TestListenDurationValues(t *testing.T) {
 		{"1", time.Minute},
 		{"1m", time.Minute},
 		{"1h", time.Hour},
-		{"24", 24 * time.Hour},
+		{"24", 24 * time.Minute},
 		{"1440m", 24 * time.Hour},
 		{"24h", 24 * time.Hour},
 	}

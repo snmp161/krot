@@ -94,6 +94,12 @@ Adresse publique du serveur pour les configurations client, sans port. Obligatoi
 .BI \-\-address " HOST"
 Adresse du listener distant pour le checker UDP, sans port.
 .TP
+.BI \-\-listen\-duration " N|Nm|Nh"
+Durée totale d’écoute. Un nombre sans suffixe indique des minutes, Nm des minutes
+et Nh des heures. La valeur par défaut est 15m et le maximum est 24h. À l’expiration,
+tous les sockets sont fermés, un message est écrit sur stderr et le programme se
+termine avec le statut 0.
+.TP
 .BI \-\-mtu " N"
 MTU de 576 à 9000. Valeurs par défaut : wg 1420, awg/awg2 1376, awg3 1280.
 .TP
