@@ -19,36 +19,37 @@ var actions = []Action{
 var params = []string{
 	"type", "interface", "ip", "port", "endpoint", "mtu", "dns", "i1", "mimic",
 	"id", "allowed-ips", "psk", "qr", "amnezia-key", "keenetic", "json", "yes",
-	"address", "timeout", "count", "echo-size", "workers", "verbose",
+	"address", "listen-duration", "timeout", "count", "echo-size", "workers", "verbose",
 }
 
 var boolParams = map[string]bool{"psk": true, "qr": true, "amnezia-key": true, "keenetic": true, "json": true, "yes": true, "verbose": true}
 
 // SPEC 4.3: матрица параметров. О — обязателен, н — необязателен, — — недопустим.
 var specMatrix = map[string]map[Action]string{
-	"type":        {ActList: "н", ActCreate: "О"},
-	"interface":   {ActList: "н", ActCreate: "н", ActDelete: "О", ActUp: "О", ActDown: "О", ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "О"},
-	"ip":          {ActList: "н", ActCreate: "О", ActAddClient: "н"},
-	"port":        {ActList: "н", ActCreate: "О", ActUDPListener: "О", ActUDPChecker: "О"},
-	"endpoint":    {ActCreate: "О", ActAddClient: "н"},
-	"mtu":         {ActCreate: "н"},
-	"dns":         {ActCreate: "н", ActAddClient: "н"},
-	"i1":          {ActCreate: "н"},
-	"mimic":       {ActCreate: "н", ActAddClient: "н"},
-	"id":          {ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "н"},
-	"allowed-ips": {ActAddClient: "О"},
-	"psk":         {ActAddClient: "н"},
-	"qr":          {ActAddClient: "н"},
-	"amnezia-key": {ActAddClient: "н"},
-	"keenetic":    {ActAddClient: "н"},
-	"json":        {ActList: "н", ActListClient: "н", ActUDPListener: "н", ActUDPChecker: "н"},
-	"yes":         {ActDelete: "н"},
-	"address":     {ActUDPChecker: "О"},
-	"timeout":     {ActUDPChecker: "н"},
-	"count":       {ActUDPChecker: "н"},
-	"echo-size":   {ActUDPChecker: "н"},
-	"workers":     {ActUDPChecker: "н"},
-	"verbose":     {ActUDPListener: "н", ActUDPChecker: "н"},
+	"type":            {ActList: "н", ActCreate: "О"},
+	"interface":       {ActList: "н", ActCreate: "н", ActDelete: "О", ActUp: "О", ActDown: "О", ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "О"},
+	"ip":              {ActList: "н", ActCreate: "О", ActAddClient: "н"},
+	"port":            {ActList: "н", ActCreate: "О", ActUDPListener: "О", ActUDPChecker: "О"},
+	"endpoint":        {ActCreate: "О", ActAddClient: "н"},
+	"mtu":             {ActCreate: "н"},
+	"dns":             {ActCreate: "н", ActAddClient: "н"},
+	"i1":              {ActCreate: "н"},
+	"mimic":           {ActCreate: "н", ActAddClient: "н"},
+	"id":              {ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "н"},
+	"allowed-ips":     {ActAddClient: "О"},
+	"psk":             {ActAddClient: "н"},
+	"qr":              {ActAddClient: "н"},
+	"amnezia-key":     {ActAddClient: "н"},
+	"keenetic":        {ActAddClient: "н"},
+	"json":            {ActList: "н", ActListClient: "н", ActUDPListener: "н", ActUDPChecker: "н"},
+	"yes":             {ActDelete: "н"},
+	"address":         {ActUDPChecker: "О"},
+	"listen-duration": {ActUDPListener: "н"},
+	"timeout":         {ActUDPChecker: "н"},
+	"count":           {ActUDPChecker: "н"},
+	"echo-size":       {ActUDPChecker: "н"},
+	"workers":         {ActUDPChecker: "н"},
+	"verbose":         {ActUDPListener: "н", ActUDPChecker: "н"},
 }
 
 // Валидное значение параметра для действия.
@@ -84,6 +85,8 @@ func validValue(p string, a Action) string {
 		return "0.0.0.0/0,::/0"
 	case "address":
 		return "203.0.113.1"
+	case "listen-duration":
+		return "30m"
 	case "timeout":
 		return "2s"
 	case "count":
@@ -458,7 +461,8 @@ func TestUDPValues(t *testing.T) {
 		{listener("port", "51822:51820"), 3},
 		{listener("port", "1:1025"), 3},
 		{listener("port", "abc"), 3},
-		// SPEC 4.3, 6.14: у listener нет ограничений времени и числа пакетов.
+		// SPEC 4.3, 6.14: --timeout и --count неприменимы к listener;
+		// общее время задаётся отдельно через --listen-duration.
 		{listener("timeout", "2s"), 2},
 		{listener("count", "3"), 2},
 		{checker("timeout", "2s"), 0},
