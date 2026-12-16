@@ -3,8 +3,10 @@ package app
 import (
 	"context"
 	"errors"
+	"io"
 	"net"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -62,11 +64,26 @@ func TestUDPCheckerOutputErrors(t *testing.T) {
 	}
 }
 
+type listenerReadyWriter struct {
+	io.Writer
+	ready chan<- struct{}
+	once  sync.Once
+}
+
+func (w *listenerReadyWriter) Write(p []byte) (int, error) {
+	n, err := w.Writer.Write(p)
+	w.once.Do(func() { close(w.ready) })
+	return n, err
+}
+
 // SPEC 6.14, 8.2 T67: verbose регистрирует входящие UDP-запросы.
 func TestUDPListenerVerboseRequest(t *testing.T) {
 	e := newEnv(t)
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	done := make(chan error, 1)
+	ready := make(chan struct{})
+	e.app.Stdout = &listenerReadyWriter{Writer: e.stdout, ready: ready}
 	listenerPort := 0
 	if err := withUDPListener(t, func(port int) error {
 		listenerPort = port
@@ -78,6 +95,13 @@ func TestUDPListenerVerboseRequest(t *testing.T) {
 		return nil
 	}); err != nil {
 		t.Fatal(err)
+	}
+	select {
+	case <-ready:
+	case err := <-done:
+		t.Fatalf("listener did not start: %v", err)
+	case <-time.After(time.Second):
+		t.Fatal("listener readiness timeout")
 	}
 
 	conn, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: listenerPort})

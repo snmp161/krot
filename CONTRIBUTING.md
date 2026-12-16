@@ -104,6 +104,43 @@ retain freshly built artifacts for manual use, run:
 KEEP_DIST=1 ./scripts/build-release.sh
 ```
 
+## Optional code analysis
+
+Run `make analysis` for a report-only review of cognitive and cyclomatic
+complexity, duplicate production code, and functions below 90% statement
+coverage. Translation catalogs are excluded from duplication analysis because
+their repeated structure is intentional. These findings have no hard thresholds.
+
+Run mutation testing with:
+
+```sh
+make mutation-diff  # mutations in changes from origin/main
+make mutation-all   # full manual audit
+```
+
+Set `MUTATION_DIFF_BASE` to compare with another base, `MUTATION_PATHS` to limit
+the paths, or `MUTATION_WORKERS` to change parallelism. Reports are written to
+the ignored `.analysis/` directory. The `analysis` workflow supports manual
+runs and performs a full audit on its weekly schedule; it is not a required PR
+check.
+
+Gremlins deliberately changes one construct at a time in an isolated copy, such
+as `>` to `>=`, `&&` to `||`, or `i++` to `i--`; the checkout is not modified. A
+`KILLED` mutant was detected by a failing test. A `LIVED` mutant means the
+tests passed and may indicate a missing behavioral assertion or an equivalent
+mutant with unchanged observable behavior. `NOT COVERED` marks code that the
+tests did not reach. Timeouts, errors, and flaky results require investigation
+before trusting the score. These statuses are included in the report without
+failing an otherwise completed analysis; a baseline or tool execution failure
+still fails the workflow. Add a test for an observable behavioral gap; for an
+equivalent mutant, consider simplifying redundant code instead of adding a test
+that cannot distinguish the behavior.
+
+The analyzers are external development-only tools. Their sources and binaries
+are not vendored, included in the repository, or added to krot packages.
+License review for these external analyzers is a tertiary, informational
+check and never gates builds.
+
 ## Integration tests
 
 Run the full integration suite with:
