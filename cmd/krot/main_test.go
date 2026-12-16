@@ -47,6 +47,11 @@ func TestRunUsageError(t *testing.T) {
 
 func captureRun(t *testing.T, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
+	return captureOutput(t, func() int { return run(args) })
+}
+
+func captureOutput(t *testing.T, runFunc func() int) (code int, stdout, stderr string) {
+	t.Helper()
 	oldStdout, oldStderr := os.Stdout, os.Stderr
 	outR, outW, err := os.Pipe()
 	if err != nil {
@@ -65,7 +70,7 @@ func captureRun(t *testing.T, args ...string) (code int, stdout, stderr string) 
 	}()
 	os.Stdout, os.Stderr = outW, errW
 
-	code = run(args)
+	code = runFunc()
 	if err := outW.Close(); err != nil {
 		t.Fatal(err)
 	}
