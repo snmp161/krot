@@ -48,10 +48,12 @@ func NewPrivate(r io.Reader) (Key, error) {
 // NewPreshared создаёт PresharedKey — 32 случайных байта.
 func NewPreshared(r io.Reader) (Key, error) { return random(r) }
 
+var newPrivateKey = ecdh.X25519().NewPrivateKey
+
 // Public вычисляет публичный ключ X25519.
 func (k Key) Public() (Key, error) {
 	var pub Key
-	priv, err := ecdh.X25519().NewPrivateKey(k[:])
+	priv, err := newPrivateKey(k[:])
 	if err != nil {
 		return pub, err
 	}

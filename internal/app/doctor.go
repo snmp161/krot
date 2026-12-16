@@ -76,7 +76,7 @@ func awgToolDetail(a *App, path string) string {
 
 // doctorWGModule — модуль ядра WireGuard (SPEC 2.2).
 func (a *App) doctorWGModule(add func(string, string, string)) {
-	switch st, err := os.Stat(filepath.Join(a.Paths.SysModule, "wireguard")); {
+	switch st, err := statFile(filepath.Join(a.Paths.SysModule, "wireguard")); {
 	case err == nil && st.IsDir():
 		add("wireguard kernel module", "ok", i18n.Text("loaded"))
 	case err != nil && !errors.Is(err, fs.ErrNotExist):
@@ -147,6 +147,8 @@ func amneziaSource(in awg.Installed) string {
 	return i18n.Text("none found")
 }
 
+var statFile = os.Stat
+
 // doctorDirs — каталоги конфигов и каталог файла блокировки (SPEC 5).
 func (a *App) doctorDirs(add func(string, string, string)) {
 	for _, d := range []struct{ check, path string }{
@@ -154,7 +156,7 @@ func (a *App) doctorDirs(add func(string, string, string)) {
 		{"config dir (awg)", a.Paths.AWGDir},
 		{"lock file dir", filepath.Dir(a.Paths.LockFile)},
 	} {
-		switch st, err := os.Stat(d.path); {
+		switch st, err := statFile(d.path); {
 		case err == nil && st.IsDir():
 			add(d.check, "ok", d.path)
 		case err == nil:
@@ -175,7 +177,7 @@ const wOK = 0x2
 // accessWOK проверяет право на запись, поднимаясь к ближайшему существующему предку.
 func accessWOK(path string) bool {
 	for {
-		if _, err := os.Stat(path); err == nil {
+		if _, err := statFile(path); err == nil {
 			return syscall.Access(path, wOK) == nil
 		}
 		parent := filepath.Dir(path)
@@ -188,7 +190,7 @@ func accessWOK(path string) bool {
 
 func nearestExisting(path string) string {
 	for {
-		if _, err := os.Stat(path); err == nil {
+		if _, err := statFile(path); err == nil {
 			return path
 		}
 		parent := filepath.Dir(path)

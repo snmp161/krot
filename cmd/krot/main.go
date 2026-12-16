@@ -15,8 +15,10 @@ var (
 	date    = "unknown"
 )
 
+var exit = os.Exit
+
 func main() {
-	os.Exit(run(os.Args[1:]))
+	exit(run(os.Args[1:]))
 }
 
 func run(args []string) int {
