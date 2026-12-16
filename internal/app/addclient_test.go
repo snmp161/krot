@@ -301,7 +301,7 @@ func TestAddClientQR(t *testing.T) {
 	setupAWG0(t, e, false)
 	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "q1", "--allowed-ips", "0.0.0.0/0", "--qr")
 	out := e.stdout.String()
-	if strings.Contains(out, "[Interface]") || !strings.Contains(out, "PersistentKeepalive = 25\n\n") || !strings.Contains(out, "█") {
+	if strings.Contains(out, "[Interface]") || !strings.Contains(out, "█") {
 		t.Fatalf("QR-only output is wrong:\n%s", out)
 	}
 
@@ -334,7 +334,7 @@ func TestAddClientQR(t *testing.T) {
 	}
 }
 
-// splitKey отделяет клиентский конфиг от того, что выведено после него, начиная со строки vpn://.
+// splitKey отделяет необязательный стандартный конфиг от представления, начиная со строки vpn://.
 func splitKey(t *testing.T, out string) (cfg, rest string) {
 	t.Helper()
 	i := strings.Index(out, "\nvpn://")
@@ -364,16 +364,17 @@ func TestAddClientAmneziaKey(t *testing.T) {
 
 	// --qr: ключ, затем QR-код конфига.
 	e.mustRun(0, "--add-client", "--interface", "awg0", "--id", "k2", "--allowed-ips", "0.0.0.0/0", "--psk", "--amnezia-key", "--qr")
-	cfg, _ = splitKey(t, e.stdout.String())
+	cfg, rest = splitKey(t, e.stdout.String())
 	if cfg != "" {
 		t.Fatalf("plain config must be omitted:\n%s", cfg)
 	}
-	decoded = decodeAmneziaKey(t, strings.TrimSuffix(rest, "\n"))
+	keyText := strings.SplitN(rest, "\n", 2)[0]
+	decoded = decodeAmneziaKey(t, keyText)
 	code, err := qr.Render(decoded)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "\n" + rest + "\n" + code; e.stdout.String() != want {
+	if want := "\n" + keyText + "\n\n" + code; e.stdout.String() != want {
 		t.Fatalf("output:\n%s\nwant:\n%s", e.stdout, want)
 	}
 	assertOnlyPeerOps(t, e, "awg", "awg0")

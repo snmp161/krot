@@ -241,7 +241,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # con una PresharedKey y un código QR en la terminal
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# imprimir además una clave de AmneziaVPN: una línea vpn://… después de la configuración
+# imprimir una clave de AmneziaVPN: una línea vpn://…
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # comandos CLI de KeeneticOS: conectar un router Keenetic como cliente (wg y awg 1.0/1.5/2.0, solo IPv4)
@@ -286,7 +286,11 @@ Guarda la configuración generada inmediatamente: no se puede recuperar de
 nuevo; solo puedes eliminar el cliente y añadirlo otra vez. Los códigos QR
 se imprimen con medios bloques Unicode y asumen un fondo de terminal oscuro.
 
-`--amnezia-key` imprime una clave de AmneziaVPN después de la configuración
+Con cualquiera de `--qr`, `--amnezia-key` o `--keenetic`, se omite la configuración
+en texto plano. Todas las representaciones seleccionadas se imprimen en este orden:
+AmneziaVPN key, código QR, comandos de KeeneticOS.
+
+`--amnezia-key` imprime una clave de AmneziaVPN
 — una sola línea `vpn://…` para pegar en la aplicación AmneziaVPN
 ("Insertar clave"), por ejemplo, enviándola a través de un mensajero.
 Contiene la misma configuración del cliente: `vpn://` + base64url sin `=`
@@ -295,8 +299,8 @@ funciona para todos los tipos, incluido `wg`. El código QR de `--qr`
 contiene el texto de la configuración — AmneziaVPN y AmneziaWG pueden
 escanearlo; para `wg`, WireGuard también puede.
 
-`--keenetic` imprime un bloque de comandos CLI de KeeneticOS después de la
-configuración — conectando un router Keenetic como cliente del túnel. El
+`--keenetic` imprime un bloque de comandos CLI de KeeneticOS para conectar un
+router Keenetic como cliente del túnel. El
 bloque sigue la sintaxis de running-config de KeeneticOS y se puede pegar
 en la CLI del router (SSH/telnet o la "Interfaz de línea de comandos" de la
 interfaz web) tal cual. KeeneticOS soporta la ofuscación de AmneziaWG

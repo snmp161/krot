@@ -232,7 +232,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # PresharedKey と端末上の QR コード付き
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# AmneziaVPN キーも出力: 設定の後に vpn://… の行を表示
+# AmneziaVPN キーを出力: vpn://… の 1 行を表示
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # KeeneticOS CLI コマンド: Keenetic ルーターをクライアントとして接続（wg のみ、IPv4 のみ）
@@ -274,14 +274,18 @@ sudo krot --delete-client --interface awg0 --id laptop
 追加し直す必要があります。QR コードは Unicode のハーフブロックで表示され、
 暗い端末背景を前提としています。
 
-`--amnezia-key` は設定の後に AmneziaVPN キーを `vpn://…` の 1 行として出力します。
+`--qr`、`--amnezia-key`、または `--keenetic` のいずれかを使用した場合、
+プレーンテキストの設定は省略されます。選択したすべての表現は、AmneziaVPN key、
+QR コード、KeeneticOS コマンドの順に出力されます。
+
+`--amnezia-key` は AmneziaVPN キーを `vpn://…` の 1 行として出力します。
 メッセンジャーなどで送信し、AmneziaVPN アプリの「Insert key」に貼り付けられます。
 キーには同じクライアント設定が含まれています。形式は `vpn://` + Qt `qCompress` の
 base64url（`=` なし）で、4 バイトのビッグエンディアン長 + zlib です。
 このキーは `wg` を含むすべてのタイプで機能します。`--qr` の QR コードには設定テキストが含まれ、
 AmneziaVPN と AmneziaWG でスキャンできます。`wg` の場合は WireGuard でもスキャンできます。
 
-`--keenetic` は設定の後に、Keenetic ルーターをトンネルクライアントとして接続するための
+`--keenetic` は、Keenetic ルーターをトンネルクライアントとして接続するための
 KeeneticOS CLI コマンドブロックを出力します。このブロックは KeeneticOS の running-config 構文に従い、
 ルーターの CLI（SSH/telnet または Web インターフェースの「Command-line interface」）に
 そのまま貼り付けられます。KeeneticOS は AmneziaWG の難読化（ASC パラメーター）をサポートします。

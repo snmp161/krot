@@ -42,10 +42,12 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --id ID                   クライアント ID [a-zA-Z0-9_.-]{1,64}、インターフェース内で一意
   --allowed-ips CIDR[,CIDR] クライアント設定の AllowedIPs（例: 0.0.0.0/0,::/0）
   --psk                     クライアントの PresharedKey を生成
-  --qr                      クライアント設定を QR コードとしても出力
-  --amnezia-key             クライアント設定を AmneziaVPN キー（vpn://...）としても出力
-  --keenetic                Keenetic ルーター用の KeeneticOS CLI コマンドも出力
+  --qr                      クライアント設定の QR コードのみを出力
+  --amnezia-key             クライアント設定の AmneziaVPN キー（vpn://...）のみを出力
+  --keenetic                Keenetic ルーター向けの KeeneticOS CLI コマンドのみを出力
                             （wg および awg 1.0/1.5/2.0 トンネル、IPv4 のみ）
+  これらのフラグのいずれかを使用した場合、プレーンテキストの設定は省略されます
+                            （順序: AmneziaVPN key、QR コード、KeeneticOS コマンド）。
   --json                    テーブルではなく JSON で出力（list、list-client、udp-listener、udp-checker）
   --yes                     確認を省略（delete）
   --listen-duration N|Nm|Nh 合計リスニング時間: サフィックスなしの場合は分（デフォルト 15m、最大 24h）

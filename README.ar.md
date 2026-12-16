@@ -227,7 +227,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # مع PresharedKey ورمز QR في الطرفية
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# طباعة مفتاح AmneziaVPN إضافي: سطر vpn://… بعد الإعدادات
+# طباعة مفتاح AmneziaVPN: سطر واحد vpn://…
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # أوامر KeeneticOS CLI: توصيل موجه Keenetic كعميل (wg وawg 1.0/1.5/2.0، وIPv4 فقط)
@@ -267,14 +267,17 @@ sudo krot --delete-client --interface awg0 --id laptop
 احفظ الإعدادات المولدة فورًا؛ فلا يمكن استرجاعها لاحقًا، ولا يمكنك إلا حذف العميل
 وإضافته من جديد. تُطبع رموز QR باستخدام كتل Unicode النصفية وتفترض خلفية طرفية داكنة.
 
-يطبع `--amnezia-key` مفتاح AmneziaVPN بعد الإعدادات في سطر واحد `vpn://…`
+عند استخدام أي من `--qr` أو `--amnezia-key` أو `--keenetic`، يتم حذف التكوين النصي العادي.
+تُطبع جميع التمثيلات المختارة بهذا الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS.
+
+يطبع `--amnezia-key` مفتاح AmneziaVPN في سطر واحد `vpn://…`
 يمكن لصقه في تطبيق AmneziaVPN عبر خيار «Insert key»، بعد إرساله مثلًا عبر أحد
 تطبيقات المراسلة. يحتوي المفتاح على إعدادات العميل نفسها: `vpn://` + ترميز base64url
 من دون `=` لناتج دالة `qCompress` في Qt (طول من 4 بايتات بترتيب big-endian + zlib).
 يعمل المفتاح مع جميع الأنواع بما فيها `wg`. ويحتوي رمز QR الناتج عن `--qr` على نص
 الإعدادات؛ فيمكن لتطبيقي AmneziaVPN وAmneziaWG مسحه، وكذلك WireGuard في حالة `wg`.
 
-يطبع `--keenetic` بعد الإعدادات مجموعة أوامر KeeneticOS CLI لتوصيل موجه Keenetic
+يطبع `--keenetic` مجموعة أوامر KeeneticOS CLI لتوصيل موجه Keenetic
 كعميل للنفق. تتبع المجموعة صياغة running-config في KeeneticOS، ويمكن لصقها كما هي
 في CLI الخاص بالموجه (SSH/telnet أو «Command-line interface» في واجهة الويب).
 تدعم KeeneticOS تمويه AmneziaWG (معاملات ASC): يدعم الإصدار KeeneticOS 4.2 وما بعده

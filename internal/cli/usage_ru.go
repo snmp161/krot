@@ -42,10 +42,12 @@ const usageTextRussian = `krot — управление туннелями WireG
   --id ID                   идентификатор клиента [a-zA-Z0-9_.-]{1,64}, уникальный в интерфейсе
   --allowed-ips CIDR[,CIDR] AllowedIPs клиентского конфига, например 0.0.0.0/0,::/0
   --psk                     сгенерировать PresharedKey для клиента
-  --qr                      также вывести клиентский конфиг как QR-код
-  --amnezia-key             также вывести клиентский конфиг как ключ AmneziaVPN (vpn://...)
-  --keenetic                также вывести команды CLI KeeneticOS для роутера Keenetic
+  --qr                      вывести только QR-код клиентского конфига
+  --amnezia-key             вывести только ключ AmneziaVPN клиентского конфига (vpn://...)
+  --keenetic                вывести только команды CLI KeeneticOS для роутера Keenetic
                             (туннели wg и awg 1.0/1.5/2.0, только IPv4)
+  При любом из этих флагов стандартный конфиг не печатается
+                            (порядок: AmneziaVPN key, QR-код, команды KeeneticOS).
   --json                    вывод JSON вместо таблицы (list, list-client, udp-listener, udp-checker)
   --yes                     не запрашивать подтверждение (delete)
   --listen-duration N|Nm|Nh общее время прослушивания: минуты без суффикса

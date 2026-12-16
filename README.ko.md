@@ -229,7 +229,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # PresharedKey와 터미널 QR 코드 포함
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# AmneziaVPN 키 추가 출력: 구성 뒤에 vpn://… 줄 출력
+# AmneziaVPN 키 출력: 한 줄의 vpn://…
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # KeeneticOS CLI 명령: Keenetic 라우터를 클라이언트로 연결(wg 전용, IPv4 전용)
@@ -270,14 +270,17 @@ sudo krot --delete-client --interface awg0 --id laptop
 생성된 구성은 즉시 저장하십시오. 나중에 다시 가져올 수 없으며, 클라이언트를 삭제하고
 다시 추가해야만 합니다. QR 코드는 Unicode 하프 블록으로 출력되며 어두운 터미널 배경을 전제로 합니다.
 
-`--amnezia-key`는 구성 뒤에 AmneziaVPN 키를 한 줄의 `vpn://…` 형태로 출력합니다.
+`--qr`, `--amnezia-key` 또는 `--keenetic` 중 하나를 사용하면 일반 텍스트 구성은 생략합니다.
+선택한 모든 표현은 AmneziaVPN key, QR 코드, KeeneticOS 명령 순서로 출력됩니다.
+
+`--amnezia-key`는 한 줄의 `vpn://…` 형태로 AmneziaVPN 키를 출력합니다.
 메신저 등으로 전달한 후 AmneziaVPN 앱의 "Insert key"에 붙여 넣을 수 있습니다.
 키에는 동일한 클라이언트 구성이 들어 있습니다. `vpn://` + Qt `qCompress`의
 base64url(`=` 없음)이며, 형식은 4바이트 빅 엔디언 길이 + zlib입니다.
 이 키는 `wg`를 포함한 모든 유형에서 작동합니다. `--qr`의 QR 코드에는 구성 텍스트가
 들어 있으므로 AmneziaVPN과 AmneziaWG에서 스캔할 수 있으며, `wg`의 경우 WireGuard에서도 스캔할 수 있습니다.
 
-`--keenetic`은 구성 뒤에 Keenetic 라우터를 터널 클라이언트로 연결하기 위한
+`--keenetic`은 Keenetic 라우터를 터널 클라이언트로 연결하기 위한
 KeeneticOS CLI 명령 블록을 출력합니다. 이 블록은 KeeneticOS running-config 구문을 따르므로
 라우터 CLI(SSH/telnet 또는 웹 인터페이스의 "Command-line interface")에 그대로 붙여 넣을 수 있습니다.
 KeeneticOS는 AmneziaWG 난독화(ASC 매개변수)를 지원합니다. AWG 1.0은 KeeneticOS 4.2부터,

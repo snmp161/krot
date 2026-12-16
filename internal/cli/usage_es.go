@@ -42,10 +42,12 @@ Flags (--flag value o --flag=value):
   --id ID                   ID de cliente [a-zA-Z0-9_.-]{1,64}, único dentro de una interfaz
   --allowed-ips CIDR[,CIDR] AllowedIPs de la configuración de cliente, p. ej. 0.0.0.0/0,::/0
   --psk                     genera una PresharedKey para el cliente
-  --qr                      también imprime la configuración de cliente como código QR
-  --amnezia-key             también imprime la configuración como clave AmneziaVPN (vpn://...)
-  --keenetic                también imprime comandos CLI de KeeneticOS para un router Keenetic
+  --qr                      imprime solo un código QR de la configuración del cliente
+  --amnezia-key             imprime solo una clave AmneziaVPN de la configuración del cliente (vpn://...)
+  --keenetic                imprime solo comandos CLI de KeeneticOS para un router Keenetic
                             (túneles wg y awg 1.0/1.5/2.0, solo IPv4)
+  Con cualquiera de estos flags, se omite la configuración en texto plano
+                            (orden: AmneziaVPN key, código QR, comandos de KeeneticOS).
   --json                    salida JSON en lugar de tabla (list, list-client, udp-listener, udp-checker)
   --yes                     no pide confirmación (delete)
   --listen-duration N|Nm|Nh tiempo total de escucha: minutos sin sufijo

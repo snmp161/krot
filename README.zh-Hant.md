@@ -224,7 +224,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # 含 PresharedKey 與終端機 QR Code
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# 額外輸出 AmneziaVPN 金鑰：設定檔後的 vpn://… 行
+# 輸出 AmneziaVPN 金鑰：單行 vpn://… 行
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # KeeneticOS CLI 命令：將 Keenetic 路由器連接為客戶端（wg 和 awg 1.0/1.5/2.0，僅限 IPv4）
@@ -263,14 +263,17 @@ sudo krot --delete-client --interface awg0 --id laptop
 請立即儲存產生的設定檔：之後無法再次取得，只能刪除客戶端後重新新增。
 QR Code 使用 Unicode 半形方塊字元顯示，並假設終端機使用深色背景。
 
-`--amnezia-key` 會在設定檔後顯示 AmneziaVPN 金鑰——單行 `vpn://…`，
+使用 `--qr`、`--amnezia-key` 或 `--keenetic` 中的任一旗標時，不輸出純文字設定。
+所有選定的表示形式依下列順序輸出：AmneziaVPN key、QR Code、KeeneticOS 指令。
+
+`--amnezia-key` 顯示 AmneziaVPN 金鑰——單行 `vpn://…`，
 可貼到 AmneziaVPN 應用程式（「插入金鑰」），例如透過通訊軟體傳送。
 其內容為同一份客戶端設定檔：`vpn://` + Qt `qCompress` 的 base64url
 （不含 `=`）（4 位元組大端序長度 + zlib）。此金鑰適用於所有類型，包括 `wg`。
 `--qr` 產生的 QR Code 包含設定檔文字——AmneziaVPN 與 AmneziaWG 可掃描；
 對於 `wg`，WireGuard 也可掃描。
 
-`--keenetic` 會在設定檔後顯示 KeeneticOS CLI 命令區塊——將 Keenetic 路由器
+`--keenetic` 顯示 KeeneticOS CLI 命令區塊——將 Keenetic 路由器
 連接為隧道客戶端。此區塊遵循 KeeneticOS 的 running-config 語法，可原樣
 貼到路由器 CLI（SSH/telnet 或 Web 介面的「命令列介面」）。KeeneticOS
 支援 AmneziaWG 混淆（ASC 參數）：AWG 1.0 自 KeeneticOS 4.2 起支援，

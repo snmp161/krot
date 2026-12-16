@@ -130,16 +130,17 @@ AllowedIPs value written to the client configuration, for example
 Generate a PresharedKey for the client.
 .TP
 .B \-\-qr
-Also print the client configuration as a terminal QR code.
+Print only a terminal QR code for the client config instead of the plain-text config.
 .TP
 .B \-\-amnezia\-key
-Also print the client configuration as an AmneziaVPN
+Print only an AmneziaVPN
 .B vpn://
-key.
+key instead of the plain-text config.
 .TP
 .B \-\-keenetic
-Also print KeeneticOS CLI commands. Supports wg and awg 1.0/1.5/2.0 with IPv4
-only; awg3 is not supported.
+Print only KeeneticOS CLI commands. Supports wg and awg 1.0/1.5/2.0 with IPv4
+only; awg3 is not supported. With any of these flags, the plain-text config is
+omitted (order: AmneziaVPN key, QR code, KeeneticOS commands).
 .TP
 .B \-\-json
 Print JSON instead of a table for list, list-client, and UDP modes. JSON keys,

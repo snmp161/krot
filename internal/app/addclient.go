@@ -154,7 +154,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 			if chain != nil {
 				// Цепочка мимикрии (6.12) живёт только в клиентском конфиге —
 				// в asc блоке I1–I5 будут 0.
-				note = "mimicry chain I1-I5 is only in the client config above; import it via the Keenetic web UI or set the I-values manually"
+				note = "mimicry chain I1-I5 is only in the client config; import it via the Keenetic web UI or set the I-values manually"
 			}
 			mtu, _ := strconv.Atoi(ifc.Get("MTU"))
 			block, kerr := keenetic.Commands(keenetic.Params{
@@ -212,8 +212,11 @@ func (a *App) addClient(cmd *cli.Command) error {
 		return err
 	}
 
-	// Конфиг, ключ и QR показываются один раз; приватный ключ клиента нигде не хранится (SPEC 5.2).
-	a.printf("%s", clientText)
+	// Стандартный конфиг печатается только без специальных представлений;
+	// приватный ключ клиента нигде не хранится (SPEC 5.2).
+	if !cmd.QR && !cmd.AmneziaKey && !cmd.Keenetic {
+		a.printf("%s", clientText)
+	}
 	if cmd.AmneziaKey {
 		a.printf("\n%s\n", amnezia.Key(clientText))
 	}

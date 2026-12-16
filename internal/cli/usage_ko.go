@@ -42,10 +42,12 @@ const usageTextKorean = `krot — WireGuard 및 AmneziaWG 터널 관리
   --id ID                   클라이언트 ID [a-zA-Z0-9_.-]{1,64}, 인터페이스 내에서 고유해야 합니다
   --allowed-ips CIDR[,CIDR] 클라이언트 구성의 AllowedIPs, 예: 0.0.0.0/0,::/0
   --psk                     클라이언트의 PresharedKey를 생성합니다
-  --qr                      클라이언트 구성을 QR 코드로도 출력합니다
-  --amnezia-key             클라이언트 구성을 AmneziaVPN 키(vpn://...)로도 출력합니다
-  --keenetic                Keenetic 라우터용 KeeneticOS CLI 명령도 출력합니다
+  --qr                      클라이언트 구성의 QR 코드만 출력합니다
+  --amnezia-key             클라이언트 구성의 AmneziaVPN 키(vpn://...)만 출력합니다
+  --keenetic                Keenetic 라우터용 KeeneticOS CLI 명령만 출력합니다
                             (wg 및 awg 1.0/1.5/2.0 터널, IPv4 전용)
+  이 플래그 중 하나를 사용하면 일반 텍스트 구성은 생략합니다
+                            (순서: AmneziaVPN key, QR 코드, KeeneticOS 명령).
   --json                    테이블 대신 JSON 출력(list, list-client, udp-listener, udp-checker)
   --yes                     확인하지 않습니다(delete)
   --listen-duration N|Nm|Nh 총 수신 대기 시간: 접미사가 없으면 분(기본값 15m, 최대 24h)
