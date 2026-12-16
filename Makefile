@@ -14,7 +14,7 @@ MUTATION_DIFF_BASE ?= origin/main
 MUTATION_WORKERS ?= 4
 MUTATION_PATHS ?= ./...
 
-.PHONY: all build build-arm64 fmt-check vet mod-check test fuzz-smoke vulncheck gosec staticcheck analysis mutation-diff mutation-all shellcheck actionlint changelog changelog-check repro-check check integration package-preflight
+.PHONY: all build build-arm64 fmt-check vet mod-check test docs-check docs-hashes fuzz-smoke vulncheck gosec staticcheck analysis mutation-diff mutation-all shellcheck actionlint changelog changelog-check repro-check check integration package-preflight
 
 all: check build
 
@@ -42,6 +42,12 @@ test:
 	@total="$$(go tool cover -func=coverage.out | awk '/^total:/ {gsub(/%/, "", $$3); print $$3}')"; \
 		echo "total coverage: $${total}%"; \
 		awk -v t="$$total" 'BEGIN { exit !(t >= 90.0) }'
+
+docs-check:
+	go run ./cmd/doccheck
+
+docs-hashes:
+	go run ./cmd/doccheck -update
 
 fuzz-smoke:
 	./scripts/fuzz-smoke.sh
@@ -113,7 +119,7 @@ repro-check:
 	go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
 	./scripts/reproducible-check.sh
 
-check: fmt-check vet mod-check test vulncheck fuzz-smoke gosec staticcheck shellcheck actionlint changelog-check repro-check
+check: fmt-check vet mod-check test docs-check vulncheck fuzz-smoke gosec staticcheck shellcheck actionlint changelog-check repro-check
 
 integration:
 	./scripts/integration-docker.sh

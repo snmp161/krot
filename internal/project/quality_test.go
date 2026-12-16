@@ -32,7 +32,7 @@ func TestQualityMakeTargets(t *testing.T) {
 	for _, want := range []string{
 		"mod-check:", "fuzz-smoke:", "vulncheck:", "shellcheck:", "actionlint:", "package-preflight:",
 		"coverprofile=coverage.out", "go tool cover", "t >= 90.0", "govulncheck@v1.9.0",
-		"check: fmt-check vet mod-check test vulncheck fuzz-smoke",
+		"check: fmt-check vet mod-check test docs-check vulncheck fuzz-smoke",
 		"scripts/fuzz-smoke.sh",
 	} {
 		if !strings.Contains(makefile, want) {
