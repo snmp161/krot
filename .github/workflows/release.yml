@@ -112,6 +112,10 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: pull base image through mirror
+        run: |
+          docker pull "mirror.gcr.io/library/${{ matrix.image }}"
+          docker tag "mirror.gcr.io/library/${{ matrix.image }}" "${{ matrix.image }}"
       - name: smoke test
         run: scripts/smoke.sh "${{ matrix.image }}" dist "${{ matrix.arch }}"
 
