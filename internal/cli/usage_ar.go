@@ -42,10 +42,12 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --id ID                   معرف العميل [a-zA-Z0-9_.-]{1,64}، فريد داخل الواجهة
   --allowed-ips CIDR[,CIDR] قيمة AllowedIPs في إعداد العميل، مثل 0.0.0.0/0,::/0
   --psk                     توليد PresharedKey للعميل
-  --qr                      أيضًا طباعة إعداد العميل كرمز QR
-  --amnezia-key             أيضًا طباعة إعداد العميل كمفتاح AmneziaVPN (vpn://...)
-  --keenetic                أيضًا طباعة أوامر KeeneticOS CLI لموجه Keenetic
+  --qr                      طباعة رمز QR لتكوين العميل فقط
+  --amnezia-key             طباعة مفتاح AmneziaVPN لتكوين العميل فقط (vpn://...)
+  --keenetic                طباعة أوامر KeeneticOS CLI لجهاز Keenetic فقط
                             (أنفاق wg وawg 1.0/1.5/2.0، IPv4 فقط)
+  عند استخدام أي من هذه الأعلام، يتم حذف التكوين النصي العادي
+                            (الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS).
   --json                    إخراج JSON بدلًا من الجدول (list وlist-client وudp-listener وudp-checker)
   --yes                     عدم طلب التأكيد (delete)
   --listen-duration N|Nm|Nh إجمالي وقت الاستماع: الدقائق بدون لاحقة (الافتراضي 15m، بحد أقصى 24h)

@@ -136,6 +136,8 @@ AmneziaWG I1 簽名數據包，最多 2048 個字符。僅對 awg 類型有效�
 .B \-\-keenetic
 同時輸出 KeeneticOS CLI 命令。僅支持使用 IPv4 的 wg 和 awg 1.0/1.5/2.0；
 不支持 awg3。
+使用 `--qr`、`--amnezia-key` 或 `--keenetic` 中的任一旗標時，不輸出純文字設定
+（順序：AmneziaVPN key、QR Code、KeeneticOS 指令）。
 .TP
 .B \-\-json
 在 list、list-client 和 UDP 模式下輸出 JSON 而非表格。JSON 鍵以及狀態和

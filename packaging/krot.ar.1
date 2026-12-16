@@ -135,6 +135,8 @@ krot \- إدارة أنفاق WireGuard وAmneziaWG على خوادم Linux
 .B \-\-keenetic
 أيضًا طباعة أوامر KeeneticOS CLI. يدعم wg وawg 1.0/1.5/2.0 مع IPv4 فقط؛
 ولا يدعم awg3.
+عند استخدام أي من `--qr` أو `--amnezia-key` أو `--keenetic`، يتم حذف التكوين النصي العادي
+(الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS).
 .TP
 .B \-\-json
 طباعة JSON بدلًا من الجدول في list وlist-client وأوضاع UDP. لا تُترجم مفاتيح

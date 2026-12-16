@@ -42,10 +42,12 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --id ID                   客户端 ID [a-zA-Z0-9_.-]{1,64}，在接口内唯一
   --allowed-ips CIDR[,CIDR] 客户端配置的 AllowedIPs，例如 0.0.0.0/0,::/0
   --psk                     为客户端生成 PresharedKey
-  --qr                      同时将客户端配置输出为 QR 码
-  --amnezia-key             同时将客户端配置输出为 AmneziaVPN 密钥（vpn://...）
-  --keenetic                同时输出 Keenetic 路由器的 KeeneticOS CLI 命令
+  --qr                      仅输出客户端配置的 QR 码
+  --amnezia-key             仅输出客户端配置的 AmneziaVPN 密钥（vpn://...）
+  --keenetic                仅输出用于 Keenetic 路由器的 KeeneticOS CLI 命令
                             （wg 和 awg 1.0/1.5/2.0 隧道，仅限 IPv4）
+  使用其中任一标志时，不输出纯文本配置
+                            （顺序：AmneziaVPN key、QR 码、KeeneticOS 命令）。
   --json                    使用 JSON 代替表格（list、list-client、udp-listener、udp-checker）
   --yes                     不要求确认（delete）
   --listen-duration N|Nm|Nh 总监听时间：无后缀时为分钟（默认 15m，最多 24h）

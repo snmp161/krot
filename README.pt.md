@@ -239,7 +239,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # com uma PresharedKey e um código QR no terminal
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# imprimir também uma chave AmneziaVPN: uma linha vpn://… após a configuração
+# imprimir uma chave AmneziaVPN: uma linha vpn://…
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # comandos CLI do KeeneticOS: conectar um roteador Keenetic como cliente (wg e awg 1.0/1.5/2.0, somente IPv4)
@@ -285,7 +285,11 @@ novamente; você só pode excluir o cliente e adicioná-lo novamente. Os
 códigos QR são impressos com meio blocos Unicode e pressupõem um fundo de
 terminal escuro.
 
-`--amnezia-key` imprime uma chave AmneziaVPN após a configuração — uma
+Com qualquer um de `--qr`, `--amnezia-key` ou `--keenetic`, a configuração em texto
+simples é omitida. Todas as representações selecionadas são impressas nesta ordem:
+AmneziaVPN key, código QR, comandos do KeeneticOS.
+
+`--amnezia-key` imprime uma chave AmneziaVPN — uma
 única linha `vpn://…` para colar no aplicativo AmneziaVPN ("Inserir chave"),
 por exemplo, enviando-a por um mensageiro. Ela contém a mesma configuração
 do cliente: `vpn://` + base64url sem `=` do `qCompress` do Qt (comprimento
@@ -293,8 +297,8 @@ big-endian de 4 bytes + zlib). A chave funciona para todos os tipos,
 incluindo `wg`. O código QR de `--qr` contém o texto da configuração —
 AmneziaVPN e AmneziaWG podem escaneá-lo; para `wg`, o WireGuard também pode.
 
-`--keenetic` imprime um bloco de comandos CLI do KeeneticOS após a
-configuração — conectando um roteador Keenetic como cliente do túnel. O
+`--keenetic` imprime um bloco de comandos CLI do KeeneticOS para conectar um
+roteador Keenetic como cliente do túnel. O
 bloco segue a sintaxe de running-config do KeeneticOS e pode ser colado na
 CLI do roteador (SSH/telnet ou a "Interface de linha de comando" da
 interface web) como está. O KeeneticOS suporta ofuscação AmneziaWG

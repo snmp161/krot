@@ -224,7 +224,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # с PresharedKey и QR-кодом в терминале
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# дополнительно ключ для приложения AmneziaVPN: строка vpn://… после конфига
+# ключ для приложения AmneziaVPN: одна строка vpn://…
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # команды CLI KeeneticOS: подключить роутер Keenetic клиентом (wg и awg 1.0/1.5/2.0, только IPv4)
@@ -259,13 +259,16 @@ DNS клиента: `--dns`, если задан; иначе `# krot:dns` инт
 добавить заново. QR выводится компактными Unicode quadrant-символами (2×2 модуля
 на ячейку) и рассчитан на тёмный фон терминала.
 
-`--amnezia-key` печатает после конфига ключ AmneziaVPN — одну строку `vpn://…`, которую
+При наличии `--qr`, `--amnezia-key` или `--keenetic` стандартный конфиг не печатается.
+Все выбранные представления выводятся в порядке: AmneziaVPN key, QR-код, команды KeeneticOS.
+
+`--amnezia-key` печатает ключ AmneziaVPN — одну строку `vpn://…`, которую
 вставляют в приложении AmneziaVPN («Вставить ключ»), например, переслав через мессенджер. Внутри
 тот же клиентский конфиг: `vpn://` + base64url без `=` от `qCompress` из Qt (4 байта длины
 big-endian + zlib). Ключ работает для всех типов, включая `wg`. QR-код при `--qr` содержит текст
 конфига — его можно отсканировать в AmneziaVPN и AmneziaWG, а для типа `wg` — и в WireGuard.
 
-`--keenetic` печатает после конфига блок команд CLI KeeneticOS — подключение роутера
+`--keenetic` печатает блок команд CLI KeeneticOS — подключение роутера
 Keenetic клиентом туннеля. Блок повторяет синтаксис running-config KeeneticOS и
 вставляется в CLI роутера (SSH/telnet или «Интерфейс командной строки» в веб-интерфейсе)
 как есть. KeeneticOS поддерживает обфускацию AmneziaWG (параметры ASC): AWG 1.0 — с

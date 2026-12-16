@@ -224,7 +224,7 @@ sudo krot --add-client --interface awg0 --id phone-sergei --allowed-ips 0.0.0.0/
 # 带 PresharedKey 和终端二维码
 sudo krot --add-client --interface awg0 --id laptop --allowed-ips 0.0.0.0/0 --psk --qr
 
-# 额外输出 AmneziaVPN 密钥：配置后的 vpn://… 行
+# 输出 AmneziaVPN 密钥：单行 vpn://… 行
 sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0 --amnezia-key
 
 # KeeneticOS CLI 命令：将 Keenetic 路由器连接为客户端（wg 和 awg 1.0/1.5/2.0，仅限 IPv4）
@@ -264,14 +264,17 @@ sudo krot --delete-client --interface awg0 --id laptop
 请立即保存生成的配置：无法再次获取，只能删除客户端后重新添加。
 二维码使用 Unicode 半块字符打印，适用于深色终端背景。
 
-`--amnezia-key` 在配置后打印 AmneziaVPN 密钥——单行 `vpn://…`，
+使用 `--qr`、`--amnezia-key` 或 `--keenetic` 中的任一标志时，不输出纯文本配置。
+所有选定的表示形式按以下顺序输出：AmneziaVPN key、QR 码、KeeneticOS 命令。
+
+`--amnezia-key` 打印 AmneziaVPN 密钥——单行 `vpn://…`，
 可粘贴到 AmneziaVPN 应用（“插入密钥”），例如通过即时通讯工具发送。
 其内容就是同一个客户端配置：`vpn://` + Qt `qCompress` 的 base64url
 （不带 `=`）（4 字节大端长度 + zlib）。该密钥适用于所有类型，包括 `wg`。
 `--qr` 生成的二维码包含配置文本——AmneziaVPN 和 AmneziaWG 可扫描；
 对于 `wg`，WireGuard 也可以扫描。
 
-`--keenetic` 在配置后打印 KeeneticOS CLI 命令块——将 Keenetic 路由器
+`--keenetic` 打印 KeeneticOS CLI 命令块——将 Keenetic 路由器
 连接为隧道客户端。该块遵循 KeeneticOS 的 running-config 语法，可直接
 粘贴到路由器 CLI（SSH/telnet 或 Web 界面“命令行界面”）。KeeneticOS
 支持 AmneziaWG 混淆（ASC 参数）：AWG 1.0 自 KeeneticOS 4.2 起，
