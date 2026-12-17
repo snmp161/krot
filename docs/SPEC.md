@@ -1276,6 +1276,8 @@ Smoke и lifecycle проверяют владение этими файлами
 
 | T75 | Накопительные подписанные APT- и DNF/YUM-репозитории для stable-релизов начиная с `v0.7.4`: проверка SHA-256/attestations, подписи `InRelease`, RPM и `repomd.xml`, публикация публичного ключа и fingerprint на GitHub Pages, явный вызов из `release.yml`, локальные и HTTPS-проверки install/upgrade/reinstall и отклонения повреждённых данных (8.4, 9.1, 9.2, 9.7) |
 
+| T76 | DEB/RPM самостоятельно настраивают последующие обновления: исходный публичный OpenPGP-ключ, APT keyring/source, RPM local `gpgkey` и repo, `config|noreplace`, двухфазная ротация, package bootstrap в локальных и отдельных HTTPS live-тестах (8.4, 9.7) |
+
 ## 11. Вне рамок
 
 - NAT, forwarding, firewall, sysctl.
