@@ -149,3 +149,13 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
             --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" --draft
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+
+  repositories:
+    needs: release
+    uses: ./.github/workflows/repositories.yml
+    permissions:
+      contents: read
+      attestations: read
+      pages: write
+      id-token: write
+    secrets: inherit

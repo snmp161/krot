@@ -50,6 +50,51 @@ krot 不会自动安装上述任何组件。如果缺少必需程序，会以退
 
 ## 安装
 
+### 已签名的 APT 和 DNF 软件仓库
+
+已签名的软件仓库提供从 `v0.7.4` 开始、面向 `amd64` 和 `arm64` 的稳定版本。
+请下载公钥及其指纹，然后比对签名子密钥的完整指纹：
+
+```sh
+wget https://snmp161.github.io/krot/krot-repo.asc \
+     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
+gpg --show-keys --with-fingerprint krot-repo.asc
+cat krot-repo-fingerprint.txt
+```
+
+在 Debian 和 Ubuntu 上使用 APT：
+
+```sh
+gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
+sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
+sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
+sudo apt update
+sudo apt install krot
+```
+
+软件源使用 `signed-by=/usr/share/keyrings/krot-repo.gpg`。后续更新：
+
+```sh
+sudo apt update
+sudo apt install --only-upgrade krot
+```
+
+对于基于 RPM 的系统（AlmaLinux、Rocky、RHEL）：
+
+```sh
+sudo rpm --import krot-repo.asc
+sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
+sudo dnf install krot
+```
+
+DNF 配置启用了 `gpgcheck=1` 和 `repo_gpgcheck=1`。更新命令：
+
+```sh
+sudo dnf upgrade krot
+```
+
+### 从 GitHub Releases 手动下载
+
 请从发布页面 <https://github.com/snmp161/krot/releases> 下载软件包或
 二进制文件进行安装，并务必验证校验和。
 

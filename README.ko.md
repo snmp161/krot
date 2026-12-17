@@ -52,6 +52,51 @@ krot은 이러한 구성 요소를 직접 설치하지 않습니다. 필요한 �
 
 ## 설치
 
+### 서명된 APT 및 DNF 리포지터리
+
+서명된 리포지터리는 `amd64` 및 `arm64`용 `v0.7.4`부터의 안정 릴리스를 제공합니다.
+공개 키와 지문을 다운로드한 다음 서명 하위 키의 전체 지문을 비교하십시오.
+
+```sh
+wget https://snmp161.github.io/krot/krot-repo.asc \
+     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
+gpg --show-keys --with-fingerprint krot-repo.asc
+cat krot-repo-fingerprint.txt
+```
+
+Debian 및 Ubuntu에서 APT를 사용하는 경우:
+
+```sh
+gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
+sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
+sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
+sudo apt update
+sudo apt install krot
+```
+
+소스 항목은 `signed-by=/usr/share/keyrings/krot-repo.gpg`를 사용합니다. 이후 업데이트:
+
+```sh
+sudo apt update
+sudo apt install --only-upgrade krot
+```
+
+RPM 기반 시스템(AlmaLinux, Rocky, RHEL):
+
+```sh
+sudo rpm --import krot-repo.asc
+sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
+sudo dnf install krot
+```
+
+DNF 구성은 `gpgcheck=1`과 `repo_gpgcheck=1`을 활성화합니다. 업데이트 명령:
+
+```sh
+sudo dnf upgrade krot
+```
+
+### GitHub Releases에서 수동 다운로드
+
 릴리스 페이지 <https://github.com/snmp161/krot/releases>에서 패키지 또는 바이너리를
 설치하고, 항상 체크섬을 검증하십시오.
 
