@@ -29,7 +29,8 @@ in public issues or pull requests.
 
 Use the Go version pinned in `go.mod`. The same toolchain selection must work for
 local development and CI. Production builds are static and use
-`CGO_ENABLED=0`.
+`CGO_ENABLED=0`. Package builds also require GnuPG (`gpg`) to convert the public
+repository key into the APT keyring; the build does not read a private repository key.
 
 Unit tests must not require root or modify the host system. Integration tests
 require Docker and run in a privileged container with isolated network
