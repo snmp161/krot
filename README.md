@@ -504,7 +504,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## Development
 
-You need Go from `go.mod` (currently 1.27.5) and Docker for integration tests.
+You need Go from `go.mod` (currently 1.27.5), Docker for integration and package tests,
+and GnuPG (`gpg`) to prepare the public APT keyring during package builds.
 
 ```sh
 make check        # all local checks: formatting, tests, modules, security and workflow linters
@@ -514,7 +515,13 @@ make build-arm64
 make integration  # integration tests in a privileged Docker container with systemd
 make changelog      # regenerate release notes and package changelogs
 make repro-check    # verify byte-for-byte reproducible builds
-make package-preflight # DEB/RPM for both architectures + Ubuntu 24.04/AlmaLinux 9 smoke
+make docs-check    # verify README, application, help and man-page translations
+make docs-hashes   # update translation baselines only after synchronized edits and proofreading
+make package-preflight # package lint/lifecycle/smoke plus signed repository checks
+make repository-preflight # isolated package bootstrap, signed APT/DNF upgrade and tamper tests
+make analysis      # report-only complexity, duplication and coverage analysis
+make mutation-diff # report-only mutation testing of changes from origin/main
+make mutation-all  # full report-only mutation audit
 ```
 
 Repository rules: [`AGENTS.md`](AGENTS.md) — spec first, tests before code,
@@ -543,6 +550,9 @@ one commit per task.
   `v*`): binaries, `.deb`/`.rpm` packages (nfpm, `packaging/nfpm.yaml`),
   package smoke tests on all OSes (`scripts/smoke.sh`), GitHub Release with
   `SHA256SUMS`.
+- **Repositories** (`repositories.yml`): verify release SHA-256 and attestations,
+  publish signed APT/DNF repositories on GitHub Pages, and run HTTPS upgrade and
+  package-bootstrap tests on Ubuntu/AlmaLinux for `amd64`/`arm64`.
 
 ## License
 

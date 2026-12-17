@@ -477,7 +477,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## 开发
 
-需要 `go.mod` 中的 Go（当前为 1.27.5）和 Docker 用于集成测试。
+需要 `go.mod` 中的 Go（当前为 1.27.5）和 Docker 用于集成及软件包测试，
+还需要 GnuPG（`gpg`）在构建软件包时准备 APT 公钥 keyring。
 
 ```sh
 make check        # 所有本地检查：格式、测试、模块、安全和 workflow 检查器
@@ -487,7 +488,13 @@ make build-arm64
 make integration  # 在带 systemd 的特权 Docker 容器中进行集成测试
 make changelog      # 从发布说明重新生成 changelog
 make repro-check    # 验证构建逐字节可复现
-make package-preflight # 为两种架构构建 DEB/RPM + Ubuntu 24.04/AlmaLinux 9 smoke
+make docs-check    # 检查 README、应用程序、帮助和 man 的翻译
+make docs-hashes   # 仅在同步并审校翻译后更新 baseline
+make package-preflight # 软件包 lint/lifecycle/smoke 和签名仓库检查
+make repository-preflight # 隔离的 bootstrap、签名 APT/DNF 升级和篡改测试
+make analysis      # report-only 的复杂度、重复和覆盖率分析
+make mutation-diff # 对相对 origin/main 的更改进行 report-only mutation testing
+make mutation-all  # 完整的 report-only mutation 审计
 ```
 
 仓库规则：[`AGENTS.md`](AGENTS.md)——规范优先，先测试后代码，
@@ -515,6 +522,10 @@ make package-preflight # 为两种架构构建 DEB/RPM + Ubuntu 24.04/AlmaLinux 
   二进制文件、`.deb`/`.rpm` 软件包（nfpm、`packaging/nfpm.yaml`）、
   所有操作系统的软件包冒烟测试（`scripts/smoke.sh`）、带 `SHA256SUMS`
   的 GitHub Release。
+
+- **软件仓库**（`repositories.yml`）：验证发布的 SHA-256 和 attestations，
+  在 GitHub Pages 上发布已签名的 APT/DNF 仓库，并在 Ubuntu/AlmaLinux 的
+  `amd64`/`arm64` 上执行 HTTPS 升级和软件包 bootstrap 测试。
 
 ## 许可证
 

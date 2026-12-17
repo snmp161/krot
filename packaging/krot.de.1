@@ -252,6 +252,23 @@ AmneziaWG-Schnittstellenkonfigurationen.
 .I /run/lock/krot.lock
 Globale krot-Sperre.
 .TP
+.I /etc/apt/sources.list.d/krot.list
+APT-Quelle, die durch das DEB-Paket installiert wird.
+.TP
+.I /usr/share/keyrings/krot-repo.gpg
+Öffentlicher OpenPGP-Keyring, der durch das DEB-Paket installiert und von APT verwendet wird.
+.TP
+.I /etc/yum.repos.d/krot.repo
+DNF-Repository-Konfiguration, die durch das RPM-Paket installiert wird.
+.TP
+.I /usr/share/krot/krot-repo.asc
+Öffentlicher OpenPGP-Schlüssel, der durch das RPM-Paket installiert wird. DNF importiert
+ihn beim Zugriff auf das Repository automatisch aus dieser lokalen Datei.
+.PP
+Beide Repository-Konfigurationen verwenden
+.B config|noreplace
+und bewahren lokale Änderungen des Administrators.
+.TP
 .I /usr/share/man/man1/krot.1
 Englische Handbuchseite.
 .TP

@@ -519,8 +519,9 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## Développement
 
-Vous avez besoin de Go depuis `go.mod` (actuellement 1.27.5) et de Docker pour
-les tests d'intégration.
+Vous avez besoin de Go depuis `go.mod` (actuellement 1.27.5), de Docker pour les tests
+d'intégration et de paquets, et de GnuPG (`gpg`) pour préparer le keyring public APT
+lors de la construction des paquets.
 
 ```sh
 make check        # toutes les vérifications locales : format, tests, modules, sécurité et workflows
@@ -530,7 +531,13 @@ make build-arm64
 make integration  # tests d'intégration dans un conteneur Docker privilégié avec systemd
 make changelog      # régénérer le changelog à partir des notes de version
 make repro-check    # vérifier des builds reproductibles octet par octet
-make package-preflight # DEB/RPM pour les deux architectures + smoke Ubuntu 24.04/AlmaLinux 9
+make docs-check    # vérifier les traductions du README, de l'application, de l'aide et du man
+make docs-hashes   # mettre à jour les références seulement après synchronisation et relecture
+make package-preflight # lint/lifecycle/smoke des paquets et tests des dépôts signés
+make repository-preflight # bootstrap isolé, upgrade APT/DNF signé et tests d'altération
+make analysis      # analyse report-only de complexité, duplication et couverture
+make mutation-diff # mutation testing report-only des changements depuis origin/main
+make mutation-all  # audit report-only complet des mutations
 ```
 
 Règles du dépôt : [`AGENTS.md`](AGENTS.md) — spécification d'abord, tests avant
@@ -559,6 +566,10 @@ le code, un commit par tâche.
   d'intégration, package preflight et compilations `amd64`/`arm64`. **Release** (`release.yml`, tag `v*`) :
   binaires, paquets `.deb`/`.rpm` (nfpm, `packaging/nfpm.yaml`), smoke tests des
   paquets sur tous les OS (`scripts/smoke.sh`), GitHub Release avec `SHA256SUMS`.
+
+- **Dépôts** (`repositories.yml`) : vérifient les SHA-256 et attestations des releases,
+  publient les dépôts APT/DNF signés sur GitHub Pages et exécutent des tests HTTPS de
+  mise à niveau et de package bootstrap sur Ubuntu/AlmaLinux pour `amd64`/`arm64`.
 
 ## Licence
 

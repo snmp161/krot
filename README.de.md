@@ -514,7 +514,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## Entwicklung
 
-Sie benötigen Go aus `go.mod` (derzeit 1.27.5) und Docker für Integrationstests.
+Sie benötigen Go aus `go.mod` (derzeit 1.27.5), Docker für Integrations- und Pakettests
+sowie GnuPG (`gpg`), um den öffentlichen APT-Keyring beim Paketbau vorzubereiten.
 
 ```sh
 make check        # alle lokalen Checks: Format, Tests, Module, Sicherheit und Workflow-Linter
@@ -524,7 +525,13 @@ make build-arm64
 make integration  # Integrationstests in einem privilegierten Docker-Container mit systemd
 make changelog      # Changelog aus den Release-Notes neu erzeugen
 make repro-check    # byte-identische Reproduzierbarkeit der Builds prüfen
-make package-preflight # DEB/RPM für beide Architekturen + Ubuntu-24.04-/AlmaLinux-9-Smoke
+make docs-check    # Übersetzungen von README, Anwendung, Hilfe und Manpages prüfen
+make docs-hashes   # Baselines erst nach synchronisierten und korrekturgelesenen Übersetzungen aktualisieren
+make package-preflight # Paket-Lint/Lifecycle/Smoke und Tests signierter Repositories
+make repository-preflight # isolierten Bootstrap, signierte APT/DNF-Upgrades und Tamper-Tests
+make analysis      # Report-only-Analyse von Komplexität, Duplikaten und Coverage
+make mutation-diff # Report-only-Mutation-Testing der Änderungen gegenüber origin/main
+make mutation-all  # vollständiges Report-only-Mutationsaudit
 ```
 
 Regeln des Repositorys: [`AGENTS.md`](AGENTS.md) — Spezifikation zuerst, Tests vor
@@ -553,6 +560,10 @@ dem Code, ein Commit pro Aufgabe.
   `v*`): Binärdateien, `.deb`/`.rpm`-Pakete (nfpm, `packaging/nfpm.yaml`),
   Paket-Smoke-Tests auf allen Betriebssystemen (`scripts/smoke.sh`), GitHub Release
   mit `SHA256SUMS`.
+
+- **Repositories** (`repositories.yml`): prüfen SHA-256 und Attestations der Releases,
+  veröffentlichen signierte APT/DNF-Repositories auf GitHub Pages und führen HTTPS-Tests
+  für Upgrades und Package-Bootstrap auf Ubuntu/AlmaLinux mit `amd64`/`arm64` aus.
 
 ## Lizenz
 

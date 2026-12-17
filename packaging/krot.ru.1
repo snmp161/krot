@@ -251,6 +251,23 @@ UDP-протокол не локализуются. Ошибки ОС и вне�
 .I /run/lock/krot.lock
 Глобальная блокировка krot.
 .TP
+.I /etc/apt/sources.list.d/krot.list
+Источник APT, установленный пакетом DEB.
+.TP
+.I /usr/share/keyrings/krot-repo.gpg
+Публичная связка OpenPGP, установленная пакетом DEB и используемая APT.
+.TP
+.I /etc/yum.repos.d/krot.repo
+Конфигурация репозитория DNF, установленная пакетом RPM.
+.TP
+.I /usr/share/krot/krot-repo.asc
+Публичный ключ OpenPGP, установленный пакетом RPM. DNF автоматически импортирует его
+из этого локального файла при обращении к репозиторию.
+.PP
+Обе конфигурации репозитория используют
+.B config|noreplace
+и сохраняют локальные изменения администратора.
+.TP
 .I /usr/share/man/man1/krot.1
 Английская man-страница.
 .TP

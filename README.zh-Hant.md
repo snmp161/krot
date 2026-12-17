@@ -476,7 +476,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## 開發
 
-需要 `go.mod` 指定的 Go（目前為 1.27.5），整合測試另需 Docker。
+需要 `go.mod` 指定的 Go（目前為 1.27.5）與 Docker 進行整合及套件測試，
+還需要 GnuPG（`gpg`）在建置套件時準備 APT 公鑰 keyring。
 
 ```sh
 make check        # 所有本地檢查：格式、測試、模組、安全和 workflow 檢查器
@@ -486,7 +487,13 @@ make build-arm64
 make integration  # 在具 systemd 的特權 Docker 容器中執行整合測試
 make changelog      # 從發布說明重新產生 changelog
 make repro-check    # 驗證構建逐位元組可重現
-make package-preflight # 為兩種架構構建 DEB/RPM + Ubuntu 24.04/AlmaLinux 9 smoke
+make docs-check    # 檢查 README、應用程式、說明和 man 的翻譯
+make docs-hashes   # 僅在同步並審校翻譯後更新 baseline
+make package-preflight # 套件 lint/lifecycle/smoke 和簽章倉庫檢查
+make repository-preflight # 隔離的 bootstrap、簽章 APT/DNF 更新和篡改測試
+make analysis      # report-only 的複雜度、重複和覆蓋率分析
+make mutation-diff # 對相對 origin/main 的更改進行 report-only mutation testing
+make mutation-all  # 完整的 report-only mutation 審計
 ```
 
 儲存庫規則：[`AGENTS.md`](AGENTS.md)——規格優先，先測試後撰寫程式碼，
@@ -514,6 +521,10 @@ make package-preflight # 為兩種架構構建 DEB/RPM + Ubuntu 24.04/AlmaLinux 
   二進位檔、`.deb`/`.rpm` 套件（nfpm、`packaging/nfpm.yaml`）、
   所有作業系統的套件冒煙測試（`scripts/smoke.sh`）、附 `SHA256SUMS`
   的 GitHub Release。
+
+- **軟件倉庫**（`repositories.yml`）：驗證發布的 SHA-256 和 attestations，
+  在 GitHub Pages 上發布已簽章的 APT/DNF 倉庫，並在 Ubuntu/AlmaLinux 的
+  `amd64`/`arm64` 上執行 HTTPS 更新與軟件包 bootstrap 測試。
 
 ## 授權
 
