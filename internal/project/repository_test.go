@@ -12,6 +12,7 @@ func TestRepositoryWorkflow(t *testing.T) {
 	for _, want := range []string{
 		"release:\n    types: [published]",
 		"workflow_dispatch:",
+		"workflow_call:",
 		"cancel-in-progress: false",
 		"contents: read",
 		"attestations: read",
@@ -48,6 +49,25 @@ func TestRepositoryWorkflow(t *testing.T) {
 		second := strings.Index(workflow, pair[1])
 		if first < 0 || second < 0 || first > second {
 			t.Errorf("repositories.yml has incorrect order for %q and %q", pair[0], pair[1])
+		}
+	}
+}
+
+// SPEC 9.2, 9.7 T75: release явно вызывает repositories, потому что GITHUB_TOKEN не создаёт новый event-triggered run.
+func TestReleaseInvokesRepositoryWorkflow(t *testing.T) {
+	release := readRepoFile(t, ".github/workflows/release.yml")
+	block := jobBlock(t, release, "repositories")
+	for _, want := range []string{
+		"needs: release",
+		"uses: ./.github/workflows/repositories.yml",
+		"secrets: inherit",
+		"contents: read",
+		"attestations: read",
+		"pages: write",
+		"id-token: write",
+	} {
+		if !strings.Contains(block, want) {
+			t.Errorf("release repositories call misses %q", want)
 		}
 	}
 }
