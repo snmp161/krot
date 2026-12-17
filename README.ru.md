@@ -50,45 +50,29 @@ krot сам ничего из этого не устанавливает. Есл
 
 ## Установка
 
-### Подписанные APT- и DNF-репозитории
+### Автоматические обновления из APT- и DNF-репозиториев
 
-Подписанные репозитории содержат стабильные релизы начиная с `v0.7.4` для `amd64` и
-`arm64`. Скачайте публичный ключ и его отпечаток, затем сравните полный отпечаток
-подписывающего субключа:
+Установите начальный DEB или RPM из GitHub Releases, как показано ниже. Пакет сам
+устанавливает публичный ключ и конфигурацию репозитория:
+- APT: `/usr/share/keyrings/krot-repo.gpg` и `/etc/apt/sources.list.d/krot.list` с
+  `signed-by=/usr/share/keyrings/krot-repo.gpg`.
+- DNF: `/usr/share/krot/krot-repo.asc` и `/etc/yum.repos.d/krot.repo` с
+  `gpgcheck=1`, `repo_gpgcheck=1` и локальным `gpgkey`.
 
-```sh
-wget https://snmp161.github.io/krot/krot-repo.asc \
-     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
-gpg --show-keys --with-fingerprint krot-repo.asc
-cat krot-repo-fingerprint.txt
-```
+Repo-конфиги имеют тип `config|noreplace`: обновление пакета обновляет ключи и
+неизменённые конфиги, сохраняя локальные изменения администратора. Публичный ключ и его
+отпечаток доступны для проверки по адресам
+<https://snmp161.github.io/krot/krot-repo.asc> и
+<https://snmp161.github.io/krot/krot-repo-fingerprint.txt>.
 
-Для APT в Debian и Ubuntu:
-
-```sh
-gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
-sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
-sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
-sudo apt update
-sudo apt install krot
-```
-
-Источник использует `signed-by=/usr/share/keyrings/krot-repo.gpg`. Для последующих обновлений:
+После первичной установки обновляйте Debian и Ubuntu так:
 
 ```sh
 sudo apt update
 sudo apt install --only-upgrade krot
 ```
 
-Для RPM-систем (AlmaLinux, Rocky, RHEL):
-
-```sh
-sudo rpm --import krot-repo.asc
-sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
-sudo dnf install krot
-```
-
-Конфигурация DNF включает `gpgcheck=1` и `repo_gpgcheck=1`. Обновление:
+В RPM-системах (AlmaLinux, Rocky, RHEL):
 
 ```sh
 sudo dnf upgrade krot

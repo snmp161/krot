@@ -59,45 +59,29 @@ los cambios.
 
 ## Instalación
 
-### Repositorios APT y DNF firmados
+### Actualizaciones automáticas desde los repositorios APT y DNF
 
-Los repositorios firmados contienen versiones estables desde `v0.7.4` para `amd64` y
-`arm64`. Descarga la clave pública y su fingerprint, y compara el fingerprint completo
-de la subclave de firma:
+Instala el DEB o RPM inicial desde GitHub Releases como se muestra abajo. El propio paquete
+instala la clave pública y la configuración del repositorio:
+- APT: `/usr/share/keyrings/krot-repo.gpg` y `/etc/apt/sources.list.d/krot.list` con
+  `signed-by=/usr/share/keyrings/krot-repo.gpg`.
+- DNF: `/usr/share/krot/krot-repo.asc` y `/etc/yum.repos.d/krot.repo` con
+  `gpgcheck=1`, `repo_gpgcheck=1` y un `gpgkey` local.
 
-```sh
-wget https://snmp161.github.io/krot/krot-repo.asc \
-     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
-gpg --show-keys --with-fingerprint krot-repo.asc
-cat krot-repo-fingerprint.txt
-```
+Las configuraciones del repositorio usan `config|noreplace`: las actualizaciones del paquete
+renuevan las claves y las configuraciones sin cambios, y preservan los cambios locales del
+administrador. La clave pública y su fingerprint están disponibles para verificación en
+<https://snmp161.github.io/krot/krot-repo.asc> y
+<https://snmp161.github.io/krot/krot-repo-fingerprint.txt>.
 
-Para APT en Debian y Ubuntu:
-
-```sh
-gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
-sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
-sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
-sudo apt update
-sudo apt install krot
-```
-
-La fuente utiliza `signed-by=/usr/share/keyrings/krot-repo.gpg`. Para actualizaciones posteriores:
+Después de la instalación inicial, actualiza Debian y Ubuntu con:
 
 ```sh
 sudo apt update
 sudo apt install --only-upgrade krot
 ```
 
-Para sistemas basados en RPM (AlmaLinux, Rocky, RHEL):
-
-```sh
-sudo rpm --import krot-repo.asc
-sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
-sudo dnf install krot
-```
-
-La configuración de DNF activa `gpgcheck=1` y `repo_gpgcheck=1`. Actualiza con:
+En sistemas basados en RPM (AlmaLinux, Rocky, RHEL):
 
 ```sh
 sudo dnf upgrade krot

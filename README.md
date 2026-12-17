@@ -56,45 +56,29 @@ changes.
 
 ## Installation
 
-### Signed APT and DNF repositories
+### Automatic APT and DNF repository updates
 
-The signed repositories provide stable releases starting with `v0.7.4` for `amd64` and
-`arm64`. Download the public key and its fingerprint, then compare the full signing
-subkey fingerprint:
+Install the initial DEB or RPM from GitHub Releases as shown below. The package itself
+installs the public key and repository configuration:
+- APT: `/usr/share/keyrings/krot-repo.gpg` and `/etc/apt/sources.list.d/krot.list` with
+  `signed-by=/usr/share/keyrings/krot-repo.gpg`.
+- DNF: `/usr/share/krot/krot-repo.asc` and `/etc/yum.repos.d/krot.repo` with
+  `gpgcheck=1`, `repo_gpgcheck=1`, and a local `gpgkey`.
 
-```sh
-wget https://snmp161.github.io/krot/krot-repo.asc \
-     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
-gpg --show-keys --with-fingerprint krot-repo.asc
-cat krot-repo-fingerprint.txt
-```
+The repository configs use `config|noreplace`: package updates refresh the keys and
+unmodified configs while preserving local administrator changes. The public key and its
+fingerprint remain available for inspection at
+<https://snmp161.github.io/krot/krot-repo.asc> and
+<https://snmp161.github.io/krot/krot-repo-fingerprint.txt>.
 
-For APT on Debian and Ubuntu:
-
-```sh
-gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
-sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
-sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
-sudo apt update
-sudo apt install krot
-```
-
-The source entry uses `signed-by=/usr/share/keyrings/krot-repo.gpg`. For later updates:
+After the initial installation, update on Debian and Ubuntu with:
 
 ```sh
 sudo apt update
 sudo apt install --only-upgrade krot
 ```
 
-For RPM-based systems (AlmaLinux, Rocky, RHEL):
-
-```sh
-sudo rpm --import krot-repo.asc
-sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
-sudo dnf install krot
-```
-
-The DNF configuration enables `gpgcheck=1` and `repo_gpgcheck=1`. Update with:
+On RPM-based systems (AlmaLinux, Rocky, RHEL):
 
 ```sh
 sudo dnf upgrade krot
