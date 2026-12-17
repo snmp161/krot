@@ -1291,6 +1291,8 @@ Smoke и lifecycle проверяют владение этими файлами
 
 | T76 | DEB/RPM самостоятельно настраивают последующие обновления: исходный публичный OpenPGP-ключ, APT keyring/source, RPM local `gpgkey` и repo, `config|noreplace`, двухфазная ротация, package bootstrap в локальных и отдельных HTTPS live-тестах (8.4, 9.7) |
 
+| T77 | Аудит изменений с `v0.7.7` и полная сверка README/man со SPEC: package bootstrap уже описан; на всех языках добавлены GnuPG, docs/repository/analysis/mutation-команды и `repositories.yml` в Development, а ключи и repo-конфиги с `config|noreplace` — в раздел FILES всех man-страниц; добавлены автоматические проверки покрытия (4.7) |
+
 ## 11. Вне рамок
 
 - NAT, forwarding, firewall, sysctl.
