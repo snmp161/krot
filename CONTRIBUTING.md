@@ -29,7 +29,8 @@ in public issues or pull requests.
 
 Use the Go version pinned in `go.mod`. The same toolchain selection must work for
 local development and CI. Production builds are static and use
-`CGO_ENABLED=0`.
+`CGO_ENABLED=0`. Package builds also require GnuPG (`gpg`) to convert the public
+repository key into the APT keyring; the build does not read a private repository key.
 
 Unit tests must not require root or modify the host system. Integration tests
 require Docker and run in a privileged container with isolated network
@@ -276,7 +277,9 @@ the SHA-256 checksums and attestations of all supported release assets, rebuilds
 cumulative APT/DNF repositories starting with v0.7.4, and deploys them to GitHub Pages.
 Maintainers can use the workflow's manual `workflow_dispatch` trigger to rebuild the site.
 The workflow then verifies installation of the previous stable version and upgrade to the
-latest version through HTTPS on Ubuntu and AlmaLinux, on both amd64 and arm64.
+latest version through HTTPS on Ubuntu and AlmaLinux, on both amd64 and arm64. A separate
+bootstrap check installs the latest DEB/RPM directly from GitHub Releases and confirms that
+the package supplies the public key and repository configuration without manual setup.
 
 The repository OpenPGP primary key and signing subkey are RSA-4096, valid for five years,
 and have no passphrase. The UID is
@@ -284,8 +287,14 @@ and have no passphrase. The UID is
 key in the maintainer's local GPG keyring. Store only the ASCII-armored private signing
 subkey in the `KROT_REPO_GPG_PRIVATE_KEY` GitHub Secret and its full fingerprint in the
 `KROT_REPO_GPG_FINGERPRINT` repository variable. The public key and fingerprint are
-published on GitHub Pages. Rotate or revoke the signing subkey through the maintainer's
-primary key when needed, and rerun the workflow before announcing a replacement key.
+published on GitHub Pages. The source of the public key is `packaging/krot-repo.asc`; the
+same file is embedded in RPM, converted to the DEB keyring, and published on Pages.
+
+Rotate the signing key in two phases. First add the new public key to
+`packaging/krot-repo.asc` and publish a package and repository metadata signed by the
+previous trusted key. After that update has reached installed systems, replace the signing
+subkey secret and fingerprint variable and publish repository metadata with the new key.
+This lets the package deliver the next public key before the signature changes.
 
 ## License
 

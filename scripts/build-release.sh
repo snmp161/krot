@@ -44,6 +44,7 @@ go run ./cmd/krot --completion zsh > dist/_krot
 bash -n dist/krot.bash
 scripts/compress-man.sh
 scripts/debian-changelog.sh
+gpg --batch --yes --dearmor --output dist/krot-repo.gpg packaging/krot-repo.asc
 awk '!/^changelog:/' packaging/nfpm.yaml > dist/nfpm-deb.yaml
 
 for arch in $arches; do
@@ -60,7 +61,7 @@ for arch in $arches; do
         GOARCH="$arch" VERSION="$version" "$nfpm_bin" package -f "$config" -p "$format" -t "$target"
     done
 done
-rm dist/krot dist/krot.bash dist/_krot
+rm dist/krot dist/krot.bash dist/_krot dist/krot-repo.gpg
 rm dist/nfpm-deb.yaml dist/changelog.Debian.gz
 rm -rf dist/man
 

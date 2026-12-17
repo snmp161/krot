@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPEC 8.4, 9.7 T75: local signed repository and lifecycle verification.
+# SPEC 8.4, 9.7 T75/T76: local signed repository, package bootstrap and lifecycle verification.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,6 +16,21 @@ cleanup() {
 trap cleanup EXIT
 
 cp -a "$root" "$work/source"
+export GNUPGHOME="$work/keyring"
+mkdir -m 0700 "$GNUPGHOME"
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' \
+    --quick-generate-key 'krot repository preflight (RSA-2048 signing key)' rsa2048 cert 1d
+primary="$(gpg --batch --with-colons --list-keys | awk -F: '$1 == "fpr" { print $10; exit }')"
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' \
+    --quick-add-key "$primary" rsa2048 sign 1d
+fingerprint="$(gpg --batch --with-colons --list-keys "$primary" | awk -F: '
+    $1 == "sub" { subkey = 1; next }
+    subkey && $1 == "fpr" { print $10; exit }
+')"
+gpg --batch --armor --export "$primary" > "$work/krot-repo.asc"
+private_key="$(gpg --batch --armor --export-secret-subkeys "$fingerprint!")"
+cp "$work/krot-repo.asc" "$work/source/packaging/krot-repo.asc"
+
 for version in 0.0.1 0.0.2; do
     rm -rf "$work/source/dist"
     (
@@ -32,22 +47,10 @@ for version in 0.0.1 0.0.2; do
         "$work/source/dist/krot-${version}-1.aarch64.rpm" "$dir/"
 done
 
-export GNUPGHOME="$work/keyring"
-mkdir -m 0700 "$GNUPGHOME"
-gpg --batch --quiet --pinentry-mode loopback --passphrase '' \
-    --quick-generate-key 'krot repository preflight (RSA-2048 signing key)' rsa2048 cert 1d
-primary="$(gpg --batch --with-colons --list-keys | awk -F: '$1 == "fpr" { print $10; exit }')"
-gpg --batch --quiet --pinentry-mode loopback --passphrase '' \
-    --quick-add-key "$primary" rsa2048 sign 1d
-fingerprint="$(gpg --batch --with-colons --list-keys "$primary" | awk -F: '
-    $1 == "sub" { subkey = 1; next }
-    subkey && $1 == "fpr" { print $10; exit }
-')"
-private_key="$(gpg --batch --armor --export-secret-subkeys "$fingerprint!")"
-
 docker run --rm --platform "linux/$host_arch" \
     -e KROT_REPO_GPG_PRIVATE_KEY="$private_key" \
     -e KROT_REPO_GPG_FINGERPRINT="$fingerprint" \
+    -e KROT_REPO_PUBLIC_KEY_FILE=/work/krot-repo.asc \
     -e RPM_ARCH="$rpm_arch" \
     -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
     -v "$root:/repo:ro" -v "$work:/work" ubuntu:24.04 sh -euc '

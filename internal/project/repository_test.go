@@ -152,7 +152,7 @@ func TestRepositoryPreflight(t *testing.T) {
 		"apt-get update",
 		"apt-get install",
 		"apt-get install -y --only-upgrade",
-		"dnf install",
+		"rpm -i",
 		"dnf upgrade",
 		"repo_gpgcheck=1",
 		"gpgcheck=1",

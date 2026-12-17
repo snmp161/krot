@@ -21,6 +21,28 @@ contents:
     dst: /usr/bin/krot
     file_info:
       mode: 0755
+  - src: ./dist/krot-repo.gpg
+    dst: /usr/share/keyrings/krot-repo.gpg
+    packager: deb
+    file_info:
+      mode: 0644
+  - src: ./packaging/krot-repo.asc
+    dst: /usr/share/krot/krot-repo.asc
+    packager: rpm
+    file_info:
+      mode: 0644
+  - src: ./packaging/krot.list
+    dst: /etc/apt/sources.list.d/krot.list
+    packager: deb
+    type: config|noreplace
+    file_info:
+      mode: 0644
+  - src: ./packaging/krot-local.repo
+    dst: /etc/yum.repos.d/krot.repo
+    packager: rpm
+    type: config|noreplace
+    file_info:
+      mode: 0644
   - src: ./dist/krot.bash
     dst: /usr/share/bash-completion/completions/krot
     file_info:

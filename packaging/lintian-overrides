@@ -5,3 +5,7 @@ krot: statically-linked-binary [usr/bin/krot]
 # This is a directly distributed third-party package, not an initial upload
 # seeking inclusion in Debian, so there is no Debian ITP bug to close.
 krot: initial-upload-closes-no-bugs
+
+# The verified initial DEB intentionally bootstraps subsequent APT updates (SPEC 9.7).
+# This single entry configures only krot's HTTPS repository with its packaged keyring.
+krot: package-installs-apt-sources [etc/apt/sources.list.d/krot.list]

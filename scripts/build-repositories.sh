@@ -12,6 +12,7 @@ releases="$1"
 output="$2"
 expected="${KROT_REPO_GPG_FINGERPRINT:-}"
 private_key="${KROT_REPO_GPG_PRIVATE_KEY:-}"
+public_key="${KROT_REPO_PUBLIC_KEY_FILE:-$root/packaging/krot-repo.asc}"
 
 if [ ! -d "$releases" ]; then
     echo "release directory does not exist: $releases" >&2
@@ -27,6 +28,10 @@ if [[ ! "$expected" =~ ^[0-9A-F]{40}$ ]]; then
 fi
 if [ -z "$private_key" ]; then
     echo "KROT_REPO_GPG_PRIVATE_KEY is empty" >&2
+    exit 1
+fi
+if [ ! -s "$public_key" ]; then
+    echo "repository public key is missing or empty: $public_key" >&2
     exit 1
 fi
 for tool in gpg dpkg-scanpackages apt-ftparchive createrepo_c rpmsign sha256sum gzip; do
@@ -133,7 +138,12 @@ for arch in x86_64 aarch64; do
         "$output/rpm/$arch/repodata/repomd.xml"
 done
 
-gpg --batch --armor --export "$expected" > "$output/krot-repo.asc"
+if ! gpg --batch --with-colons --show-keys "$public_key" | \
+    awk -F: -v expected="$expected" '$1 == "fpr" && $10 == expected { found = 1 } END { exit !found }'; then
+    echo "repository public key does not contain the expected signing subkey" >&2
+    exit 1
+fi
+cp -- "$public_key" "$output/krot-repo.asc"
 printf '%s\n' "$expected" > "$output/krot-repo-fingerprint.txt"
 cp -- "$root/packaging/krot.list" "$output/krot.list"
 cp -- "$root/packaging/krot.repo" "$output/krot.repo"

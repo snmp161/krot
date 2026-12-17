@@ -52,29 +52,21 @@ krot은 이러한 구성 요소를 직접 설치하지 않습니다. 필요한 �
 
 ## 설치
 
-### 서명된 APT 및 DNF 리포지터리
+### APT 및 DNF 리포지터리를 통한 자동 업데이트
 
-서명된 리포지터리는 `amd64` 및 `arm64`용 `v0.7.4`부터의 안정 릴리스를 제공합니다.
-공개 키와 지문을 다운로드한 다음 서명 하위 키의 전체 지문을 비교하십시오.
+아래에 표시된 대로 GitHub Releases에서 초기 DEB 또는 RPM을 설치하십시오. 패키지가
+공개 키와 리포지터리 구성을 직접 설치합니다.
+- APT: `/usr/share/keyrings/krot-repo.gpg` 및 `/etc/apt/sources.list.d/krot.list`를
+  설치하고 `signed-by=/usr/share/keyrings/krot-repo.gpg`를 사용합니다.
+- DNF: `/usr/share/krot/krot-repo.asc` 및 `/etc/yum.repos.d/krot.repo`를 설치하고
+  `gpgcheck=1`, `repo_gpgcheck=1`과 로컬 `gpgkey`를 사용합니다.
 
-```sh
-wget https://snmp161.github.io/krot/krot-repo.asc \
-     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
-gpg --show-keys --with-fingerprint krot-repo.asc
-cat krot-repo-fingerprint.txt
-```
+리포지터리 구성은 `config|noreplace`를 사용합니다. 패키지 업데이트 시 키와 수정되지 않은
+구성은 갱신되고 관리자의 로컬 변경 사항은 유지됩니다. 공개 키와 지문은 다음에서 확인할 수
+있습니다: <https://snmp161.github.io/krot/krot-repo.asc> 및
+<https://snmp161.github.io/krot/krot-repo-fingerprint.txt>.
 
-Debian 및 Ubuntu에서 APT를 사용하는 경우:
-
-```sh
-gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
-sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
-sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
-sudo apt update
-sudo apt install krot
-```
-
-소스 항목은 `signed-by=/usr/share/keyrings/krot-repo.gpg`를 사용합니다. 이후 업데이트:
+초기 설치 후 Debian 및 Ubuntu에서 업데이트:
 
 ```sh
 sudo apt update
@@ -82,14 +74,6 @@ sudo apt install --only-upgrade krot
 ```
 
 RPM 기반 시스템(AlmaLinux, Rocky, RHEL):
-
-```sh
-sudo rpm --import krot-repo.asc
-sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
-sudo dnf install krot
-```
-
-DNF 구성은 `gpgcheck=1`과 `repo_gpgcheck=1`을 활성화합니다. 업데이트 명령:
 
 ```sh
 sudo dnf upgrade krot

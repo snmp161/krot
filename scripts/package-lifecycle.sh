@@ -26,7 +26,8 @@ docker run --rm --platform "linux/$host_arch" -v "$work/old:/old:ro" -v "$work/n
             /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES \
             /usr/share/doc/krot/copyright /usr/share/doc/krot/changelog.Debian.gz \
             /usr/share/man/man1/krot.1.gz /usr/share/bash-completion/completions/krot \
-            /usr/share/zsh/site-functions/_krot /usr/share/lintian/overrides/krot; do
+            /usr/share/zsh/site-functions/_krot /usr/share/lintian/overrides/krot \
+            /usr/share/keyrings/krot-repo.gpg /etc/apt/sources.list.d/krot.list; do
             test -s "$path"
         done
     }
@@ -45,7 +46,8 @@ docker run --rm --platform "linux/$host_arch" -v "$work/old:/old:ro" -v "$work/n
         /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES \
         /usr/share/doc/krot/copyright /usr/share/doc/krot/changelog.Debian.gz \
         /usr/share/man/man1/krot.1.gz /usr/share/bash-completion/completions/krot \
-        /usr/share/zsh/site-functions/_krot /usr/share/lintian/overrides/krot; do
+        /usr/share/zsh/site-functions/_krot /usr/share/lintian/overrides/krot \
+        /usr/share/keyrings/krot-repo.gpg /etc/apt/sources.list.d/krot.list; do
         test ! -e "$path"
     done
 '
@@ -56,7 +58,8 @@ docker run --rm --platform "linux/$host_arch" -v "$work/old:/old:ro" -v "$work/n
         for path in /usr/bin/krot /usr/share/doc/krot/README.md \
             /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES \
             /usr/share/man/man1/krot.1.gz /usr/share/bash-completion/completions/krot \
-            /usr/share/zsh/site-functions/_krot; do
+            /usr/share/zsh/site-functions/_krot \
+            /usr/share/krot/krot-repo.asc /etc/yum.repos.d/krot.repo; do
             test -s "$path"
         done
     }
@@ -72,7 +75,8 @@ docker run --rm --platform "linux/$host_arch" -v "$work/old:/old:ro" -v "$work/n
     for path in /usr/bin/krot /usr/share/doc/krot/README.md \
         /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES \
         /usr/share/man/man1/krot.1.gz /usr/share/bash-completion/completions/krot \
-        /usr/share/zsh/site-functions/_krot; do
+        /usr/share/zsh/site-functions/_krot \
+        /usr/share/krot/krot-repo.asc /etc/yum.repos.d/krot.repo; do
         test ! -e "$path"
     done
 '
