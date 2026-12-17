@@ -51,22 +51,7 @@
 
 ## Распространение и обновления
 
-1. **Репозитории пакетов для корректного обновления.** Настроить публикацию
-   подписанных APT- и DNF/YUM-репозиториев для `.deb` и `.rpm` (`amd64`/`arm64`),
-   чтобы обновления выполнялись штатно через `apt` и `dnf`, без ручной загрузки
-   пакетов релизов. Решение: получать пакеты из GitHub Releases, проверять их
-   SHA-256 и attestations, формировать и публиковать статические репозитории
-   через GitHub Actions и GitHub Pages (`upload-pages-artifact`, `deploy-pages`).
-   Для APT использовать `dpkg-scanpackages` и `apt-ftparchive`, подписывать
-   `InRelease`; для RPM — `createrepo_c`, подписывать `repomd.xml`
-   (`repo_gpgcheck=1`) и сами пакеты (`gpgcheck=1`). Приватный ключ хранить
-   только в GitHub Secrets, предпочтительно использовать отдельный subkey;
-   публичный ключ и fingerprint
-   опубликовать на Pages. Адреса: `https://snmp161.github.io/krot/apt`,
-   `https://snmp161.github.io/krot/rpm` и
-   `https://snmp161.github.io/krot/krot-repo.asc`. После публикации проверять
-   установку и обновление через `apt` и `dnf` в контейнерах.
-2. **Сборка для macOS.** Организовать сборку и публикацию релизных бинарей
+1. **Сборка для macOS.** Организовать сборку и публикацию релизных бинарей
    для macOS (Intel `amd64` и Apple Silicon `arm64`) с проверками `--version`
    и `--help`, SHA-256 и attestations. До изменения SPEC определить объём
    поддержки приложения на macOS, доступность WireGuard/AmneziaWG и отличия
