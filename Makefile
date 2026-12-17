@@ -14,7 +14,7 @@ MUTATION_DIFF_BASE ?= origin/main
 MUTATION_WORKERS ?= 4
 MUTATION_PATHS ?= ./...
 
-.PHONY: all build build-arm64 fmt-check vet mod-check test docs-check docs-hashes fuzz-smoke vulncheck gosec staticcheck analysis mutation-diff mutation-all shellcheck actionlint changelog changelog-check repro-check check integration package-preflight
+.PHONY: all build build-arm64 fmt-check vet mod-check test docs-check docs-hashes fuzz-smoke vulncheck gosec staticcheck analysis mutation-diff mutation-all shellcheck actionlint changelog changelog-check repro-check check integration package-preflight repository-preflight
 
 all: check build
 
@@ -127,3 +127,8 @@ integration:
 package-preflight:
 	go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
 	./scripts/package-preflight.sh
+	./scripts/repository-preflight.sh
+
+repository-preflight:
+	go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
+	./scripts/repository-preflight.sh

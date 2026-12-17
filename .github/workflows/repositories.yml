@@ -1,0 +1,139 @@
+name: repositories
+
+# SPEC 9.7 T75: rebuild the cumulative stable repositories from verified releases.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'release' || github.event.release.prerelease == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      previous: ${{ steps.releases.outputs.previous }}
+      latest: ${{ steps.releases.outputs.latest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils dpkg-dev createrepo-c rpm gnupg
+      - name: select stable releases with build provenance
+        id: releases
+        run: |
+          semver='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          minimum=v0.7.4
+          : > "$RUNNER_TEMP/candidates"
+          gh api --paginate "repos/snmp161/krot/releases?per_page=100" \
+            --jq '.[] | select((.draft | not) and (.prerelease | not)) | .tag_name' \
+            > "$RUNNER_TEMP/all-releases"
+          while IFS= read -r tag; do
+            if [[ "$tag" =~ $semver ]] && dpkg --compare-versions "${tag#v}" ge "${minimum#v}"; then
+              printf '%s\n' "$tag" >> "$RUNNER_TEMP/candidates"
+            fi
+          done < "$RUNNER_TEMP/all-releases"
+          mapfile -t selected < <(sort -V -u "$RUNNER_TEMP/candidates")
+          if [ "${#selected[@]}" -lt 2 ]; then
+            echo "at least two eligible stable releases are required for upgrade verification" >&2
+            exit 1
+          fi
+          printf '%s\n' "${selected[@]}" > "$RUNNER_TEMP/releases.txt"
+          latest="${selected[${#selected[@]}-1]}"
+          previous="${selected[${#selected[@]}-2]}"
+          {
+            echo "previous=$previous"
+            echo "latest=$latest"
+          } >> "$GITHUB_OUTPUT"
+          printf 'selected releases:\n%s\n' "$(< "$RUNNER_TEMP/releases.txt")"
+      - name: download and verify release assets
+        run: |
+          while IFS= read -r tag; do
+            version="${tag#v}"
+            dir="$RUNNER_TEMP/releases/$tag"
+            mkdir -p "$dir"
+            files=(
+              SHA256SUMS
+              "krot_${version}_amd64.deb"
+              "krot_${version}_arm64.deb"
+              "krot-${version}-1.x86_64.rpm"
+              "krot-${version}-1.aarch64.rpm"
+            )
+            download=(gh release download "$tag" --repo snmp161/krot --dir "$dir")
+            for file in "${files[@]}"; do
+              download+=(--pattern "$file")
+            done
+            "${download[@]}"
+            for file in "${files[@]}"; do
+              if [ ! -s "$dir/$file" ]; then
+                echo "required release asset is missing or empty: $tag/$file" >&2
+                exit 1
+              fi
+            done
+            (cd "$dir" && sha256sum --check --ignore-missing SHA256SUMS)
+            for file in "${files[@]}"; do
+              gh attestation verify "$dir/$file" --repo snmp161/krot
+            done
+          done < "$RUNNER_TEMP/releases.txt"
+      - name: build and sign repositories
+        env:
+          KROT_REPO_GPG_PRIVATE_KEY: ${{ secrets.KROT_REPO_GPG_PRIVATE_KEY }}
+          KROT_REPO_GPG_FINGERPRINT: ${{ vars.KROT_REPO_GPG_FINGERPRINT }}
+        run: scripts/build-repositories.sh "$RUNNER_TEMP/releases" "$RUNNER_TEMP/pages"
+      - name: upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    needs:
+      - build
+      - deploy
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        image: ["ubuntu:24.04", "almalinux:10"]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: pull base image through mirror
+        run: |
+          docker pull "mirror.gcr.io/library/${{ matrix.image }}"
+          docker tag "mirror.gcr.io/library/${{ matrix.image }}" "${{ matrix.image }}"
+      - name: install and upgrade from GitHub Pages
+        run: scripts/repository-live.sh "${{ matrix.image }}" "${{ matrix.arch }}" \
+          "${{ needs.build.outputs.previous }}" "${{ needs.build.outputs.latest }}"

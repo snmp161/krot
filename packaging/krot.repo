@@ -1,0 +1,7 @@
+[krot]
+name=krot package repository
+baseurl=https://snmp161.github.io/krot/rpm/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://snmp161.github.io/krot/krot-repo.asc

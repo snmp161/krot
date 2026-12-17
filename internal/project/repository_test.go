@@ -27,6 +27,9 @@ func TestRepositoryWorkflow(t *testing.T) {
 		"KROT_REPO_GPG_PRIVATE_KEY",
 		"KROT_REPO_GPG_FINGERPRINT",
 		"scripts/build-repositories.sh",
+		"scripts/repository-live.sh",
+		"arch: [amd64, arm64]",
+		"select((.draft | not) and (.prerelease | not))",
 		"v0.7.4",
 	} {
 		if !strings.Contains(workflow, want) {
@@ -58,8 +61,8 @@ func TestRepositoryBuild(t *testing.T) {
 		"gzip -9n",
 		"InRelease",
 		"Release.gpg",
-		"binary-amd64",
-		"binary-arm64",
+		"for arch in amd64 arm64",
+		"binary-$arch",
 		"rpmsign",
 		"createrepo_c",
 		"repomd.xml.asc",
