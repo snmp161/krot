@@ -296,6 +296,19 @@ AmneziaWG поддерживает запрошенный тип:
   вычитки в том же PR. `make docs-hashes` обновляет baseline только после
   завершения синхронизации и редакторской вычитки; он не заменяет перевод.
 
+- README описывает первичную установку проверенного DEB/RPM, который сам добавляет
+  публичный ключ и repo-конфигурацию, и последующие обновления через APT/DNF.
+  Раздел Development указывает требование GnuPG для сборки пакетов, команды
+  `make docs-check`, `make docs-hashes`, `make repository-preflight`, report-only
+  `make analysis`, `make mutation-diff`, `make mutation-all`, а также назначение
+  `repositories.yml` с проверкой SHA-256/attestations, публикацией на Pages и
+  HTTPS install/upgrade/bootstrap-тестами.
+- Во всех man-страницах раздел FILES перечисляет `/etc/apt/sources.list.d/krot.list`,
+  `/usr/share/keyrings/krot-repo.gpg`, `/etc/yum.repos.d/krot.repo` и
+  `/usr/share/krot/krot-repo.asc`. Описание указывает пакет, который владеет файлом,
+  автоматический импорт локального ключа DNF и сохранение локальных изменений через
+  `config|noreplace`.
+
 ## 5. Хранение данных
 
 ### 5.1. Конфиг — единственный источник правды
