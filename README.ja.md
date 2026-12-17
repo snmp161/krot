@@ -54,6 +54,52 @@ krot はこれらのコンポーネントを自動的にはインストールし
 
 ## インストール
 
+### 署名付き APT・DNF リポジトリ
+
+署名付きリポジトリでは、`amd64` と `arm64` 向けの `v0.7.4` 以降の安定版を提供します。
+公開鍵とフィンガープリントをダウンロードし、署名サブキーの完全な
+フィンガープリントを照合してください。
+
+```sh
+wget https://snmp161.github.io/krot/krot-repo.asc \
+     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
+gpg --show-keys --with-fingerprint krot-repo.asc
+cat krot-repo-fingerprint.txt
+```
+
+Debian と Ubuntu で APT を使用する場合:
+
+```sh
+gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
+sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
+sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
+sudo apt update
+sudo apt install krot
+```
+
+ソースエントリには `signed-by=/usr/share/keyrings/krot-repo.gpg` を使用します。以降の更新:
+
+```sh
+sudo apt update
+sudo apt install --only-upgrade krot
+```
+
+RPM ベースのシステム（AlmaLinux、Rocky、RHEL）:
+
+```sh
+sudo rpm --import krot-repo.asc
+sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
+sudo dnf install krot
+```
+
+DNF 設定では `gpgcheck=1` と `repo_gpgcheck=1` が有効です。更新コマンド:
+
+```sh
+sudo dnf upgrade krot
+```
+
+### GitHub Releases からの手動ダウンロード
+
 リリースページ <https://github.com/snmp161/krot/releases> からパッケージまたは
 バイナリをインストールし、必ずチェックサムを検証してください。
 

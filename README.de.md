@@ -58,6 +58,52 @@ und krot macht die Änderungen rückgängig.
 
 ## Installation
 
+### Signierte APT- und DNF-Repositories
+
+Die signierten Repositories enthalten stabile Releases ab `v0.7.4` für `amd64` und
+`arm64`. Laden Sie den öffentlichen Schlüssel und seinen Fingerabdruck herunter und
+vergleichen Sie den vollständigen Fingerabdruck des Signatur-Unterschlüssels:
+
+```sh
+wget https://snmp161.github.io/krot/krot-repo.asc \
+     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
+gpg --show-keys --with-fingerprint krot-repo.asc
+cat krot-repo-fingerprint.txt
+```
+
+Für APT unter Debian und Ubuntu:
+
+```sh
+gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
+sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
+sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
+sudo apt update
+sudo apt install krot
+```
+
+Der Quelleintrag verwendet `signed-by=/usr/share/keyrings/krot-repo.gpg`. Für spätere Updates:
+
+```sh
+sudo apt update
+sudo apt install --only-upgrade krot
+```
+
+Für Systeme mit RPM (AlmaLinux, Rocky, RHEL):
+
+```sh
+sudo rpm --import krot-repo.asc
+sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
+sudo dnf install krot
+```
+
+Die DNF-Konfiguration aktiviert `gpgcheck=1` und `repo_gpgcheck=1`. Aktualisieren Sie mit:
+
+```sh
+sudo dnf upgrade krot
+```
+
+### Manueller Download von GitHub Releases
+
 Installieren Sie krot aus Paketen oder Binärdateien auf der Release-Seite
 <https://github.com/snmp161/krot/releases>, und prüfen Sie stets die Prüfsumme.
 

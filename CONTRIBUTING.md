@@ -85,8 +85,11 @@ Formatting must be checked with the Go toolchain selected from `go.mod`.
 The underlying unit command is `go test -race ./...`; CI and the Makefile target
 add `-count=1 -shuffle=on`. Run `make fuzz-smoke` for bounded fuzzing of every
 existing target and `make package-preflight` to build DEB/RPM packages for both
-architectures, run Lintian/rpmlint and apt/dnf lifecycle checks, and execute
-representative smoke tests on Ubuntu 24.04 and AlmaLinux 9.
+architectures, run Lintian/rpmlint and apt/dnf lifecycle checks, execute
+representative smoke tests on Ubuntu 24.04 and AlmaLinux 9, and verify signed APT/DNF
+repositories. Run `make repository-preflight` separately to build two temporary releases
+with a short-lived test key, install the old release and upgrade to the new one, and
+confirm that apt rejects tampered metadata and dnf rejects an unsigned RPM.
 
 The unit suite must maintain the coverage threshold enforced by CI. Add golden
 files under the relevant package's `testdata/` directory. Update golden files
@@ -267,6 +270,22 @@ tagging; the entry version and its UTC date must match the intended tag. The sam
 entry feeds the GitHub release notes and the DEB/RPM package changelogs. A
 missing, empty, stale, or mismatched entry stops the release. Verify all required
 artifact attestations before publication.
+
+Publishing a stable release triggers `.github/workflows/repositories.yml`, which verifies
+the SHA-256 checksums and attestations of all supported release assets, rebuilds the
+cumulative APT/DNF repositories starting with v0.7.4, and deploys them to GitHub Pages.
+Maintainers can use the workflow's manual `workflow_dispatch` trigger to rebuild the site.
+The workflow then verifies installation of the previous stable version and upgrade to the
+latest version through HTTPS on Ubuntu and AlmaLinux, on both amd64 and arm64.
+
+The repository OpenPGP primary key and signing subkey are RSA-4096, valid for five years,
+and have no passphrase. The UID is
+`krot package repository (RSA-4096 signing key) <sovchinnikov@gmail.com>`. Keep the primary
+key in the maintainer's local GPG keyring. Store only the ASCII-armored private signing
+subkey in the `KROT_REPO_GPG_PRIVATE_KEY` GitHub Secret and its full fingerprint in the
+`KROT_REPO_GPG_FINGERPRINT` repository variable. The public key and fingerprint are
+published on GitHub Pages. Rotate or revoke the signing subkey through the maintainer's
+primary key when needed, and rerun the workflow before announcing a replacement key.
 
 ## License
 

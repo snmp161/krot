@@ -51,6 +51,51 @@
 
 ## التثبيت
 
+### مستودعا APT وDNF الموقّعان
+
+يوفر المستودعان الموقّعان الإصدارات المستقرة بدءًا من `v0.7.4` لمعماريتي `amd64` و`arm64`.
+نزّل المفتاح العام وبصمته، ثم قارن البصمة الكاملة للمفتاح الفرعي للتوقيع:
+
+```sh
+wget https://snmp161.github.io/krot/krot-repo.asc \
+     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
+gpg --show-keys --with-fingerprint krot-repo.asc
+cat krot-repo-fingerprint.txt
+```
+
+لاستخدام APT في Debian وUbuntu:
+
+```sh
+gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
+sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
+sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
+sudo apt update
+sudo apt install krot
+```
+
+يستخدم مصدر الحزم `signed-by=/usr/share/keyrings/krot-repo.gpg`. للتحديثات اللاحقة:
+
+```sh
+sudo apt update
+sudo apt install --only-upgrade krot
+```
+
+للأنظمة المعتمدة على RPM (AlmaLinux وRocky وRHEL):
+
+```sh
+sudo rpm --import krot-repo.asc
+sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
+sudo dnf install krot
+```
+
+يفعّل إعداد DNF الخيارين `gpgcheck=1` و`repo_gpgcheck=1`. للتحديث:
+
+```sh
+sudo dnf upgrade krot
+```
+
+### التنزيل اليدوي من GitHub Releases
+
 ثبّت الحزم أو الملفات التنفيذية من صفحة الإصدارات
 <https://github.com/snmp161/krot/releases>، وتحقق دائمًا من المجموع الاختباري.
 

@@ -56,6 +56,52 @@ changes.
 
 ## Installation
 
+### Signed APT and DNF repositories
+
+The signed repositories provide stable releases starting with `v0.7.4` for `amd64` and
+`arm64`. Download the public key and its fingerprint, then compare the full signing
+subkey fingerprint:
+
+```sh
+wget https://snmp161.github.io/krot/krot-repo.asc \
+     https://snmp161.github.io/krot/krot-repo-fingerprint.txt
+gpg --show-keys --with-fingerprint krot-repo.asc
+cat krot-repo-fingerprint.txt
+```
+
+For APT on Debian and Ubuntu:
+
+```sh
+gpg --batch --yes --dearmor --output krot-repo.gpg krot-repo.asc
+sudo install -D -m 0644 krot-repo.gpg /usr/share/keyrings/krot-repo.gpg
+sudo wget -q -O /etc/apt/sources.list.d/krot.list https://snmp161.github.io/krot/krot.list
+sudo apt update
+sudo apt install krot
+```
+
+The source entry uses `signed-by=/usr/share/keyrings/krot-repo.gpg`. For later updates:
+
+```sh
+sudo apt update
+sudo apt install --only-upgrade krot
+```
+
+For RPM-based systems (AlmaLinux, Rocky, RHEL):
+
+```sh
+sudo rpm --import krot-repo.asc
+sudo wget -q -O /etc/yum.repos.d/krot.repo https://snmp161.github.io/krot/krot.repo
+sudo dnf install krot
+```
+
+The DNF configuration enables `gpgcheck=1` and `repo_gpgcheck=1`. Update with:
+
+```sh
+sudo dnf upgrade krot
+```
+
+### Manual download from GitHub Releases
+
 Install from packages or binaries on the releases page
 <https://github.com/snmp161/krot/releases>, and always verify the checksum.
 
