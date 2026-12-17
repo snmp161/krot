@@ -1113,8 +1113,12 @@ APT-метаданные и неподписанный или повреждён
 
 ### 9.7. APT- и DNF/YUM-репозитории
 
-- `.github/workflows/repositories.yml` запускается на `release: published` и вручную
-  через `workflow_dispatch`. Публикация prerelease в stable-канал не выполняется.
+- `.github/workflows/repositories.yml` поддерживает `workflow_call`, `release: published`
+  и ручной `workflow_dispatch`. `release.yml` вызывает его через `workflow_call` сразу
+  после публикации релиза с `secrets: inherit`: событие, созданное штатным
+  `GITHUB_TOKEN`, само по себе новый workflow не запускает. Отдельный триггер `release`
+  обслуживает релизы, опубликованные вне `release.yml`. Публикация prerelease в
+  stable-канал не выполняется.
   Каждый запуск заново выбирает через GitHub API все опубликованные стабильные
   строгие SemVer-релизы начиная с `v0.7.4`; draft и prerelease исключаются. Набор не
   зависит от предыдущего deployment и от возраста запустившего workflow релиза.
