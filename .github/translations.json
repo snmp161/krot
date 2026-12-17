@@ -5,7 +5,7 @@
       "language": "ru_RU",
       "readme": {
         "path": "README.ru.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/russian.go",
@@ -24,7 +24,7 @@
       "language": "zh_Hans",
       "readme": {
         "path": "README.zh.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/chinese_simplified.go",
@@ -43,7 +43,7 @@
       "language": "zh_Hant",
       "readme": {
         "path": "README.zh-Hant.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/chinese_traditional.go",
@@ -62,7 +62,7 @@
       "language": "es_MX",
       "readme": {
         "path": "README.es.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/spanish.go",
@@ -81,7 +81,7 @@
       "language": "pt_BR",
       "readme": {
         "path": "README.pt.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/portuguese.go",
@@ -100,7 +100,7 @@
       "language": "ko_KR",
       "readme": {
         "path": "README.ko.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/korean.go",
@@ -119,7 +119,7 @@
       "language": "ja_JP",
       "readme": {
         "path": "README.ja.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/japanese.go",
@@ -138,7 +138,7 @@
       "language": "ar",
       "readme": {
         "path": "README.ar.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/arabic.go",
@@ -157,7 +157,7 @@
       "language": "fr_FR",
       "readme": {
         "path": "README.fr.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/french.go",
@@ -176,7 +176,7 @@
       "language": "de_DE",
       "readme": {
         "path": "README.de.md",
-        "source_sha256": "7e46784b4ee0a56c40f388df1eaf992fa72cfb668ab38250150699bc1048ab18"
+        "source_sha256": "478eef0e3194b0287b06f320835a297e2ebbfd88bd9a6e9b9314e34186ae77e6"
       },
       "messages": {
         "path": "internal/i18n/german.go",

@@ -62,7 +62,7 @@ krot はこれらのコンポーネントを自動的にはインストールし
 最新の `gh` をインストールしてください。
 
 ```sh
-VERSION=0.7.7
+VERSION=0.8.0
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # パッケージとチェックサム一覧をダウンロード

@@ -66,7 +66,7 @@ distribution fournit une version plus ancienne (par exemple, Ubuntu 24.04), inst
 un `gh` récent depuis les [releases officielles de GitHub CLI](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.7.7
+VERSION=0.8.0
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # télécharger le paquet et la liste des sommes de contrôle

@@ -1,4 +1,12 @@
 
+0.8.0
+=============
+2026-12-17
+
+* Added --listen-duration to --udp-listener to bound the total listening time. Use a positive integer for minutes, or append m for minutes or h for hours. The default is 15 minutes and the maximum is 24 hours. When the limit expires, krot closes the listening sockets, prints a localized expiration message to stderr, and exits successfully. No configuration migration is required. (6d35364)
+* Breaking change: --add-client with --qr, --amnezia-key, or --keenetic now prints only the selected representation(s) and omits the standard client config. These options can still be combined; without them, the standard config is printed as before. Scripts that expect the standard client config alongside a QR code, AmneziaVPN key, or KeeneticOS commands must be updated to consume only the requested output. Configuration file formats and the JSON report schema are unchanged. (68d1de1)
+* Added automated translation consistency checks based on SHA-256 source fingerprints in .github/translations.json. CI now checks all README translations, localized application messages and --help output, and translated manual pages against their English sources. (e9d6d6e)
+
 0.7.7
 =============
 2026-12-15
