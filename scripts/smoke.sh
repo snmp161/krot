@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke-тест пакета в чистом контейнере (SPEC 8.4, 9.4): установка → проверка
-# программы, metadata, лицензий, completion, changelog и man → удаление.
+# программы, metadata, лицензий, completion, changelog, man и repo-конфигурации → удаление.
 # Использование: scripts/smoke.sh <образ> <каталог с пакетами> <amd64|arm64>
 set -euo pipefail
 
@@ -56,6 +56,7 @@ docker run --rm --platform "linux/$arch" -v "$dir:/pkg:ro" -v "$root/packaging:/
             changelog="$(gzip -dc /usr/share/doc/krot/changelog.Debian.gz | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//" | tr "\n" " ")"
             test -s /usr/share/doc/krot/copyright
             doc_paths="/usr/share/doc/krot/copyright /usr/share/doc/krot/changelog.Debian.gz /usr/share/lintian/overrides/krot"
+            repository_paths="/usr/share/keyrings/krot-repo.gpg /etc/apt/sources.list.d/krot.list"
             ;;
         *.rpm)
             actual_description="$(rpm -q --queryformat "%{DESCRIPTION}" krot)"
@@ -63,6 +64,7 @@ docker run --rm --platform "linux/$arch" -v "$dir:/pkg:ro" -v "$root/packaging:/
             test "$actual_version" = "$EXPECTED_VERSION"
             changelog="$(rpm -q --changelog krot | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//" | tr "\n" " ")"
             doc_paths=""
+            repository_paths="/usr/share/krot/krot-repo.asc /etc/yum.repos.d/krot.repo"
             ;;
     esac
     if [ "$actual_description" != "$expected_description" ]; then
@@ -74,6 +76,9 @@ docker run --rm --platform "linux/$arch" -v "$dir:/pkg:ro" -v "$root/packaging:/
         case "$changelog" in *"$text"*) ;; *) printf "changelog misses %s\n" "$text" >&2; exit 1 ;; esac
     done
     for path in /usr/share/doc/krot/README.md /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES; do
+        test -s "$path"
+    done
+    for path in $repository_paths; do
         test -s "$path"
     done
 
@@ -88,11 +93,11 @@ docker run --rm --platform "linux/$arch" -v "$dir:/pkg:ro" -v "$root/packaging:/
     done
     bash -n /usr/share/bash-completion/completions/krot
     case "$PKG" in
-        *.deb) dpkg -r krot ;;
+        *.deb) dpkg --purge krot ;;
         *.rpm) rpm -e krot ;;
     esac
     for path in /usr/bin/krot /usr/share/bash-completion/completions/krot /usr/share/zsh/site-functions/_krot \
-        /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES $doc_paths $man_paths; do
+        /usr/share/doc/krot/LICENSE /usr/share/doc/krot/THIRD_PARTY_NOTICES $doc_paths $man_paths $repository_paths; do
         if [ -e "$path" ]; then echo "$path still installed" >&2; exit 1; fi
     done
     echo "smoke OK: $PKG"

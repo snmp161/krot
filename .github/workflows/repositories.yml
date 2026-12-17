@@ -139,3 +139,5 @@ jobs:
         run: |
           scripts/repository-live.sh "${{ matrix.image }}" "${{ matrix.arch }}" \
             "${{ needs.build.outputs.previous }}" "${{ needs.build.outputs.latest }}"
+          scripts/repository-bootstrap-live.sh "${{ matrix.image }}" "${{ matrix.arch }}" \
+            "${{ needs.build.outputs.latest }}"
