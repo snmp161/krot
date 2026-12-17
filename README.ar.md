@@ -484,7 +484,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## التطوير
 
-تحتاج إلى إصدار Go المحدد في `go.mod` (حاليًا 1.27.5) وإلى Docker لاختبارات التكامل.
+تحتاج إلى إصدار Go المحدد في `go.mod` (حاليًا 1.27.5)، وإلى Docker لاختبارات التكامل
+والحزم، وإلى GnuPG (`gpg`) لإعداد keyring العام لـ APT عند بناء الحزم.
 
 ```sh
 make check        # جميع الفحوص المحلية: التنسيق والاختبارات والوحدات والأمان ومتحققات workflow
@@ -494,7 +495,13 @@ make build-arm64
 make integration  # اختبارات التكامل داخل حاوية Docker ذات صلاحيات مميزة وتعمل بـ systemd
 make changelog      # إعادة توليد changelog من ملاحظات الإصدار
 make repro-check    # التحقق من تطابق البناء بايتًا ببايت
-make package-preflight # حزم DEB/RPM لكلتا البنيتين + smoke على Ubuntu 24.04/AlmaLinux 9
+make docs-check    # التحقق من ترجمات README والتطبيق والتعليمات وman
+make docs-hashes   # تحديث baseline فقط بعد مزامنة الترجمات ومراجعةها
+make package-preflight # lint/lifecycle/smoke للحزم وفحوص المستودعات الموقّعة
+make repository-preflight # bootstrap معزول وترقية APT/DNF موقّعة واختبارات العبث
+make analysis      # تحليل report-only للتعقيد والتكرار والتغطية
+make mutation-diff # mutation testing بنمط report-only للتغييرات منذ origin/main
+make mutation-all  # تدقيق كامل للطفرات بنمط report-only
 ```
 
 قواعد المستودع: [`AGENTS.md`](AGENTS.md) — المواصفات أولًا، والاختبارات قبل الشيفرة،
@@ -521,6 +528,10 @@ make package-preflight # حزم DEB/RPM لكلتا البنيتين + smoke عل
   وpackage preflight، وبناء `amd64`/`arm64`. **الإصدار** (`release.yml`، الوسم `v*`): الملفات التنفيذية وحزم
   `.deb`/`.rpm` (nfpm و`packaging/nfpm.yaml`)، واختبارات smoke للحزم على جميع
   أنظمة التشغيل (`scripts/smoke.sh`)، وGitHub Release مع `SHA256SUMS`.
+
+- **المستودعات** (`repositories.yml`): تتحقق من SHA-256 وattestations للإصدارات،
+  وتنشر مستودعات APT/DNF الموقّعة على GitHub Pages، وتنفذ اختبارات HTTPS للترقية
+  وpackage bootstrap على Ubuntu/AlmaLinux لمعماريتي `amd64`/`arm64`.
 
 ## الترخيص
 

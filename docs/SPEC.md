@@ -296,6 +296,19 @@ AmneziaWG поддерживает запрошенный тип:
   вычитки в том же PR. `make docs-hashes` обновляет baseline только после
   завершения синхронизации и редакторской вычитки; он не заменяет перевод.
 
+- README описывает первичную установку проверенного DEB/RPM, который сам добавляет
+  публичный ключ и repo-конфигурацию, и последующие обновления через APT/DNF.
+  Раздел Development указывает требование GnuPG для сборки пакетов, команды
+  `make docs-check`, `make docs-hashes`, `make repository-preflight`, report-only
+  `make analysis`, `make mutation-diff`, `make mutation-all`, а также назначение
+  `repositories.yml` с проверкой SHA-256/attestations, публикацией на Pages и
+  HTTPS install/upgrade/bootstrap-тестами.
+- Во всех man-страницах раздел FILES перечисляет `/etc/apt/sources.list.d/krot.list`,
+  `/usr/share/keyrings/krot-repo.gpg`, `/etc/yum.repos.d/krot.repo` и
+  `/usr/share/krot/krot-repo.asc`. Описание указывает пакет, который владеет файлом,
+  автоматический импорт локального ключа DNF и сохранение локальных изменений через
+  `config|noreplace`.
+
 ## 5. Хранение данных
 
 ### 5.1. Конфиг — единственный источник правды
@@ -1277,6 +1290,8 @@ Smoke и lifecycle проверяют владение этими файлами
 | T75 | Накопительные подписанные APT- и DNF/YUM-репозитории для stable-релизов начиная с `v0.7.4`: проверка SHA-256/attestations, подписи `InRelease`, RPM и `repomd.xml`, публикация публичного ключа и fingerprint на GitHub Pages, явный вызов из `release.yml`, локальные и HTTPS-проверки install/upgrade/reinstall и отклонения повреждённых данных (8.4, 9.1, 9.2, 9.7) |
 
 | T76 | DEB/RPM самостоятельно настраивают последующие обновления: исходный публичный OpenPGP-ключ, APT keyring/source, RPM local `gpgkey` и repo, `config|noreplace`, двухфазная ротация, package bootstrap в локальных и отдельных HTTPS live-тестах (8.4, 9.7) |
+
+| T77 | Аудит изменений с `v0.7.7` и полная сверка README/man со SPEC: package bootstrap уже описан; на всех языках добавлены GnuPG, docs/repository/analysis/mutation-команды и `repositories.yml` в Development, а ключи и repo-конфиги с `config|noreplace` — в раздел FILES всех man-страниц; добавлены автоматические проверки покрытия (4.7) |
 
 ## 11. Вне рамок
 

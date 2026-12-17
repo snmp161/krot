@@ -243,6 +243,22 @@ AmneziaWG 接口配置。
 .I /run/lock/krot.lock
 krot 全局鎖。
 .TP
+.I /etc/apt/sources.list.d/krot.list
+由 DEB 軟件包安裝的 APT 軟件源。
+.TP
+.I /usr/share/keyrings/krot-repo.gpg
+由 DEB 軟件包安裝並供 APT 使用的 OpenPGP 公鑰 keyring。
+.TP
+.I /etc/yum.repos.d/krot.repo
+由 RPM 軟件包安裝的 DNF 倉庫設定。
+.TP
+.I /usr/share/krot/krot-repo.asc
+由 RPM 軟件包安裝的 OpenPGP 公鑰。DNF 存取倉庫時會自動從此本地檔案匯入該公鑰。
+.PP
+兩個倉庫設定均使用
+.B config|noreplace
+並保留管理員的本地更改。
+.TP
 .I /usr/share/man/man1/krot.1
 英文手冊頁。
 .TP

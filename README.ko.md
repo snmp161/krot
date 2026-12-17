@@ -483,7 +483,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## 개발
 
-`go.mod`에 지정된 Go(현재 1.27.5)와 통합 테스트용 Docker가 필요합니다.
+`go.mod`에 지정된 Go(현재 1.27.5)와 통합·패키지 테스트용 Docker가 필요하며,
+패키지를 빌드할 때 APT 공개 keyring을 준비하려면 GnuPG(`gpg`)도 필요합니다.
 
 ```sh
 make check        # 모든 로컬 검사: 형식, 테스트, 모듈, 보안 및 workflow 린터
@@ -493,7 +494,13 @@ make build-arm64
 make integration  # systemd를 실행하는 특권 Docker 컨테이너에서 통합 테스트 실행
 make changelog      # 릴리스 노트에서 changelog 다시 생성
 make repro-check    # 바이트 단위 재현 가능한 빌드 검증
-make package-preflight # 양쪽 아키텍처용 DEB/RPM + Ubuntu 24.04/AlmaLinux 9 smoke
+make docs-check    # README, 애플리케이션, 도움말 및 man 번역 검증
+make docs-hashes   # 번역을 동기화하고 교정한 후에만 baseline 갱신
+make package-preflight # 패키지 lint/lifecycle/smoke 및 서명된 리포지터리 검사
+make repository-preflight # 격리된 bootstrap, 서명된 APT/DNF 업그레이드 및 변조 테스트
+make analysis      # 복잡성, 중복 및 커버리지에 대한 report-only 분석
+make mutation-diff # origin/main 이후 변경 사항에 대한 report-only mutation testing
+make mutation-all  # 전체 report-only mutation 감사
 ```
 
 리포지터리 규칙: [`AGENTS.md`](AGENTS.md) — 명세 우선, 코드보다 테스트 먼저,
@@ -517,6 +524,10 @@ make package-preflight # 양쪽 아키텍처용 DEB/RPM + Ubuntu 24.04/AlmaLinux
   `amd64`/`arm64` 빌드.
   **릴리스**(`release.yml`, 태그 `v*`): 바이너리, `.deb`/`.rpm` 패키지(nfpm, `packaging/nfpm.yaml`),
   모든 OS에서 패키지 스모크 테스트(`scripts/smoke.sh`), `SHA256SUMS`가 포함된 GitHub Release.
+
+- **리포지터리**(`repositories.yml`): 릴리스의 SHA-256과 attestations를 검증하고,
+  서명된 APT/DNF 리포지터리를 GitHub Pages에 게시하며, Ubuntu/AlmaLinux의
+  `amd64`/`arm64`에서 HTTPS 업그레이드 및 패키지 bootstrap 테스트를 실행합니다.
 
 ## 라이선스
 

@@ -467,7 +467,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## Разработка
 
-Нужен Go из `go.mod` (сейчас 1.27.5) и docker для интеграционных тестов.
+Нужны Go из `go.mod` (сейчас 1.27.5), Docker для интеграционных и пакетных тестов,
+а также GnuPG (`gpg`) для подготовки публичного keyring APT при сборке пакетов.
 
 ```sh
 make check        # все локальные проверки: форматирование, тесты, модули, безопасность и workflow
@@ -477,7 +478,13 @@ make build-arm64
 make integration  # интеграционные тесты в privileged docker-контейнере с systemd
 make changelog      # пересоздать changelog из release notes
 make repro-check    # проверить побайтовую воспроизводимость сборки
-make package-preflight # DEB/RPM для обеих архитектур + smoke на Ubuntu 24.04/AlmaLinux 9
+make docs-check    # проверить переводы README, приложения, справки и man
+make docs-hashes   # обновить baseline только после синхронизации и вычитки переводов
+make package-preflight # lint/lifecycle/smoke пакетов и проверки подписанных репозиториев
+make repository-preflight # изолированный bootstrap, подписанные APT/DNF upgrade и tamper-тесты
+make analysis      # report-only анализ сложности, дублей и покрытия
+make mutation-diff # report-only mutation testing изменений относительно origin/main
+make mutation-all  # полный report-only mutation-аудит
 ```
 
 Правила работы в репозитории — [`AGENTS.md`](AGENTS.md): ТЗ первично, сначала тесты, коммит на
@@ -501,6 +508,10 @@ make package-preflight # DEB/RPM для обеих архитектур + smoke 
   package preflight и сборки `amd64`/`arm64`.
   **Релиз** (`release.yml`, тег `v*`): бинари, пакеты `.deb`/`.rpm` (nfpm, `packaging/nfpm.yaml`),
   smoke-тесты пакетов на всех ОС (`scripts/smoke.sh`), GitHub Release с `SHA256SUMS`.
+
+- **Репозитории** (`repositories.yml`): проверка SHA-256 и attestations релизов,
+  публикация подписанных APT/DNF-репозиториев на GitHub Pages и HTTPS-проверки
+  upgrade/package bootstrap на Ubuntu/AlmaLinux для `amd64`/`arm64`.
 
 ## Лицензия
 

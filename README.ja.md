@@ -494,7 +494,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## 開発
 
-`go.mod` で指定された Go（現在は 1.27.5）と、統合テスト用の Docker が必要です。
+`go.mod` で指定された Go（現在は 1.27.5）と、統合・パッケージテスト用の Docker、
+およびパッケージビルド時に APT 公開 keyring を準備するための GnuPG（`gpg`）が必要です。
 
 ```sh
 make check        # すべてのローカルチェック: 書式、テスト、モジュール、セキュリティ、workflow リンター
@@ -504,7 +505,13 @@ make build-arm64
 make integration  # systemd を備えた特権 Docker コンテナで統合テストを実行
 make changelog      # リリースノートから changelog を再生成
 make repro-check    # バイト単位で再現可能なビルドを検証
-make package-preflight # 両アーキテクチャの DEB/RPM + Ubuntu 24.04/AlmaLinux 9 smoke
+make docs-check    # README、アプリケーション、ヘルプ、man の翻訳を検証
+make docs-hashes   # 翻訳の同期と校正後にのみ baseline を更新
+make package-preflight # パッケージの lint/lifecycle/smoke と署名付きリポジトリの検査
+make repository-preflight # 分離された bootstrap、署名付き APT/DNF アップグレード、改ざんテスト
+make analysis      # 複雑度、重複、カバレッジの report-only 分析
+make mutation-diff # origin/main からの変更への report-only mutation testing
+make mutation-all  # 完全な report-only mutation 監査
 ```
 
 リポジトリのルール: [`AGENTS.md`](AGENTS.md) — 仕様優先、コードより先にテスト、
@@ -529,6 +536,10 @@ make package-preflight # 両アーキテクチャの DEB/RPM + Ubuntu 24.04/Alma
   **リリース**（`release.yml`、タグ `v*`）: バイナリ、`.deb`/`.rpm` パッケージ
   （nfpm、`packaging/nfpm.yaml`）、すべての OS でのパッケージスモークテスト（`scripts/smoke.sh`）、
   `SHA256SUMS` 付き GitHub Release。
+
+- **リポジトリ**（`repositories.yml`）: リリースの SHA-256 と attestations を検証し、
+  署名付き APT/DNF リポジトリを GitHub Pages に公開します。また、Ubuntu/AlmaLinux の
+  `amd64`/`arm64` で HTTPS アップグレードとパッケージ bootstrap テストを実行します。
 
 ## ライセンス
 

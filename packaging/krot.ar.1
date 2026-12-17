@@ -246,6 +246,23 @@ JSON وقيم الحالة وdetail.
 .I /run/lock/krot.lock
 قفل krot العام.
 .TP
+.I /etc/apt/sources.list.d/krot.list
+مصدر APT الذي تثبّته حزمة DEB.
+.TP
+.I /usr/share/keyrings/krot-repo.gpg
+keyring العام لـ OpenPGP الذي تثبّته حزمة DEB ويستخدمه APT.
+.TP
+.I /etc/yum.repos.d/krot.repo
+إعداد مستودع DNF الذي تثبّته حزمة RPM.
+.TP
+.I /usr/share/krot/krot-repo.asc
+المفتاح العام لـ OpenPGP الذي تثبّته حزمة RPM. يستورده DNF تلقائيًا من هذا الملف المحلي
+عند الوصول إلى المستودع.
+.PP
+يستخدم كلا إعدادَي المستودع
+.B config|noreplace
+ويحافظان على تغييرات المشرف المحلية.
+.TP
 .I /usr/share/man/man1/krot.1
 صفحة الدليل بالإنجليزية.
 .TP

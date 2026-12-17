@@ -248,6 +248,23 @@ Configurações de interfaces AmneziaWG.
 .I /run/lock/krot.lock
 Bloqueio global do krot.
 .TP
+.I /etc/apt/sources.list.d/krot.list
+Fonte APT instalada pelo pacote DEB.
+.TP
+.I /usr/share/keyrings/krot-repo.gpg
+Keyring público de OpenPGP instalado pelo pacote DEB e usado pelo APT.
+.TP
+.I /etc/yum.repos.d/krot.repo
+Configuração do repositório DNF instalada pelo pacote RPM.
+.TP
+.I /usr/share/krot/krot-repo.asc
+Chave pública de OpenPGP instalada pelo pacote RPM. O DNF a importa automaticamente
+desse arquivo local ao acessar o repositório.
+.PP
+Ambas as configurações do repositório usam
+.B config|noreplace
+e preservam as alterações locais do administrador.
+.TP
 .I /usr/share/man/man1/krot.1
 Página de manual em inglês.
 .TP

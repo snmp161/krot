@@ -523,8 +523,9 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## Desenvolvimento
 
-Você precisa do Go do `go.mod` (atualmente 1.27.5) e do Docker para os
-testes de integração.
+Você precisa do Go do `go.mod` (atualmente 1.27.5), do Docker para os testes de
+integração e de pacotes, e do GnuPG (`gpg`) para preparar o keyring público do APT
+na compilação dos pacotes.
 
 ```sh
 make check        # todas as verificações locais: formato, testes, módulos, segurança e workflows
@@ -534,7 +535,13 @@ make build-arm64
 make integration  # testes de integração em um contêiner Docker privilegiado com systemd
 make changelog      # regenerar o changelog a partir das notas da versão
 make repro-check    # verificar builds reproduzíveis byte a byte
-make package-preflight # DEB/RPM para ambas arquiteturas + smoke no Ubuntu 24.04/AlmaLinux 9
+make docs-check    # verificar traduções do README, aplicativo, ajuda e man
+make docs-hashes   # atualizar baselines somente após sincronização e revisão das traduções
+make package-preflight # lint/lifecycle/smoke dos pacotes e testes de repositórios assinados
+make repository-preflight # bootstrap isolado, upgrade APT/DNF assinado e testes de alteração
+make analysis      # análise report-only de complexidade, duplicação e cobertura
+make mutation-diff # mutation testing report-only das mudanças desde origin/main
+make mutation-all  # auditoria report-only completa de mutações
 ```
 
 Regras do repositório: [`AGENTS.md`](AGENTS.md) — a especificação primeiro,
@@ -566,6 +573,10 @@ os testes antes do código, um commit por tarefa.
   **Release** (`release.yml`, tag `v*`): binários, pacotes `.deb`/`.rpm`
   (nfpm, `packaging/nfpm.yaml`), testes de fumaça de pacotes em todos os
   SOs (`scripts/smoke.sh`), GitHub Release com `SHA256SUMS`.
+
+- **Repositórios** (`repositories.yml`): verificam SHA-256 e attestations dos releases,
+  publicam repositórios APT/DNF assinados no GitHub Pages e executam testes HTTPS de
+  upgrade e package bootstrap no Ubuntu/AlmaLinux para `amd64`/`arm64`.
 
 ## Licença
 

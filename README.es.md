@@ -525,8 +525,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 
 ## Desarrollo
 
-Necesitas Go de `go.mod` (actualmente 1.27.5) y Docker para las pruebas de
-integración.
+Necesitas Go de `go.mod` (actualmente 1.27.5), Docker para las pruebas de integración
+y de paquetes, y GnuPG (`gpg`) para preparar el keyring público de APT durante la compilación.
 
 ```sh
 make check        # todas las comprobaciones locales: formato, pruebas, módulos, seguridad y workflows
@@ -536,7 +536,13 @@ make build-arm64
 make integration  # pruebas de integración en un contenedor Docker privilegiado con systemd
 make changelog      # regenerar el changelog desde las notas de la versión
 make repro-check    # verificar compilaciones reproducibles byte a byte
-make package-preflight # DEB/RPM para ambas arquitecturas + smoke en Ubuntu 24.04/AlmaLinux 9
+make docs-check    # verificar traducciones de README, aplicación, ayuda y man
+make docs-hashes   # actualizar baselines solo tras sincronizar y revisar las traducciones
+make package-preflight # lint/lifecycle/smoke de paquetes y pruebas de repositorios firmados
+make repository-preflight # bootstrap aislado, upgrade APT/DNF firmado y pruebas de alteraciones
+make analysis      # análisis report-only de complejidad, duplicación y cobertura
+make mutation-diff # mutation testing report-only de cambios desde origin/main
+make mutation-all  # auditoría report-only completa de mutaciones
 ```
 
 Reglas del repositorio: [`AGENTS.md`](AGENTS.md) — la especificación primero,
@@ -568,6 +574,10 @@ las pruebas antes que el código, un commit por tarea.
   **Release** (`release.yml`, etiqueta `v*`): binarios, paquetes
   `.deb`/`.rpm` (nfpm, `packaging/nfpm.yaml`), pruebas de humo de paquetes
   en todos los SO (`scripts/smoke.sh`), GitHub Release con `SHA256SUMS`.
+
+- **Repositorios** (`repositories.yml`): verifican SHA-256 y attestations de los releases,
+  publican repositorios APT/DNF firmados en GitHub Pages y ejecutan pruebas HTTPS de
+  upgrade y package bootstrap en Ubuntu/AlmaLinux para `amd64`/`arm64`.
 
 ## Licencia
 

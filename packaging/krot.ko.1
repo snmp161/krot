@@ -246,6 +246,23 @@ AmneziaWG 인터페이스 구성.
 .I /run/lock/krot.lock
 krot 전역 잠금.
 .TP
+.I /etc/apt/sources.list.d/krot.list
+DEB 패키지가 설치하는 APT 소스.
+.TP
+.I /usr/share/keyrings/krot-repo.gpg
+DEB 패키지가 설치하고 APT가 사용하는 공개 OpenPGP keyring.
+.TP
+.I /etc/yum.repos.d/krot.repo
+RPM 패키지가 설치하는 DNF 리포지터리 구성.
+.TP
+.I /usr/share/krot/krot-repo.asc
+RPM 패키지가 설치하는 공개 OpenPGP 키. DNF는 리포지터리에 접근할 때 이 로컬 파일에서
+키를 자동으로 가져옵니다.
+.PP
+두 리포지터리 구성은 모두
+.B config|noreplace
+를 사용하며 관리자의 로컬 변경 사항을 유지합니다.
+.TP
 .I /usr/share/man/man1/krot.1
 영어 매뉴얼 페이지.
 .TP
