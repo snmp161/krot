@@ -53,6 +53,19 @@ func TestRepositoryWorkflow(t *testing.T) {
 	}
 }
 
+// SPEC 9.7 T75: YAML block scalar сохраняет shell-перенос без дополнительного позиционного аргумента.
+func TestRepositoryLiveInvocation(t *testing.T) {
+	verify := jobBlock(t, readRepoFile(t, ".github/workflows/repositories.yml"), "verify")
+	if !strings.Contains(verify, "run: |\n        scripts/repository-live.sh") {
+		t.Error("repository-live.sh must use a block-scalar run command")
+	}
+	for _, want := range []string{"${{ matrix.image }}", "${{ matrix.arch }}", "${{ needs.build.outputs.previous }}", "${{ needs.build.outputs.latest }}"} {
+		if !strings.Contains(verify, want) {
+			t.Errorf("repository live invocation misses %q", want)
+		}
+	}
+}
+
 // SPEC 9.2, 9.7 T75: release явно вызывает repositories, потому что GITHUB_TOKEN не создаёт новый event-triggered run.
 func TestReleaseInvokesRepositoryWorkflow(t *testing.T) {
 	release := readRepoFile(t, ".github/workflows/release.yml")
