@@ -136,5 +136,6 @@ jobs:
           docker pull "mirror.gcr.io/library/${{ matrix.image }}"
           docker tag "mirror.gcr.io/library/${{ matrix.image }}" "${{ matrix.image }}"
       - name: install and upgrade from GitHub Pages
-        run: scripts/repository-live.sh "${{ matrix.image }}" "${{ matrix.arch }}" \
-          "${{ needs.build.outputs.previous }}" "${{ needs.build.outputs.latest }}"
+        run: |
+          scripts/repository-live.sh "${{ matrix.image }}" "${{ matrix.arch }}" \
+            "${{ needs.build.outputs.previous }}" "${{ needs.build.outputs.latest }}"
