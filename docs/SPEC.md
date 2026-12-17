@@ -1245,6 +1245,8 @@ APT-метаданные и неподписанный или повреждён
 
 | T74 | Подготовка и выпуск `v0.8.0` с T71–T73; версия `VERSION=0.8.0` в примерах установки всех README (9.2) |
 
+| T75 | Накопительные подписанные APT- и DNF/YUM-репозитории для stable-релизов начиная с `v0.7.4`: проверка SHA-256/attestations, подписи `InRelease`, RPM и `repomd.xml`, публикация публичного ключа и fingerprint на GitHub Pages, явный вызов из `release.yml`, локальные и HTTPS-проверки install/upgrade/reinstall и отклонения повреждённых данных (8.4, 9.1, 9.2, 9.7) |
+
 ## 11. Вне рамок
 
 - NAT, forwarding, firewall, sysctl.
