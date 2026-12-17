@@ -964,6 +964,13 @@ krot всегда создаёт `awg3` с включёнными Header Protect
 представительных Ubuntu/AlmaLinux через штатные apt/dnf проверяются install →
 upgrade → reinstall → remove/purge, версия и сохранность файлов на каждом шаге.
 
+Repository preflight создаёт временный OpenPGP-ключ и два локальных релиза, строит
+накопительные APT- и DNF-репозитории по 9.7 и в контейнерах Ubuntu/AlmaLinux
+проверяет установку предыдущей версии из репозитория и штатное обновление до новой.
+Проверки `signed-by`, `gpgcheck=1` и `repo_gpgcheck=1` включены. Повреждённые
+APT-метаданные и неподписанный или повреждённый RPM должны быть отклонены.
+Тестовый ключ и репозиторные файлы не попадают в релизные артефакты.
+
 ## 9. CI/CD (GitHub Actions)
 
 Во всех workflows внешние Actions закрепляются полным SHA коммита с комментарием
@@ -986,8 +993,9 @@ upgrade → reinstall → remove/purge, версия и сохранность �
 6. Интеграционные тесты на `ubuntu-latest` под `sudo` (модуль WireGuard есть на раннере; `amneziawg-go` и `amneziawg-tools` собираются из исходников на закреплённых тегах, соответствие тега полному SHA проверяется, а SHA входит в ключ кэша). Включают UDP listener/checker с `ok`/`filtered` из 8.3.
 7. Сборка бинарей `linux/amd64`, `linux/arm64`.
 8. Package preflight: сборка `.deb`/`.rpm` для обеих архитектур и smoke на
-   `ubuntu:24.04` (DEB/amd64) и `almalinux:9` (RPM/amd64). Полная матрица
-   ОС и архитектур остаётся в release workflow.
+   `ubuntu:24.04` (DEB/amd64) и `almalinux:9` (RPM/amd64), затем repository
+   preflight из 8.4 с временным OpenPGP-ключом и проверками install/upgrade.
+   Полная матрица ОС и архитектур остаётся в release workflow.
 9. Для push веток и pull request настраивается `concurrency`: новый запуск на том же ref отменяет устаревший.
 
 ### 9.2. `release.yml` — на тег `v*`
@@ -1018,8 +1026,9 @@ upgrade → reinstall → remove/purge, версия и сохранность �
    с привязкой к репозиторию; любая ошибка останавливает release. Immutable release
    attestation дополняет, но не заменяет build provenance.
 
-Установка — только из пакетов или бинаря релиза с проверкой контрольной суммы и
-artifact attestation.
+При ручной установке из GitHub Release пакеты и бинарь проверяются контрольной
+суммой и artifact attestation. При установке из репозиториев 9.7 используются
+проверенные release assets и обязательные OpenPGP-проверки метаданных и пакетов.
 Инструкции вида `curl … | bash` в документации не допускаются.
 
 ### 9.3. Настройки GitHub-репозитория
@@ -1101,6 +1110,50 @@ artifact attestation.
   выполняется справочно, с наименьшим приоритетом и не блокирует сборку, PR или
   release. Поскольку сами инструменты не распространяются в артефактах krot,
   дополнительные notices для этих артефактов не требуются.
+
+### 9.7. APT- и DNF/YUM-репозитории
+
+- `.github/workflows/repositories.yml` запускается на `release: published` и вручную
+  через `workflow_dispatch`. Публикация prerelease в stable-канал не выполняется.
+  Каждый запуск заново выбирает через GitHub API все опубликованные стабильные
+  строгие SemVer-релизы начиная с `v0.7.4`; draft и prerelease исключаются. Набор не
+  зависит от предыдущего deployment и от возраста запустившего workflow релиза.
+  Общий Pages `concurrency` использует `cancel-in-progress: false`.
+- Пакеты получаются только из GitHub Releases. Для каждого релиза обязательны
+  `SHA256SUMS`, DEB `amd64`/`arm64` и RPM `x86_64`/`aarch64`. Отсутствие или пустой
+  файл останавливает публикацию. До подписи или копирования в публичный staging
+  проверяются SHA-256 пакетов и `gh attestation verify --repo snmp161/krot` для
+  `SHA256SUMS` и каждого исходного DEB/RPM.
+- APT имеет suite `stable`, component `main`, архитектуры `amd64` и `arm64`.
+  `dpkg-scanpackages` формирует `Packages`, `apt-ftparchive` — `Release`; публикуются
+  также `Packages.gz`, clearsigned `InRelease` и detached `Release.gpg`. DEB сохраняют
+  байты проверенных release assets. Базовый адрес:
+  `https://snmp161.github.io/krot/apt`.
+- RPM размещаются в `x86_64` и `aarch64`. После проверки исходников каждая RPM-копия
+  подписывается тем же repository signing subkey; `createrepo_c` формирует metadata,
+  а detached ASCII-armored подпись сохраняется как `repomd.xml.asc`. Подписанные RPM
+  являются производными проверенных assets и могут отличаться от них побайтово.
+  Базовый адрес: `https://snmp161.github.io/krot/rpm`; клиентский `baseurl` использует
+  `$basearch`, `gpgcheck=1` и `repo_gpgcheck=1`.
+- Для подписи создаются RSA-4096 primary key с capability `cert` и отдельный subkey
+  с capability `sign`, оба без passphrase и со сроком действия пять лет. UID:
+  `krot package repository (RSA-4096 signing key) <sovchinnikov@gmail.com>`.
+  В GitHub Secrets передаётся только ASCII-armored приватный signing subkey
+  `KROT_REPO_GPG_PRIVATE_KEY`; primary private key остаётся у владельца. Несекретная
+  переменная `KROT_REPO_GPG_FINGERPRINT` содержит ожидаемый fingerprint subkey и
+  сверяется с импортированным ключом перед подписью. Workflow использует временный
+  `GNUPGHOME` с режимом `0700` и удаляет его после завершения.
+- Публичный OpenPGP-ключ и fingerprint публикуются как
+  `https://snmp161.github.io/krot/krot-repo.asc` и `/krot-repo-fingerprint.txt`.
+  APT использует `signed-by` с локальным dearmored ключом. Внешние keyserver'ы не
+  участвуют в получении ключа. Приватный ключ не попадает в Pages artifact или журнал.
+- Build job имеет только `contents: read` и `attestations: read`. Deploy job имеет
+  `pages: write`, `id-token: write` и environment `github-pages`; публикация выполняется
+  через GitHub-owned `upload-pages-artifact` и `deploy-pages`, закреплённые полным SHA.
+  Любая ошибка получения, проверки, генерации или подписи останавливает deployment.
+- После первого и последующих deployments установка предыдущего stable и обновление
+  до актуального stable проверяются через HTTPS штатными `apt` и `dnf` в контейнерах
+  на поддерживаемых runner-архитектурах. Проверки OpenPGP не отключаются.
 
 ## 10. Выполненные задачи
 
