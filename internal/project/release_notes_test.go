@@ -115,20 +115,20 @@ func TestReleaseFetchesAnnotatedTagObject(t *testing.T) {
 	}
 }
 
-// SPEC 9.2 T74: curated запись v0.8.0 описывает новые возможности, изменение
-// совместимости вывода и синхронность переводов; bug report указывает текущую версию.
-func TestReleaseNotes080(t *testing.T) {
+// SPEC 9.2 T78: curated запись v0.9.0 описывает репозитории, самонастройку
+// DEB/RPM, обновление и совместимость; bug report указывает текущую версию.
+func TestReleaseNotes090(t *testing.T) {
 	changelog := readRepoFile(t, "CHANGELOG.md")
-	// chglog начинает файл с пустой строки; первой записью должна быть 0.8.0.
-	if !strings.HasPrefix(strings.TrimLeft(changelog, "\n"), "0.8.0\n") {
-		t.Fatalf("CHANGELOG.md must start with the 0.8.0 entry:\n%.200s", changelog)
+	// chglog начинает файл с пустой строки; первой записью должна быть 0.9.0.
+	if !strings.HasPrefix(strings.TrimLeft(changelog, "\n"), "0.9.0\n") {
+		t.Fatalf("CHANGELOG.md must start with the 0.9.0 entry:\n%.200s", changelog)
 	}
-	for _, want := range []string{"2026-12-17", "--listen-duration", "15 minutes", "24 hours", "Breaking change", "--qr", "--amnezia-key", "--keenetic", "only the selected", "standard client config", "Scripts", "translations.json", "SHA-256"} {
+	for _, want := range []string{"2026-12-24", "https://snmp161.github.io/krot/apt", "https://snmp161.github.io/krot/rpm", "v0.7.4", "SHA256SUMS", "build provenance", "OpenPGP", "DEB and RPM packages now install", "config|noreplace", "initial package installation", "sudo apt update", "sudo apt install --only-upgrade krot", "sudo dnf upgrade krot", "No CLI, configuration-file-format, or JSON schema changes", "README translations", "manual pages"} {
 		if !strings.Contains(changelog, want) {
-			t.Errorf("0.8.0 release notes miss %q", want)
+			t.Errorf("0.9.0 release notes miss %q", want)
 		}
 	}
-	if !strings.Contains(readRepoFile(t, ".github/ISSUE_TEMPLATE/bug.yml"), "krot v0.8.0 (") {
+	if !strings.Contains(readRepoFile(t, ".github/ISSUE_TEMPLATE/bug.yml"), "krot v0.9.0 (") {
 		t.Error("bug report template does not show the current version")
 	}
 }
