@@ -88,7 +88,7 @@ sudo dnf upgrade krot
 [إصدارات GitHub CLI الرسمية](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.8.0
+VERSION=0.9.0
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # تنزيل الحزمة وقائمة المجاميع الاختبارية

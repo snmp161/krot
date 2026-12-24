@@ -86,7 +86,7 @@ sudo dnf upgrade krot
 安装新版 `gh`。
 
 ```sh
-VERSION=0.8.0
+VERSION=0.9.0
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # 下载软件包和校验和列表
