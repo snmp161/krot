@@ -1,4 +1,4 @@
-- semver: 0.9.0
+- semver: 0.9.1
   date: 2026-12-24T04:47:43Z
   packager: Sergey Ovchinnikov <sovchinnikov@gmail.com>
   deb:
@@ -8,7 +8,7 @@
     - commit: c580892
       note: Added cumulative APT and DNF/YUM repositories at https://snmp161.github.io/krot/apt and https://snmp161.github.io/krot/rpm for stable releases starting with v0.7.4. Release assets are verified against SHA256SUMS and GitHub build provenance before publication. APT metadata, RPM packages, and DNF repository metadata are OpenPGP-signed, and package-manager signature verification remains enabled.
     - commit: 6907b96
-      note: DEB and RPM packages now install the public repository key and APT/DNF configuration, enabling subsequent upgrades through the package manager after the initial package installation. DEB installs /usr/share/keyrings/krot-repo.gpg and /etc/apt/sources.list.d/krot.list; RPM installs /usr/share/krot/krot-repo.asc and /etc/yum.repos.d/krot.repo. Package upgrades refresh the keys and unmodified repository configurations, while config|noreplace preserves local administrator changes to the repository files. DNF imports the package-provided local key during the first package transaction. For installations without an existing repository configuration, install the v0.9.0 DEB or RPM directly once; later upgrades use sudo apt update && sudo apt install --only-upgrade krot or sudo dnf upgrade krot. No CLI, configuration-file-format, or JSON schema changes are included.
+      note: DEB and RPM packages now install the public repository key and APT/DNF configuration, enabling subsequent upgrades through the package manager after the initial package installation. DEB installs /usr/share/keyrings/krot-repo.gpg and /etc/apt/sources.list.d/krot.list; RPM installs /usr/share/krot/krot-repo.asc and /etc/yum.repos.d/krot.repo. Package upgrades refresh the keys and unmodified repository configurations, while config|noreplace preserves local administrator changes to the repository files. DNF imports the package-provided local key during the first package transaction. For installations without an existing repository configuration, install the v0.9.1 DEB or RPM directly once; later upgrades use sudo apt update && sudo apt install --only-upgrade krot or sudo dnf upgrade krot. No CLI, configuration-file-format, or JSON schema changes are included.
     - commit: 3b163d6
       note: Updated all README translations and manual pages to document repository-based installation and updates, package-owned key and configuration paths, repository maintenance, and development verification commands.
 - semver: 0.8.0

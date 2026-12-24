@@ -9,7 +9,7 @@ body:
     attributes:
       label: krot version
       description: Paste the output of `krot --version`.
-      placeholder: "krot v0.9.0 (commit ..., built ...)"
+      placeholder: "krot v0.9.1 (commit ..., built ...)"
     validations:
       required: true
   - type: input
