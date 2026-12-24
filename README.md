@@ -94,7 +94,7 @@ provides an older version (for example, Ubuntu 24.04), install a current `gh`
 from the [official GitHub CLI releases](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.8.0
+VERSION=0.9.1
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # download the package and the checksum list
