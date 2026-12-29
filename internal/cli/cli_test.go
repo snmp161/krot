@@ -18,11 +18,11 @@ var actions = []Action{
 
 var params = []string{
 	"type", "interface", "ip", "port", "endpoint", "mtu", "dns", "i1", "mimic",
-	"id", "allowed-ips", "psk", "qr", "amnezia-key", "keenetic", "json", "yes",
+	"id", "allowed-ips", "psk", "qr", "amnezia-key", "keenetic", "openwrt", "mikrotik", "vyos", "json", "yes",
 	"address", "listen-duration", "timeout", "count", "echo-size", "workers", "verbose",
 }
 
-var boolParams = map[string]bool{"psk": true, "qr": true, "amnezia-key": true, "keenetic": true, "json": true, "yes": true, "verbose": true}
+var boolParams = map[string]bool{"psk": true, "qr": true, "amnezia-key": true, "keenetic": true, "openwrt": true, "mikrotik": true, "vyos": true, "json": true, "yes": true, "verbose": true}
 
 // SPEC 4.3: матрица параметров. О — обязателен, н — необязателен, — — недопустим.
 var specMatrix = map[string]map[Action]string{
@@ -41,6 +41,9 @@ var specMatrix = map[string]map[Action]string{
 	"qr":              {ActAddClient: "н"},
 	"amnezia-key":     {ActAddClient: "н"},
 	"keenetic":        {ActAddClient: "н"},
+	"openwrt":         {ActAddClient: "н"},
+	"mikrotik":        {ActAddClient: "н"},
+	"vyos":            {ActAddClient: "н"},
 	"json":            {ActList: "н", ActListClient: "н", ActUDPListener: "н", ActUDPChecker: "н"},
 	"yes":             {ActDelete: "н"},
 	"address":         {ActUDPChecker: "О"},

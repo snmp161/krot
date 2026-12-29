@@ -1,0 +1,7 @@
+# Requires: RouterOS 7 with native WireGuard. Rename krot-wg if it already exists.
+# Routes, NAT, firewall and DNS are not configured; configure routing for AllowedIPs separately.
+# DNS (not applied): 1.1.1.1, fd00::53
+/interface wireguard add name=krot-wg private-key="client-private-key" mtu=1420 comment="krot wg0: phone"
+/ip address add address=10.8.0.2/32 interface=krot-wg
+/ipv6 address add address=fd00:8::2/128 interface=krot-wg
+/interface wireguard peers add interface=krot-wg public-key="server-public-key" preshared-key="client-psk" endpoint-address="vpn.example.com" endpoint-port=51820 allowed-address="0.0.0.0/0,10.20.0.0/16,::/0" persistent-keepalive=25
