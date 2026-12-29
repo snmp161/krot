@@ -1,4 +1,10 @@
 
+0.10.0
+=============
+2026-12-29
+
+* Added --openwrt, --mikrotik, and --vyos to --add-client to print native WireGuard client commands for OpenWrt UCI, MikroTik RouterOS, and VyOS. The new representations support IPv4 and IPv6, interface addresses, MTU, PSK, endpoint, and AllowedIPs. They create only the interface and peer; routes, NAT, forwarding, firewall, and DNS settings are left to the administrator, with the selected client DNS included only as a comment. AmneziaWG outputs for these router formats are rejected with exit code 3 before any server changes and remain deferred. Existing client config, QR, AmneziaVPN key, and KeeneticOS behavior, configuration formats, and the JSON schema are unchanged. No migration is required; install the v0.10.0 DEB/RPM directly or upgrade with APT/DNF. (ba79cf9)
+
 0.9.1
 =============
 2026-12-24
