@@ -137,8 +137,21 @@ Também imprime a configuração do cliente como chave AmneziaVPN
 .B \-\-keenetic
 Também imprime comandos CLI do KeeneticOS. Suporta wg e awg 1.0/1.5/2.0 somente
 com IPv4; awg3 não é suportado.
-Com qualquer um dos flags `--qr`, `--amnezia-key` ou `--keenetic`, a configuração
-em texto simples é omitida (ordem: AmneziaVPN key, código QR, comandos do KeeneticOS).
+Com qualquer um dos flags `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`,
+`--mikrotik` ou `--vyos`, a configuração em texto simples é omitida (ordem:
+AmneziaVPN key, código QR, comandos do KeeneticOS, OpenWrt, MikroTik RouterOS e VyOS).
+.TP
+.B \-\-openwrt
+Imprime apenas comandos UCI do OpenWrt para um cliente WireGuard nativo.
+.TP
+.B \-\-mikrotik
+Imprime apenas comandos do MikroTik RouterOS para um cliente WireGuard nativo.
+.TP
+.B \-\-vyos
+Imprime apenas comandos CLI do VyOS para um cliente WireGuard nativo.
+Os três formatos suportam IPv4 e IPv6, configuram apenas a interface e o peer,
+e imprimem o DNS como comentário sem aplicá-lo. Rotas, NAT, encaminhamento e
+firewall não são configurados. AmneziaWG não é suportado.
 .TP
 .B \-\-json
 Imprime JSON em vez de tabela para list, list-client e modos UDP. Chaves JSON e
@@ -207,7 +220,7 @@ tradicional (China), espanhol (México), português (Brasil), coreano, japonês,
 árabe padrão moderno, francês (França) e alemão (Alemanha). Regiões e escritas
 de locales são reconhecidas sem distinção entre maiúsculas e minúsculas. Valores
 desconhecidos, incluindo C e POSIX, selecionam inglês. Comandos, flags, JSON,
-arquivos de configuração, comandos KeeneticOS, shell completion e protocolo UDP
+arquivos de configuração, comandos do KeeneticOS, OpenWrt, MikroTik RouterOS e VyOS, shell completion e protocolo UDP
 não são localizados. Erros do SO e de programas externos são preservados literalmente.
 .SH "CÓDIGO DE SAÍDA"
 .TP

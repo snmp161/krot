@@ -138,8 +138,22 @@ Affiche aussi la configuration client comme clé AmneziaVPN
 .B \-\-keenetic
 Affiche aussi les commandes CLI KeeneticOS. Prend en charge wg et awg 1.0/1.5/2.0
 avec IPv4 uniquement ; awg3 n’est pas pris en charge.
-Avec l’un des drapeaux `--qr`, `--amnezia-key` ou `--keenetic`, la configuration
-en texte brut est omise (ordre : AmneziaVPN key, QR code, commandes KeeneticOS).
+Avec l’un des drapeaux `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`,
+`--mikrotik` ou `--vyos`, la configuration en texte brut est omise (ordre :
+AmneziaVPN key, QR code, commandes KeeneticOS, OpenWrt, MikroTik RouterOS et VyOS).
+.TP
+.B \-\-openwrt
+Affiche uniquement les commandes UCI OpenWrt pour un client WireGuard natif.
+.TP
+.B \-\-mikrotik
+Affiche uniquement les commandes MikroTik RouterOS pour un client WireGuard natif.
+.TP
+.B \-\-vyos
+Affiche uniquement les commandes CLI VyOS pour un client WireGuard natif.
+Ces trois formats prennent en charge IPv4 et IPv6, configurent uniquement
+l’interface et le peer, et affichent le DNS en commentaire sans l’appliquer.
+Les routes, le NAT, le forwarding et le pare-feu ne sont pas configurés.
+AmneziaWG n’est pas pris en charge.
 .TP
 .B \-\-json
 Affiche JSON au lieu d’un tableau pour list, list-client et les modes UDP. Les clés
@@ -208,7 +222,7 @@ chinois simplifié et traditionnel (Chine), l’espagnol (Mexique), le portugais
 (Brésil), le coréen, le japonais, l’arabe standard moderne, le français (France)
 et l’allemand (Allemagne). Les régions et écritures des locales sont reconnues sans
 sensibilité à la casse. Les valeurs inconnues, dont C et POSIX, sélectionnent l’anglais.
-Les commandes, options, JSON, fichiers de configuration, commandes KeeneticOS,
+Les commandes, options, JSON, fichiers de configuration, commandes KeeneticOS, OpenWrt, MikroTik RouterOS et VyOS,
 shell completion et le protocole UDP ne sont pas localisés. Les erreurs du système
 et des programmes externes sont conservées telles quelles.
 .SH "CODE DE SORTIE"

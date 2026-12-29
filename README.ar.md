@@ -262,6 +262,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # أوامر KeeneticOS CLI: توصيل موجه Keenetic كعميل (wg وawg 1.0/1.5/2.0، وIPv4 فقط)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# أوامر OpenWrt UCI وMikroTik RouterOS وVyOS CLI (WireGuard الأصلي فقط)
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # تحديد عنوان معين للعميل
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -296,8 +301,9 @@ sudo krot --delete-client --interface awg0 --id laptop
 احفظ الإعدادات المولدة فورًا؛ فلا يمكن استرجاعها لاحقًا، ولا يمكنك إلا حذف العميل
 وإضافته من جديد. تُطبع رموز QR باستخدام كتل Unicode النصفية وتفترض خلفية طرفية داكنة.
 
-عند استخدام أي من `--qr` أو `--amnezia-key` أو `--keenetic`، يتم حذف التكوين النصي العادي.
-تُطبع جميع التمثيلات المختارة بهذا الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS.
+عند استخدام أي من `--qr` أو `--amnezia-key` أو `--keenetic` أو `--openwrt` أو `--mikrotik`
+أو `--vyos`، يتم حذف التكوين النصي العادي. تُطبع جميع التمثيلات المختارة بهذا الترتيب:
+AmneziaVPN key، رمز QR، أوامر KeeneticOS وOpenWrt وMikroTik RouterOS وVyOS.
 
 يطبع `--amnezia-key` مفتاح AmneziaVPN في سطر واحد `vpn://…`
 يمكن لصقه في تطبيق AmneziaVPN عبر خيار «Insert key»، بعد إرساله مثلًا عبر أحد
@@ -305,6 +311,11 @@ sudo krot --delete-client --interface awg0 --id laptop
 من دون `=` لناتج دالة `qCompress` في Qt (طول من 4 بايتات بترتيب big-endian + zlib).
 يعمل المفتاح مع جميع الأنواع بما فيها `wg`. ويحتوي رمز QR الناتج عن `--qr` على نص
 الإعدادات؛ فيمكن لتطبيقي AmneziaVPN وAmneziaWG مسحه، وكذلك WireGuard في حالة `wg`.
+
+تطبع `--openwrt` و`--mikrotik` و`--vyos` أوامر OpenWrt UCI وMikroTik RouterOS
+وVyOS CLI على الترتيب. تدعم هذه الصيغ WireGuard الأصلي فقط، بما في ذلك IPv4 وIPv6.
+تُهيئ الواجهة وعناوينها وpeer فقط؛ أما المسارات وNAT وإعادة التوجيه وجدار الحماية
+فيضبطها المسؤول. يُطبع DNS كتعليق فقط ولا يُطبق. راجع القسم 6.16 من المواصفة.
 
 يطبع `--keenetic` مجموعة أوامر KeeneticOS CLI لتوصيل موجه Keenetic
 كعميل للنفق. تتبع المجموعة صياغة running-config في KeeneticOS، ويمكن لصقها كما هي

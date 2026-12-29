@@ -264,6 +264,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # KeeneticOS CLI 명령: Keenetic 라우터를 클라이언트로 연결(wg 전용, IPv4 전용)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# OpenWrt UCI, MikroTik RouterOS 및 VyOS CLI 명령(네이티브 WireGuard 전용)
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # 특정 클라이언트 주소 지정
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -299,8 +304,9 @@ sudo krot --delete-client --interface awg0 --id laptop
 생성된 구성은 즉시 저장하십시오. 나중에 다시 가져올 수 없으며, 클라이언트를 삭제하고
 다시 추가해야만 합니다. QR 코드는 Unicode 하프 블록으로 출력되며 어두운 터미널 배경을 전제로 합니다.
 
-`--qr`, `--amnezia-key` 또는 `--keenetic` 중 하나를 사용하면 일반 텍스트 구성은 생략합니다.
-선택한 모든 표현은 AmneziaVPN key, QR 코드, KeeneticOS 명령 순서로 출력됩니다.
+`--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`, `--mikrotik` 또는 `--vyos` 중
+하나를 사용하면 일반 텍스트 구성은 생략합니다. 선택한 모든 표현은 AmneziaVPN key,
+QR 코드, KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령 순서로 출력됩니다.
 
 `--amnezia-key`는 한 줄의 `vpn://…` 형태로 AmneziaVPN 키를 출력합니다.
 메신저 등으로 전달한 후 AmneziaVPN 앱의 "Insert key"에 붙여 넣을 수 있습니다.
@@ -308,6 +314,12 @@ sudo krot --delete-client --interface awg0 --id laptop
 base64url(`=` 없음)이며, 형식은 4바이트 빅 엔디언 길이 + zlib입니다.
 이 키는 `wg`를 포함한 모든 유형에서 작동합니다. `--qr`의 QR 코드에는 구성 텍스트가
 들어 있으므로 AmneziaVPN과 AmneziaWG에서 스캔할 수 있으며, `wg`의 경우 WireGuard에서도 스캔할 수 있습니다.
+
+`--openwrt`, `--mikrotik` 및 `--vyos`는 각각 OpenWrt UCI, MikroTik RouterOS
+및 VyOS CLI 명령을 출력합니다. 이러한 형식은 IPv4와 IPv6를 포함한 네이티브
+WireGuard만 지원합니다. 인터페이스, 해당 주소 및 peer만 구성하며 경로, NAT,
+전달 및 방화벽은 관리자가 구성합니다. DNS는 주석으로만 출력되며 적용되지 않습니다.
+형식은 사양의 6.16절을 참조하십시오.
 
 `--keenetic`은 Keenetic 라우터를 터널 클라이언트로 연결하기 위한
 KeeneticOS CLI 명령 블록을 출력합니다. 이 블록은 KeeneticOS running-config 구문을 따르므로

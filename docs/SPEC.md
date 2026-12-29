@@ -1382,6 +1382,7 @@ Smoke и lifecycle проверяют владение этими файлами
 | T77 | Аудит изменений с `v0.7.7` и полная сверка README/man со SPEC: package bootstrap уже описан; на всех языках добавлены GnuPG, docs/repository/analysis/mutation-команды и `repositories.yml` в Development, а ключи и repo-конфиги с `config|noreplace` — в раздел FILES всех man-страниц; добавлены автоматические проверки покрытия (4.7) |
 
 | T78 | Подготовка и выпуск `v0.9.1` с T75–T77; версия `VERSION=0.9.1` в примерах установки всех README, curated release notes и актуальная версия в шаблоне bug report (9.2) |
+| T79 | `--openwrt`, `--mikrotik`, `--vyos`: команды для подключения роутеров клиентом нативного WireGuard; IPv4/IPv6, только интерфейс и peer, DNS комментарием, без маршрутов, NAT, forwarding и firewall; AmneziaWG отклоняется с кодом `3` (4.3, 4.4, 4.7, 6.5, 6.16) |
 
 ## 11. Вне рамок
 

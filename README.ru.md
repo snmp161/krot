@@ -260,6 +260,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # команды CLI KeeneticOS: подключить роутер Keenetic клиентом (wg и awg 1.0/1.5/2.0, только IPv4)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# команды OpenWrt UCI, MikroTik RouterOS и VyOS CLI (только нативный WireGuard)
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # конкретный адрес клиента
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -289,14 +294,21 @@ DNS клиента: `--dns`, если задан; иначе `# krot:dns` инт
 добавить заново. QR выводится компактными Unicode quadrant-символами (2×2 модуля
 на ячейку) и рассчитан на тёмный фон терминала.
 
-При наличии `--qr`, `--amnezia-key` или `--keenetic` стандартный конфиг не печатается.
-Все выбранные представления выводятся в порядке: AmneziaVPN key, QR-код, команды KeeneticOS.
+При наличии `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`, `--mikrotik` или `--vyos`
+стандартный конфиг не печатается. Все выбранные представления выводятся в порядке:
+AmneziaVPN key, QR-код, команды KeeneticOS, OpenWrt, MikroTik RouterOS и VyOS.
 
 `--amnezia-key` печатает ключ AmneziaVPN — одну строку `vpn://…`, которую
 вставляют в приложении AmneziaVPN («Вставить ключ»), например, переслав через мессенджер. Внутри
 тот же клиентский конфиг: `vpn://` + base64url без `=` от `qCompress` из Qt (4 байта длины
 big-endian + zlib). Ключ работает для всех типов, включая `wg`. QR-код при `--qr` содержит текст
 конфига — его можно отсканировать в AmneziaVPN и AmneziaWG, а для типа `wg` — и в WireGuard.
+
+`--openwrt`, `--mikrotik` и `--vyos` печатают команды OpenWrt UCI, MikroTik RouterOS
+и VyOS CLI соответственно. Поддерживается только нативный WireGuard, включая IPv4
+и IPv6. Создаются только интерфейс, его адреса и peer; маршруты, NAT, forwarding
+и firewall настраивает администратор. DNS выводится только комментарием и не
+применяется. Формат — в разделе 6.16 ТЗ.
 
 `--keenetic` печатает блок команд CLI KeeneticOS — подключение роутера
 Keenetic клиентом туннеля. Блок повторяет синтаксис running-config KeeneticOS и

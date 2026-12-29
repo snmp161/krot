@@ -258,6 +258,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # KeeneticOS CLI 命令：将 Keenetic 路由器连接为客户端（wg 和 awg 1.0/1.5/2.0，仅限 IPv4）
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# OpenWrt UCI、MikroTik RouterOS 和 VyOS CLI 命令（仅限原生 WireGuard）
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # 指定客户端地址
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -292,8 +297,9 @@ sudo krot --delete-client --interface awg0 --id laptop
 请立即保存生成的配置：无法再次获取，只能删除客户端后重新添加。
 二维码使用 Unicode 半块字符打印，适用于深色终端背景。
 
-使用 `--qr`、`--amnezia-key` 或 `--keenetic` 中的任一标志时，不输出纯文本配置。
-所有选定的表示形式按以下顺序输出：AmneziaVPN key、QR 码、KeeneticOS 命令。
+使用 `--qr`、`--amnezia-key`、`--keenetic`、`--openwrt`、`--mikrotik` 或 `--vyos`
+中的任一标志时，不输出纯文本配置。所有选定的表示形式按以下顺序输出：
+AmneziaVPN key、QR 码、KeeneticOS、OpenWrt、MikroTik RouterOS 和 VyOS 命令。
 
 `--amnezia-key` 打印 AmneziaVPN 密钥——单行 `vpn://…`，
 可粘贴到 AmneziaVPN 应用（“插入密钥”），例如通过即时通讯工具发送。
@@ -301,6 +307,11 @@ sudo krot --delete-client --interface awg0 --id laptop
 （不带 `=`）（4 字节大端长度 + zlib）。该密钥适用于所有类型，包括 `wg`。
 `--qr` 生成的二维码包含配置文本——AmneziaVPN 和 AmneziaWG 可扫描；
 对于 `wg`，WireGuard 也可以扫描。
+
+`--openwrt`、`--mikrotik` 和 `--vyos` 分别输出 OpenWrt UCI、MikroTik RouterOS
+和 VyOS CLI 命令。这些格式仅支持原生 WireGuard，包括 IPv4 和 IPv6。它们只配置接口、
+接口地址和 peer；路由、NAT、转发和防火墙由管理员配置。DNS 仅以注释形式输出，
+不会应用。格式参见规范的 6.16 节。
 
 `--keenetic` 打印 KeeneticOS CLI 命令块——将 Keenetic 路由器
 连接为隧道客户端。该块遵循 KeeneticOS 的 running-config 语法，可直接

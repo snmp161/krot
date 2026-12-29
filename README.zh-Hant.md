@@ -258,6 +258,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # KeeneticOS CLI 命令：將 Keenetic 路由器連接為客戶端（wg 和 awg 1.0/1.5/2.0，僅限 IPv4）
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# OpenWrt UCI、MikroTik RouterOS 和 VyOS CLI 指令（僅限原生 WireGuard）
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # 指定客戶端位址
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -291,8 +296,9 @@ sudo krot --delete-client --interface awg0 --id laptop
 請立即儲存產生的設定檔：之後無法再次取得，只能刪除客戶端後重新新增。
 QR Code 使用 Unicode 半形方塊字元顯示，並假設終端機使用深色背景。
 
-使用 `--qr`、`--amnezia-key` 或 `--keenetic` 中的任一旗標時，不輸出純文字設定。
-所有選定的表示形式依下列順序輸出：AmneziaVPN key、QR Code、KeeneticOS 指令。
+使用 `--qr`、`--amnezia-key`、`--keenetic`、`--openwrt`、`--mikrotik` 或 `--vyos`
+中的任一旗標時，不輸出純文字設定。所有選定的表示形式依下列順序輸出：
+AmneziaVPN key、QR Code、KeeneticOS、OpenWrt、MikroTik RouterOS 和 VyOS 指令。
 
 `--amnezia-key` 顯示 AmneziaVPN 金鑰——單行 `vpn://…`，
 可貼到 AmneziaVPN 應用程式（「插入金鑰」），例如透過通訊軟體傳送。
@@ -300,6 +306,11 @@ QR Code 使用 Unicode 半形方塊字元顯示，並假設終端機使用深色
 （不含 `=`）（4 位元組大端序長度 + zlib）。此金鑰適用於所有類型，包括 `wg`。
 `--qr` 產生的 QR Code 包含設定檔文字——AmneziaVPN 與 AmneziaWG 可掃描；
 對於 `wg`，WireGuard 也可掃描。
+
+`--openwrt`、`--mikrotik` 和 `--vyos` 分別輸出 OpenWrt UCI、MikroTik RouterOS
+和 VyOS CLI 指令。這些格式僅支持原生 WireGuard，包括 IPv4 和 IPv6。它們只配置接口、
+接口地址和 peer；路由、NAT、轉發和防火牆由管理員配置。DNS 僅以註釋形式輸出，
+不會套用。格式參見規範的 6.16 節。
 
 `--keenetic` 顯示 KeeneticOS CLI 命令區塊——將 Keenetic 路由器
 連接為隧道客戶端。此區塊遵循 KeeneticOS 的 running-config 語法，可原樣

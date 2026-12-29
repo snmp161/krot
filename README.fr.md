@@ -274,6 +274,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # commandes CLI KeeneticOS : connecter un routeur Keenetic comme client (wg et awg 1.0/1.5/2.0, IPv4 uniquement)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# commandes OpenWrt UCI, MikroTik RouterOS et VyOS CLI (WireGuard natif uniquement)
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # adresse client spécifique
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -313,9 +318,10 @@ réaffichée ; vous pouvez seulement supprimer le client puis l'ajouter à nouve
 Les codes QR sont affichés avec des demi-blocs Unicode et supposent un terminal
 à l'arrière-plan sombre.
 
-Avec l’un de `--qr`, `--amnezia-key` ou `--keenetic`, la configuration en texte brut
-est omise. Toutes les représentations sélectionnées sont affichées dans cet ordre :
-AmneziaVPN key, QR code, commandes KeeneticOS.
+Avec l’un de `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`, `--mikrotik` ou `--vyos`,
+la configuration en texte brut est omise. Toutes les représentations sélectionnées sont
+affichées dans cet ordre : AmneziaVPN key, QR code, commandes KeeneticOS, OpenWrt,
+MikroTik RouterOS et VyOS.
 
 `--amnezia-key` affiche une clé AmneziaVPN : une seule ligne
 `vpn://…` à coller dans l'application AmneziaVPN (« Insert key »), par exemple en
@@ -324,6 +330,13 @@ l'envoyant via une messagerie. Elle contient la même configuration client :
 4 octets big-endian + zlib). La clé fonctionne pour tous les types, y compris `wg`.
 Le code QR de `--qr` contient le texte de la configuration — AmneziaVPN et
 AmneziaWG peuvent le scanner ; pour `wg`, WireGuard le peut également.
+
+`--openwrt`, `--mikrotik` et `--vyos` affichent respectivement des commandes
+OpenWrt UCI, MikroTik RouterOS et VyOS CLI. Ces formats prennent uniquement en
+charge WireGuard natif, y compris IPv4 et IPv6. Ils configurent seulement l’interface,
+ses adresses et le peer ; les routes, le NAT, le forwarding et le pare-feu restent
+à la charge de l’administrateur. Le DNS est affiché uniquement en commentaire et
+n’est pas appliqué. Voir la section 6.16 de la spécification.
 
 `--keenetic` affiche un bloc de commandes CLI KeeneticOS
 pour connecter un routeur Keenetic comme client du tunnel. Le bloc respecte la

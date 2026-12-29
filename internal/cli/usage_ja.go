@@ -46,8 +46,11 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --amnezia-key             クライアント設定の AmneziaVPN キー（vpn://...）のみを出力
   --keenetic                Keenetic ルーター向けの KeeneticOS CLI コマンドのみを出力
                             （wg および awg 1.0/1.5/2.0 トンネル、IPv4 のみ）
+  --openwrt                 OpenWrt UCI コマンドのみを出力（ネイティブ WireGuard のみ）
+  --mikrotik                MikroTik RouterOS コマンドのみを出力（ネイティブ WireGuard のみ）
+  --vyos                    VyOS CLI コマンドのみを出力（ネイティブ WireGuard のみ）
   これらのフラグのいずれかを使用した場合、プレーンテキストの設定は省略されます
-                            （順序: AmneziaVPN key、QR コード、KeeneticOS コマンド）。
+                            （順序: AmneziaVPN key、QR コード、KeeneticOS、OpenWrt、MikroTik RouterOS、VyOS コマンド）。
   --json                    テーブルではなく JSON で出力（list、list-client、udp-listener、udp-checker）
   --yes                     確認を省略（delete）
   --listen-duration N|Nm|Nh 合計リスニング時間: サフィックスなしの場合は分（デフォルト 15m、最大 24h）
@@ -63,7 +66,7 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id

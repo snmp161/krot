@@ -135,8 +135,20 @@ krot \- إدارة أنفاق WireGuard وAmneziaWG على خوادم Linux
 .B \-\-keenetic
 أيضًا طباعة أوامر KeeneticOS CLI. يدعم wg وawg 1.0/1.5/2.0 مع IPv4 فقط؛
 ولا يدعم awg3.
-عند استخدام أي من `--qr` أو `--amnezia-key` أو `--keenetic`، يتم حذف التكوين النصي العادي
-(الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS).
+عند استخدام أي من `--qr` أو `--amnezia-key` أو `--keenetic` أو `--openwrt` أو
+`--mikrotik` أو `--vyos`، يتم حذف التكوين النصي العادي (الترتيب: AmneziaVPN key،
+رمز QR، أوامر KeeneticOS وOpenWrt وMikroTik RouterOS وVyOS).
+.TP
+.B \-\-openwrt
+طباعة أوامر OpenWrt UCI فقط لعميل WireGuard الأصلي.
+.TP
+.B \-\-mikrotik
+طباعة أوامر MikroTik RouterOS فقط لعميل WireGuard الأصلي.
+.TP
+.B \-\-vyos
+طباعة أوامر VyOS CLI فقط لعميل WireGuard الأصلي.
+تدعم الصيغ الثلاث IPv4 وIPv6، وتُهيئ الواجهة وpeer فقط، وتطبع DNS كتعليق دون تطبيقه.
+لا تُهيئ المسارات أو NAT أو إعادة التوجيه أو جدار الحماية. AmneziaWG غير مدعوم.
 .TP
 .B \-\-json
 طباعة JSON بدلًا من الجدول في list وlist-client وأوضاع UDP. لا تُترجم مفاتيح
@@ -205,7 +217,7 @@ JSON وقيم الحالة وdetail.
 والكورية، واليابانية، والعربية الفصحى الحديثة، والفرنسية (فرنسا)، والألمانية
 (ألمانيا). تُتعرف مناطق ونصوص locale دون حساسية لحالة الأحرف. تختار القيم غير
 المعروفة، بما فيها C وPOSIX، الإنجليزية. لا تُترجم الأوامر والخيارات وJSON
-وملفات الإعداد وأوامر KeeneticOS وإكمال shell وبروتوكول UDP. تبقى أخطاء نظام
+وملفات الإعداد وأوامر KeeneticOS وOpenWrt وMikroTik RouterOS وVyOS وإكمال shell وبروتوكول UDP. تبقى أخطاء نظام
 التشغيل والبرامج الخارجية كما هي.
 .SH "حالة الخروج"
 .TP

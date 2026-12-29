@@ -140,8 +140,21 @@ aus.
 .B \-\-keenetic
 Gibt zusätzlich KeeneticOS-CLI-Befehle aus. Unterstützt wg und awg 1.0/1.5/2.0
 nur mit IPv4; awg3 wird nicht unterstützt.
-Bei Verwendung eines der Flags `--qr`, `--amnezia-key` oder `--keenetic` wird die
-Klartext-Konfiguration ausgelassen (Reihenfolge: AmneziaVPN key, QR-Code, KeeneticOS-Befehle).
+Bei Verwendung eines der Flags `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`,
+`--mikrotik` oder `--vyos` wird die Klartext-Konfiguration ausgelassen (Reihenfolge:
+AmneziaVPN key, QR-Code, Befehle für KeeneticOS, OpenWrt, MikroTik RouterOS und VyOS).
+.TP
+.B \-\-openwrt
+Gibt nur OpenWrt-UCI-Befehle für einen nativen WireGuard-Client aus.
+.TP
+.B \-\-mikrotik
+Gibt nur MikroTik-RouterOS-Befehle für einen nativen WireGuard-Client aus.
+.TP
+.B \-\-vyos
+Gibt nur VyOS-CLI-Befehle für einen nativen WireGuard-Client aus.
+Alle drei Formate unterstützen IPv4 und IPv6, konfigurieren nur Interface und Peer
+und geben DNS als Kommentar aus, ohne es anzuwenden. Routen, NAT, Forwarding und
+Firewall werden nicht konfiguriert. AmneziaWG wird nicht unterstützt.
 .TP
 .B \-\-json
 Gibt JSON statt einer Tabelle für list, list-client und UDP-Modi aus. JSON-Schlüssel
@@ -210,7 +223,7 @@ traditionelles Chinesisch (China), Spanisch (Mexiko), Portugiesisch (Brasilien),
 Koreanisch, Japanisch, modernes Standardarabisch, Französisch (Frankreich) und
 Deutsch (Deutschland). Regionen und Schriften von Locales werden ohne Beachtung
 der Groß-/Kleinschreibung erkannt. Unbekannte Werte einschließlich C und POSIX
-wählen Englisch. Befehle, Flags, JSON, Konfigurationsdateien, KeeneticOS-Befehle,
+wählen Englisch. Befehle, Flags, JSON, Konfigurationsdateien, Befehle für KeeneticOS, OpenWrt, MikroTik RouterOS und VyOS,
 Shell-Completion und das UDP-Protokoll werden nicht lokalisiert. Fehler des
 Betriebssystems und externer Programme bleiben unverändert.
 .SH "EXIT-STATUS"

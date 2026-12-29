@@ -277,6 +277,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # comandos CLI de KeeneticOS: conectar un router Keenetic como cliente (wg y awg 1.0/1.5/2.0, solo IPv4)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# comandos de OpenWrt UCI, MikroTik RouterOS y VyOS CLI (solo WireGuard nativo)
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # dirección de cliente específica
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -316,9 +321,10 @@ Guarda la configuración generada inmediatamente: no se puede recuperar de
 nuevo; solo puedes eliminar el cliente y añadirlo otra vez. Los códigos QR
 se imprimen con medios bloques Unicode y asumen un fondo de terminal oscuro.
 
-Con cualquiera de `--qr`, `--amnezia-key` o `--keenetic`, se omite la configuración
-en texto plano. Todas las representaciones seleccionadas se imprimen en este orden:
-AmneziaVPN key, código QR, comandos de KeeneticOS.
+Con cualquiera de `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`, `--mikrotik` o
+`--vyos`, se omite la configuración en texto plano. Todas las representaciones seleccionadas
+se imprimen en este orden: AmneziaVPN key, código QR, comandos de KeeneticOS, OpenWrt,
+MikroTik RouterOS y VyOS.
 
 `--amnezia-key` imprime una clave de AmneziaVPN
 — una sola línea `vpn://…` para pegar en la aplicación AmneziaVPN
@@ -328,6 +334,12 @@ del `qCompress` de Qt (longitud big-endian de 4 bytes + zlib). La clave
 funciona para todos los tipos, incluido `wg`. El código QR de `--qr`
 contiene el texto de la configuración — AmneziaVPN y AmneziaWG pueden
 escanearlo; para `wg`, WireGuard también puede.
+
+`--openwrt`, `--mikrotik` y `--vyos` imprimen comandos de OpenWrt UCI, MikroTik
+RouterOS y VyOS CLI, respectivamente. Estos formatos solo admiten WireGuard nativo,
+incluidos IPv4 e IPv6. Configuran únicamente la interfaz, sus direcciones y el peer:
+las rutas, NAT, el reenvío y el firewall quedan a cargo del administrador. El DNS
+solo se imprime como comentario y no se aplica. Consulta la sección 6.16 de la especificación.
 
 `--keenetic` imprime un bloque de comandos CLI de KeeneticOS para conectar un
 router Keenetic como cliente del túnel. El

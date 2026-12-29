@@ -137,8 +137,21 @@ I1-I5 미믹 체인을 생성합니다. 프로파일은
 .B \-\-keenetic
 KeeneticOS CLI 명령도 출력합니다. wg와 awg 1.0/1.5/2.0을 IPv4에서만 지원하며
 awg3는 지원하지 않습니다.
-`--qr`, `--amnezia-key` 또는 `--keenetic` 중 하나를 사용하면 일반 텍스트 구성은 생략합니다
-(순서: AmneziaVPN key, QR 코드, KeeneticOS 명령).
+`--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`, `--mikrotik` 또는 `--vyos`
+중 하나를 사용하면 일반 텍스트 구성은 생략합니다(순서: AmneziaVPN key, QR 코드,
+KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령).
+.TP
+.B \-\-openwrt
+네이티브 WireGuard 클라이언트를 위한 OpenWrt UCI 명령만 출력합니다.
+.TP
+.B \-\-mikrotik
+네이티브 WireGuard 클라이언트를 위한 MikroTik RouterOS 명령만 출력합니다.
+.TP
+.B \-\-vyos
+네이티브 WireGuard 클라이언트를 위한 VyOS CLI 명령만 출력합니다.
+세 형식 모두 IPv4와 IPv6를 지원하고 인터페이스와 peer만 구성하며 DNS를 적용하지
+않고 주석으로만 출력합니다. 경로, NAT, 전달 및 방화벽은 구성하지 않습니다.
+AmneziaWG는 지원하지 않습니다.
 .TP
 .B \-\-json
 list, list-client 및 UDP 모드에서 테이블 대신 JSON을 출력합니다. JSON 키,
@@ -205,7 +218,7 @@ LC_ALL이 비어 있거나 설정되지 않았을 때 사용됩니다.
 포르투갈어(브라질), 한국어, 일본어, 현대 표준 아랍어, 프랑스어(프랑스),
 독일어(독일)를 지원합니다. locale의 지역과 문자 체계는 대소문자를 구분하지 않고
 인식합니다. C와 POSIX를 포함한 알 수 없는 값은 영어를 선택합니다. 명령, 플래그,
-JSON, 구성 파일, KeeneticOS 명령, 셸 자동 완성 및 UDP 프로토콜은 현지화하지 않습니다.
+JSON, 구성 파일, KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령, 셸 자동 완성 및 UDP 프로토콜은 현지화하지 않습니다.
 운영 체제와 외부 프로그램의 오류는 원문 그대로 유지됩니다.
 .SH "종료 상태"
 .TP

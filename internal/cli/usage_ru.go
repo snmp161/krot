@@ -46,8 +46,11 @@ const usageTextRussian = `krot — управление туннелями WireG
   --amnezia-key             вывести только ключ AmneziaVPN клиентского конфига (vpn://...)
   --keenetic                вывести только команды CLI KeeneticOS для роутера Keenetic
                             (туннели wg и awg 1.0/1.5/2.0, только IPv4)
+  --openwrt                 вывести только команды UCI OpenWrt (только нативный WireGuard)
+  --mikrotik                вывести только команды RouterOS MikroTik (только нативный WireGuard)
+  --vyos                    вывести только команды CLI VyOS (только нативный WireGuard)
   При любом из этих флагов стандартный конфиг не печатается
-                            (порядок: AmneziaVPN key, QR-код, команды KeeneticOS).
+                            (порядок: AmneziaVPN key, QR-код, команды KeeneticOS, OpenWrt, MikroTik RouterOS и VyOS).
   --json                    вывод JSON вместо таблицы (list, list-client, udp-listener, udp-checker)
   --yes                     не запрашивать подтверждение (delete)
   --listen-duration N|Nm|Nh общее время прослушивания: минуты без суффикса
@@ -64,7 +67,7 @@ const usageTextRussian = `krot — управление туннелями WireG
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id
