@@ -32,6 +32,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 	var clientText string
 	var qrCode string
 	var kgBlock string
+	var routerText routerOutputs
 	err := a.withLock(func() error {
 		t, err := a.findTunnel(cmd.Interface)
 		if err != nil {
@@ -179,8 +180,15 @@ func (a *App) addClient(cmd *cli.Command) error {
 		}
 
 		addrStrs := prefixStrings(addrs)
+		dns := clientDNS(ifc, cmd.DNS)
+		mtu, _ := strconv.Atoi(ifc.Get("MTU"))
+		routerText, err = buildRouterOutputs(cmd, t.amnezia, "krot "+t.name+": "+cmd.ID,
+			priv.String(), addrs, mtu, dns, serverPub.String(), psk, endpoint)
+		if err != nil {
+			return err
+		}
 		// Клиентский конфиг и QR полностью готовятся до изменений (SPEC 6.5).
-		clientText = renderClient(ifc, priv.String(), addrStrs, clientDNS(ifc, cmd.DNS), serverPub.String(), psk, endpoint, cmd.AllowedIPs, chain)
+		clientText = renderClient(ifc, priv.String(), addrStrs, dns, serverPub.String(), psk, endpoint, cmd.AllowedIPs, chain)
 		if cmd.QR {
 			var err error
 			qrCode, err = qr.Render(clientText)
@@ -214,7 +222,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 
 	// Стандартный конфиг печатается только без специальных представлений;
 	// приватный ключ клиента нигде не хранится (SPEC 5.2).
-	if !cmd.QR && !cmd.AmneziaKey && !cmd.Keenetic {
+	if !cmd.QR && !cmd.AmneziaKey && !cmd.Keenetic && !cmd.OpenWrt && !cmd.MikroTik && !cmd.VyOS {
 		a.printf("%s", clientText)
 	}
 	if cmd.AmneziaKey {
@@ -225,6 +233,15 @@ func (a *App) addClient(cmd *cli.Command) error {
 	}
 	if kgBlock != "" {
 		a.printf("\n%s\n", kgBlock)
+	}
+	if routerText.openwrt != "" {
+		a.printf("\n%s\n", routerText.openwrt)
+	}
+	if routerText.mikrotik != "" {
+		a.printf("\n%s\n", routerText.mikrotik)
+	}
+	if routerText.vyos != "" {
+		a.printf("\n%s\n", routerText.vyos)
 	}
 	return nil
 }

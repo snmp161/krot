@@ -46,8 +46,11 @@ const usageTextKorean = `krot — WireGuard 및 AmneziaWG 터널 관리
   --amnezia-key             클라이언트 구성의 AmneziaVPN 키(vpn://...)만 출력합니다
   --keenetic                Keenetic 라우터용 KeeneticOS CLI 명령만 출력합니다
                             (wg 및 awg 1.0/1.5/2.0 터널, IPv4 전용)
+  --openwrt                 OpenWrt UCI 명령만 출력(네이티브 WireGuard 전용)
+  --mikrotik                MikroTik RouterOS 명령만 출력(네이티브 WireGuard 전용)
+  --vyos                    VyOS CLI 명령만 출력(네이티브 WireGuard 전용)
   이 플래그 중 하나를 사용하면 일반 텍스트 구성은 생략합니다
-                            (순서: AmneziaVPN key, QR 코드, KeeneticOS 명령).
+                            (순서: AmneziaVPN key, QR 코드, KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령).
   --json                    테이블 대신 JSON 출력(list, list-client, udp-listener, udp-checker)
   --yes                     확인하지 않습니다(delete)
   --listen-duration N|Nm|Nh 총 수신 대기 시간: 접미사가 없으면 분(기본값 15m, 최대 24h)
@@ -63,7 +66,7 @@ const usageTextKorean = `krot — WireGuard 및 AmneziaWG 터널 관리
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id

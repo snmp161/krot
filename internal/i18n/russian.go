@@ -103,6 +103,7 @@ var russianMessages = map[string]string{
 	"interface %s: %v":                                         "интерфейс %s: %v",
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "цепочка мимикрии содержит %d символов, допускается не более %d (SPEC 7.1 V-06)",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic: интерфейс %s использует AmneziaWG %s, а KeeneticOS эту версию не поддерживает (поддерживаются 1.0, 1.5 и 2.0)",
+	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s поддерживает только WireGuard; AmneziaWG не поддерживается",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "профиль мимикрии %s нельзя использовать на интерфейсе %s: WireGuard (wg) не поддерживает параметры I1-I5",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic поддерживает только IPv4: %s является IPv6-адресом",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic поддерживает только IPv4: адрес клиента %s — IPv6; задайте через --ip только IPv4-адрес",

@@ -84,6 +84,9 @@ var paramTable = []param{
 	{"qr", true, map[Action]need{ActAddClient: opt}},
 	{"amnezia-key", true, map[Action]need{ActAddClient: opt}},
 	{"keenetic", true, map[Action]need{ActAddClient: opt}},
+	{"openwrt", true, map[Action]need{ActAddClient: opt}},
+	{"mikrotik", true, map[Action]need{ActAddClient: opt}},
+	{"vyos", true, map[Action]need{ActAddClient: opt}},
 	{"json", true, map[Action]need{ActList: opt, ActListClient: opt, ActUDPListener: opt, ActUDPChecker: opt}},
 	{"yes", true, map[Action]need{ActDelete: opt}},
 	{"address", false, map[Action]need{ActUDPChecker: req}},
@@ -117,6 +120,9 @@ type Command struct {
 	QR         bool
 	AmneziaKey bool
 	Keenetic   bool
+	OpenWrt    bool
+	MikroTik   bool
+	VyOS       bool
 	JSON       bool
 	Yes        bool
 
@@ -405,7 +411,9 @@ func (c *Command) fill(v map[string]string) error {
 			return errs.Invalidf("invalid --workers %q: must be an integer 1..%d", v["workers"], portcheck.MaxWorkers)
 		}
 	}
-	c.PSK, c.QR, c.AmneziaKey, c.Keenetic, c.JSON, c.Yes = c.Has("psk"), c.Has("qr"), c.Has("amnezia-key"), c.Has("keenetic"), c.Has("json"), c.Has("yes")
+	c.PSK, c.QR, c.AmneziaKey, c.Keenetic = c.Has("psk"), c.Has("qr"), c.Has("amnezia-key"), c.Has("keenetic")
+	c.OpenWrt, c.MikroTik, c.VyOS = c.Has("openwrt"), c.Has("mikrotik"), c.Has("vyos")
+	c.JSON, c.Yes = c.Has("json"), c.Has("yes")
 	c.Verbose = c.Has("verbose")
 	return nil
 }

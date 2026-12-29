@@ -103,6 +103,7 @@ var chineseTraditionalMessages = map[string]string{
 	"interface %s: %v":                                         "接口 %s：%v",
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "偽裝鏈包含 %d 個字符，最多允許 %d 個（SPEC 7.1 V-06）",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic：接口 %s 使用 AmneziaWG %s，KeeneticOS 不支持該版本（支持的版本：1.0、1.5、2.0）",
+	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s 僅支持 WireGuard，不支持 AmneziaWG",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "偽裝配置文件 %s 不能用於接口 %s：WireGuard（wg）不支持 I1-I5 參數",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic 僅支持 IPv4：%s 是 IPv6",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic 僅支持 IPv4：客戶端地址 %s 為 IPv6 地址；請使用 --ip 僅分配 IPv4 地址",

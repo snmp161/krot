@@ -136,8 +136,20 @@ AmneziaWG I1 签名数据包，最多 2048 个字符。仅对 awg 类型有效�
 .B \-\-keenetic
 同时输出 KeeneticOS CLI 命令。仅支持使用 IPv4 的 wg 和 awg 1.0/1.5/2.0；
 不支持 awg3。
-使用 `--qr`、`--amnezia-key` 或 `--keenetic` 中的任一标志时，不输出纯文本配置
-（顺序：AmneziaVPN key、QR 码、KeeneticOS 命令）。
+使用 `--qr`、`--amnezia-key`、`--keenetic`、`--openwrt`、`--mikrotik` 或 `--vyos`
+中的任一标志时，不输出纯文本配置（顺序：AmneziaVPN key、QR 码、KeeneticOS、
+OpenWrt、MikroTik RouterOS 和 VyOS 命令）。
+.TP
+.B \-\-openwrt
+仅输出用于原生 WireGuard 客户端的 OpenWrt UCI 命令。
+.TP
+.B \-\-mikrotik
+仅输出用于原生 WireGuard 客户端的 MikroTik RouterOS 命令。
+.TP
+.B \-\-vyos
+仅输出用于原生 WireGuard 客户端的 VyOS CLI 命令。
+这三种格式均支持 IPv4 和 IPv6，只配置接口和 peer，并且仅以注释形式输出 DNS，
+不予应用。不配置路由、NAT、转发或防火墙。不支持 AmneziaWG。
 .TP
 .B \-\-json
 在 list、list-client 和 UDP 模式下输出 JSON 而非表格。JSON 键以及状态和
@@ -202,7 +214,7 @@ detail 值不本地化。
 支持英语（美国）、俄语（俄罗斯）、简体中文和繁体中文（中国）、西班牙语
 （墨西哥）、葡萄牙语（巴西）、韩语、日语、现代标准阿拉伯语、法语（法国）
 和德语（德国）。识别 locale 的区域和文字时不区分大小写。包括 C 和 POSIX
-在内的未知值选择英语。命令、选项、JSON、配置文件、KeeneticOS 命令、shell
+在内的未知值选择英语。命令、选项、JSON、配置文件、KeeneticOS、OpenWrt、MikroTik RouterOS 和 VyOS 命令、shell
 补全和 UDP 协议不本地化。操作系统和外部程序的错误原样保留。
 .SH "退出状态"
 .TP

@@ -103,6 +103,7 @@ var koreanMessages = map[string]string{
 	"interface %s: %v":                                         "인터페이스 %s: %v",
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "미믹 체인은 %d자이며 최대 %d자까지 허용됩니다(SPEC 7.1 V-06)",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic: 인터페이스 %s은(는) KeeneticOS에서 지원하지 않는 AmneziaWG %s을(를) 사용합니다(지원 버전: 1.0, 1.5, 2.0)",
+	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s은(는) WireGuard만 지원하며 AmneziaWG는 지원하지 않습니다",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "미믹 프로파일 %s은(는) 인터페이스 %s에서 사용할 수 없습니다: WireGuard(wg)는 I1-I5 매개변수를 지원하지 않습니다",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic은 IPv4만 지원합니다: %s는 IPv6입니다",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic은 IPv4만 지원합니다: 클라이언트 주소 %s은(는) IPv6입니다. --ip로 IPv4 주소만 지정하세요",

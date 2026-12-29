@@ -138,8 +138,21 @@ I1-I5 ミミクリーチェーンを生成します。プロファイルは
 .B \-\-keenetic
 KeeneticOS CLI コマンドも出力します。wg と awg 1.0/1.5/2.0 を IPv4 でのみ
 サポートし、awg3 はサポートしていません。
-`--qr`、`--amnezia-key`、または `--keenetic` のいずれかを使用した場合、
-プレーンテキストの設定は省略されます（順序: AmneziaVPN key、QR コード、KeeneticOS コマンド）。
+`--qr`、`--amnezia-key`、`--keenetic`、`--openwrt`、`--mikrotik`、または `--vyos`
+のいずれかを使用した場合、プレーンテキストの設定は省略されます（順序: AmneziaVPN key、
+QR コード、KeeneticOS、OpenWrt、MikroTik RouterOS、VyOS コマンド）。
+.TP
+.B \-\-openwrt
+ネイティブ WireGuard クライアント用の OpenWrt UCI コマンドのみを出力します。
+.TP
+.B \-\-mikrotik
+ネイティブ WireGuard クライアント用の MikroTik RouterOS コマンドのみを出力します。
+.TP
+.B \-\-vyos
+ネイティブ WireGuard クライアント用の VyOS CLI コマンドのみを出力します。
+3 つの形式はいずれも IPv4 と IPv6 をサポートし、インターフェースと peer のみを設定し、
+DNS は適用せずコメントとしてのみ出力します。ルート、NAT、転送、ファイアウォールは
+設定しません。AmneziaWG はサポートしていません。
 .TP
 .B \-\-json
 list、list-client、UDP モードでテーブルの代わりに JSON を出力します。
@@ -207,7 +220,7 @@ LC_ALL が空または未設定の場合に使用されます。
 （メキシコ）、ポルトガル語（ブラジル）、韓国語、日本語、現代標準アラビア語、
 フランス語（フランス）、ドイツ語（ドイツ）をサポートします。locale の地域と
 文字体系は大文字小文字を区別せずに認識します。C や POSIX を含む不明な値は
-英語を選択します。コマンド、フラグ、JSON、設定ファイル、KeeneticOS コマンド、
+英語を選択します。コマンド、フラグ、JSON、設定ファイル、KeeneticOS、OpenWrt、MikroTik RouterOS、VyOS コマンド、
 シェル補完、UDP プロトコルはローカライズされません。OS と外部プログラムの
 エラーは原文のまま保持されます。
 .SH "終了ステータス"

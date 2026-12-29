@@ -46,8 +46,11 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --amnezia-key             仅输出客户端配置的 AmneziaVPN 密钥（vpn://...）
   --keenetic                仅输出用于 Keenetic 路由器的 KeeneticOS CLI 命令
                             （wg 和 awg 1.0/1.5/2.0 隧道，仅限 IPv4）
+  --openwrt                 仅输出 OpenWrt UCI 命令（仅限原生 WireGuard）
+  --mikrotik                仅输出 MikroTik RouterOS 命令（仅限原生 WireGuard）
+  --vyos                    仅输出 VyOS CLI 命令（仅限原生 WireGuard）
   使用其中任一标志时，不输出纯文本配置
-                            （顺序：AmneziaVPN key、QR 码、KeeneticOS 命令）。
+                            （顺序：AmneziaVPN key、QR 码、KeeneticOS、OpenWrt、MikroTik RouterOS 和 VyOS 命令）。
   --json                    使用 JSON 代替表格（list、list-client、udp-listener、udp-checker）
   --yes                     不要求确认（delete）
   --listen-duration N|Nm|Nh 总监听时间：无后缀时为分钟（默认 15m，最多 24h）
@@ -63,7 +66,7 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id

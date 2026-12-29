@@ -1,0 +1,20 @@
+# Requires: VyOS with native WireGuard. Rename wg0/krot-server if they already exist.
+# Routes, NAT, firewall and DNS are not configured; configure routing for AllowedIPs separately.
+# DNS (not applied): 1.1.1.1, fd00::53
+configure
+set interfaces wireguard wg0 private-key 'client-private-key'
+set interfaces wireguard wg0 mtu '1420'
+set interfaces wireguard wg0 description 'krot wg0: phone'
+set interfaces wireguard wg0 address '10.8.0.2/32'
+set interfaces wireguard wg0 address 'fd00:8::2/128'
+set interfaces wireguard wg0 peer krot-server public-key 'server-public-key'
+set interfaces wireguard wg0 peer krot-server preshared-key 'client-psk'
+set interfaces wireguard wg0 peer krot-server address 'vpn.example.com'
+set interfaces wireguard wg0 peer krot-server port '51820'
+set interfaces wireguard wg0 peer krot-server allowed-ips '0.0.0.0/0'
+set interfaces wireguard wg0 peer krot-server allowed-ips '10.20.0.0/16'
+set interfaces wireguard wg0 peer krot-server allowed-ips '::/0'
+set interfaces wireguard wg0 peer krot-server persistent-keepalive '25'
+commit
+save
+exit

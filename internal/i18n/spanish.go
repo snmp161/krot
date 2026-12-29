@@ -103,6 +103,7 @@ var spanishMessages = map[string]string{
 	"interface %s: %v":                                         "interfaz %s: %v",
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "la cadena de mimicry tiene %d caracteres, como máximo %d (SPEC 7.1 V-06)",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic: la interfaz %s usa AmneziaWG %s, versión que KeeneticOS no admite (versiones admitidas: 1.0, 1.5 y 2.0)",
+	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s solo admite WireGuard; no admite AmneziaWG",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "el perfil de mimicry %s no se puede usar en la interfaz %s: WireGuard (wg) no admite los parámetros I1-I5",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic solo admite IPv4: %s es IPv6",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic solo admite IPv4: la dirección del cliente %s es IPv6; use --ip para asignar solo una dirección IPv4",

@@ -46,8 +46,11 @@ Flags (--flag value oder --flag=value):
   --amnezia-key             gibt nur einen AmneziaVPN-Schlüssel für die Client-Konfiguration aus (vpn://...)
   --keenetic                gibt nur KeeneticOS-CLI-Befehle für einen Keenetic-Router aus
                             (wg- und awg-1.0/1.5/2.0-Tunnel, nur IPv4)
+  --openwrt                 gibt nur OpenWrt-UCI-Befehle aus (nur natives WireGuard)
+  --mikrotik                gibt nur MikroTik-RouterOS-Befehle aus (nur natives WireGuard)
+  --vyos                    gibt nur VyOS-CLI-Befehle aus (nur natives WireGuard)
   Bei Verwendung eines dieser Flags wird die Klartext-Konfiguration ausgelassen
-                            (Reihenfolge: AmneziaVPN key, QR-Code, KeeneticOS-Befehle).
+                            (Reihenfolge: AmneziaVPN key, QR-Code, Befehle für KeeneticOS, OpenWrt, MikroTik RouterOS und VyOS).
   --json                    JSON-Ausgabe statt Tabelle (list, list-client, udp-listener, udp-checker)
   --yes                     fragt nicht nach Bestätigung (delete)
   --listen-duration N|Nm|Nh Gesamtlaufzeit des Listeners: Minuten ohne Suffix
@@ -64,7 +67,7 @@ Flags pro Aktion:
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id

@@ -69,8 +69,11 @@ Flags (--flag value or --flag=value):
   --amnezia-key             print only an AmneziaVPN key for the client config (vpn://...)
   --keenetic                print only KeeneticOS CLI commands for a Keenetic router
                             (wg and awg 1.0/1.5/2.0 tunnels, IPv4 only)
+  --openwrt                 print only OpenWrt UCI commands (native WireGuard only)
+  --mikrotik                print only MikroTik RouterOS commands (native WireGuard only)
+  --vyos                    print only VyOS CLI commands (native WireGuard only)
   With any of these flags, the plain-text config is omitted
-                            (order: AmneziaVPN key, QR code, KeeneticOS commands).
+                            (order: AmneziaVPN key, QR code, KeeneticOS, OpenWrt, MikroTik RouterOS, and VyOS commands).
   --json                    JSON output instead of a table (list, list-client, udp-listener, udp-checker)
   --yes                     do not ask for confirmation (delete)
   --listen-duration N|Nm|Nh total listener runtime: minutes without a suffix
@@ -87,7 +90,7 @@ Flags per action:
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id

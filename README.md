@@ -270,6 +270,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # KeeneticOS CLI commands: connect a Keenetic router as a client (wg and awg 1.0/1.5/2.0, IPv4 only)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
+# OpenWrt UCI, MikroTik RouterOS, and VyOS CLI commands (native WireGuard only)
+sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
+sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
+
 # specific client address
 sudo krot --add-client --interface awg0 --id router --allowed-ips 10.8.0.0/24 --ip 10.8.0.50/32
 
@@ -307,9 +312,9 @@ Save the generated config immediately: it cannot be retrieved again; you can
 only delete the client and add it again. QR codes use compact Unicode quadrant
 characters (2×2 modules per character) and assume a dark terminal background.
 
-With any of `--qr`, `--amnezia-key`, or `--keenetic`, the plain-text config is
-omitted. All selected representations are printed in this order: AmneziaVPN key,
-QR code, KeeneticOS commands.
+With any of `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`, `--mikrotik`, or
+`--vyos`, the plain-text config is omitted. All selected representations are printed
+in this order: AmneziaVPN key, QR code, KeeneticOS, OpenWrt, MikroTik RouterOS, and VyOS commands.
 
 `--amnezia-key` prints an AmneziaVPN key — a single `vpn://…`
 line to paste into the AmneziaVPN app ("Insert key"), for example, by sending
@@ -318,6 +323,12 @@ base64url without `=` of Qt's `qCompress` (4-byte big-endian length + zlib).
 The key works for all types, including `wg`. The QR code from `--qr` contains
 the config text — AmneziaVPN and AmneziaWG can scan it; for `wg`, WireGuard
 can too.
+
+`--openwrt`, `--mikrotik`, and `--vyos` print OpenWrt UCI, MikroTik RouterOS,
+and VyOS CLI commands, respectively. These formats support native WireGuard only,
+including IPv4 and IPv6. They configure only the interface, its addresses, and the
+peer: routes, NAT, forwarding, and firewall are left to the administrator. DNS is
+printed only as a comment and is not applied. See section 6.16 of the spec.
 
 `--keenetic` prints a block of KeeneticOS CLI commands —
 connecting a Keenetic router as a tunnel client. The block follows the

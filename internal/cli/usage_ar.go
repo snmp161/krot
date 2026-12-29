@@ -46,8 +46,11 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --amnezia-key             طباعة مفتاح AmneziaVPN لتكوين العميل فقط (vpn://...)
   --keenetic                طباعة أوامر KeeneticOS CLI لجهاز Keenetic فقط
                             (أنفاق wg وawg 1.0/1.5/2.0، IPv4 فقط)
+  --openwrt                 يطبع فقط أوامر OpenWrt UCI (WireGuard الأصلي فقط)
+  --mikrotik                يطبع فقط أوامر MikroTik RouterOS (WireGuard الأصلي فقط)
+  --vyos                    يطبع فقط أوامر VyOS CLI (WireGuard الأصلي فقط)
   عند استخدام أي من هذه الأعلام، يتم حذف التكوين النصي العادي
-                            (الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS).
+                            (الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS وOpenWrt وMikroTik RouterOS وVyOS).
   --json                    إخراج JSON بدلًا من الجدول (list وlist-client وudp-listener وudp-checker)
   --yes                     عدم طلب التأكيد (delete)
   --listen-duration N|Nm|Nh إجمالي وقت الاستماع: الدقائق بدون لاحقة (الافتراضي 15m، بحد أقصى 24h)
@@ -63,7 +66,7 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --delete         --interface [--yes]
   --up, --down     --interface
   --add-client     --interface --id --allowed-ips [--ip] [--endpoint] [--psk] [--qr]
-                   [--dns] [--amnezia-key] [--mimic] [--keenetic]
+                   [--dns] [--amnezia-key] [--mimic] [--keenetic] [--openwrt] [--mikrotik] [--vyos]
   --delete-client  --interface --id
   --lock-client    --interface --id
   --unlock-client  --interface --id

@@ -103,6 +103,7 @@ var arabicMessages = map[string]string{
 	"interface %s: %v":                                         "الواجهة %s: %v",
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "سلسلة المحاكاة تحتوي على %d حرفًا، والحد الأقصى %d (SPEC 7.1 V-06)",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic: تستخدم الواجهة %s الإصدار %s من AmneziaWG، وهو إصدار لا يدعمه KeeneticOS (الإصدارات المدعومة: 1.0 و1.5 و2.0)",
+	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s يدعم WireGuard فقط؛ AmneziaWG غير مدعوم",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "لا يمكن استخدام ملف المحاكاة %s على الواجهة %s: لا يدعم WireGuard (wg) المعاملات I1-I5",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "يدعم --keenetic IPv4 فقط: %s هو IPv6",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "يدعم --keenetic بروتوكول IPv4 فقط: عنوان العميل %s من نوع IPv6؛ استخدم --ip لتعيين عنوان IPv4 فقط",
