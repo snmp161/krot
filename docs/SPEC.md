@@ -169,6 +169,9 @@ AmneziaWG поддерживает запрошенный тип:
 | `--qr` | — | — | — | — | — | н | — | — | — | — | — | — | — |
 | `--amnezia-key` | — | — | — | — | — | н | — | — | — | — | — | — | — |
 | `--keenetic` | — | — | — | — | — | н | — | — | — | — | — | — | — |
+| `--openwrt` | — | — | — | — | — | н | — | — | — | — | — | — | — |
+| `--mikrotik` | — | — | — | — | — | н | — | — | — | — | — | — | — |
+| `--vyos` | — | — | — | — | — | н | — | — | — | — | — | — | — |
 | `--json` | н | — | — | — | — | — | — | — | — | н | — | н | н |
 | `--yes` | — | — | н | — | — | — | — | — | — | — | — | — | — |
 | `--address` | — | — | — | — | — | — | — | — | — | — | — | — | **О** |
@@ -198,6 +201,9 @@ AmneziaWG поддерживает запрошенный тип:
 | `--qr` | флаг | дополнительно вывести клиентский конфиг QR-кодом |
 | `--amnezia-key` | флаг | дополнительно вывести клиентский конфиг ключом AmneziaVPN (`vpn://…`) |
 | `--keenetic` | флаг | дополнительно вывести команды CLI KeeneticOS для подключения роутера Keenetic (`wg`, `awg` 1.0/1.5, `awg2`; не `awg3`; только IPv4 — см. 6.13) |
+| `--openwrt` | флаг | дополнительно вывести UCI-команды OpenWrt для подключения роутера клиентом нативного WireGuard (6.16) |
+| `--mikrotik` | флаг | дополнительно вывести команды RouterOS для подключения роутера MikroTik клиентом нативного WireGuard (6.16) |
+| `--vyos` | флаг | дополнительно вывести команды VyOS для подключения роутера клиентом нативного WireGuard (6.16) |
 | `--json` | флаг | вывод в JSON вместо таблицы |
 | `--yes` | флаг | не спрашивать подтверждение |
 | `--address` | IPv4, IPv6 или hostname | адрес удалённого listener для `--udp-checker` (без порта) |
@@ -274,7 +280,8 @@ AmneziaWG поддерживает запрошенный тип:
 - Не локализуются имена действий и флагов, поля и значения JSON, стабильные
   статусы (`up`, `down`, `unknown`, `active`, `locked`, `ok`, `warn`, `fail`, `filtered`,
   `error`), файлы конфигов и их метаданные, клиентские ключи и QR-коды,
-  shell completion, команды и комментарии KeeneticOS, UDP-протокол. Тексты
+  shell completion, команды и комментарии KeeneticOS, OpenWrt, RouterOS и VyOS,
+  UDP-протокол. Тексты
   ошибок, полученные от ОС и внешних программ, сохраняются как есть.
 - Пакеты `.deb`/`.rpm` устанавливают сжатые `gzip -9n` man-страницы всех
   поддерживаемых языков: английскую в `/usr/share/man/man1/krot.1.gz`, русскую
@@ -493,12 +500,15 @@ IPv6 добавляется только если в `--ip` явно перед�
    PSK передаётся через stdin с завершающим переводом строки; временный файл не создаётся,
    а сам PSK не включается в аргументы команды.
 6. Если шаг 5 не удался — откатить конфиг к исходному состоянию, код `1`.
-7. При успешном добавлении без `--qr`, `--amnezia-key` и `--keenetic` вывести
-   стандартный клиентский конфиг. Если задано одно или несколько из этих флагов,
-   стандартный конфиг не печатается; выводятся все выбранные представления в
-   фиксированном порядке: сначала пустая строка и ключ AmneziaVPN key, затем
-   пустая строка и QR-код в терминал (символы Unicode quadrant), затем пустая
-   строка и команды CLI KeeneticOS (6.13). Сочетания флагов разрешены.
+7. При успешном добавлении без `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt`,
+   `--mikrotik` и `--vyos` вывести стандартный клиентский конфиг. Если задано одно
+   или несколько из этих флагов, стандартный конфиг не печатается; выводятся все
+   выбранные представления в фиксированном порядке, каждое с новой пустой строки:
+   AmneziaVPN key, QR-код в терминал (символы Unicode quadrant), команды CLI
+   KeeneticOS (6.13), OpenWrt, RouterOS и VyOS (6.16). Сочетания флагов разрешены.
+   Все представления проверяются и формируются до изменений серверного конфига и
+   работающего интерфейса; если хотя бы одно неприменимо, операция завершается
+   ошибкой без изменений и вывода.
 
 Quadrant-вывод упаковывает `2×2` модуля QR в одну терминальную ячейку. Используются
 стандартные символы Unicode quadrant; светлые модули на тёмном фоне изображаются
@@ -787,6 +797,84 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 При `--json` — массив объектов с полями `port`, `status`, `ping_sent`,
 `ping_ok`, `echo_sent`, `echo_ok`, `time_sent`, `time_ok`, `rtt_min_ms`,
 `rtt_avg_ms`, `rtt_max_ms`, `detail`.
+
+### 6.16. Вывод для OpenWrt, MikroTik и VyOS
+
+Флаги `--openwrt`, `--mikrotik` и `--vyos` при `--add-client` выводят команды
+для подключения соответствующего роутера клиентом **нативного WireGuard**.
+Любой AmneziaWG, включая compat и чужие конфиги, не поддерживается: ошибка `3`
+до каких-либо изменений. Если выбрано несколько представлений и одно из них
+неприменимо, не формируется ни одно из них (6.5).
+
+Общие правила:
+
+- Поддерживаются IPv4 и IPv6: адреса клиента, `AllowedIPs` и endpoint. IPv6-endpoint
+  передаётся отдельным host-параметром без квадратных скобок.
+- Выводятся PrivateKey, адреса клиента, MTU, PublicKey сервера, PSK при наличии,
+  endpoint, `AllowedIPs` в исходном порядке и `PersistentKeepalive = 25`.
+  Клиентский ListenPort не задаётся. Описание содержит `krot <интерфейс>: <id>`.
+- Создаются только интерфейс и peer. Маршруты (включая автоматические), NAT,
+  forwarding и firewall не настраиваются. Перед блоком выводится английский
+  комментарий о необходимости отдельно настроить маршрутизацию для `AllowedIPs`.
+- DNS определяется по 6.5, но выводится только в комментарии
+  `# DNS (not applied): <адреса>`; если DNS нет, этой строки нет. Настройки DNS
+  роутера не изменяются.
+- Имена объектов фиксированы; комментарий предлагает переименовать их при
+  конфликте. Существующие объекты не удаляются. Команды и комментарии не
+  локализуются (4.7).
+
+OpenWrt (`--openwrt`): требуется `wireguard-tools`; имена секций `krot` и
+`krot_server`. Блок завершается `uci commit network` и `ifup krot`:
+
+```sh
+uci set network.krot=interface
+uci set network.krot.proto='wireguard'
+uci set network.krot.private_key='<приватный ключ>'
+uci set network.krot.mtu='<mtu>'
+uci set network.krot.nohostroute='1'
+uci add_list network.krot.addresses='<адрес клиента>'   # для каждого адреса
+uci set network.krot_server=wireguard_krot
+uci set network.krot_server.description='krot <интерфейс>: <id>'
+uci set network.krot_server.public_key='<публичный ключ сервера>'
+uci set network.krot_server.preshared_key='<psk>'        # только при --psk
+uci add_list network.krot_server.allowed_ips='<сеть>'    # для каждой сети
+uci set network.krot_server.endpoint_host='<host>'
+uci set network.krot_server.endpoint_port='<port>'
+uci set network.krot_server.persistent_keepalive='25'
+uci set network.krot_server.route_allowed_ips='0'
+uci commit network
+ifup krot
+```
+
+MikroTik (`--mikrotik`): требуется RouterOS 7 с нативным WireGuard; имя
+интерфейса `krot-wg`:
+
+```sh
+/interface wireguard add name=krot-wg private-key="<приватный ключ>" mtu=<mtu> comment="krot <интерфейс>: <id>"
+/ip address add address=<IPv4/CIDR> interface=krot-wg    # для каждого IPv4
+/ipv6 address add address=<IPv6/CIDR> interface=krot-wg  # для каждого IPv6
+/interface wireguard peers add interface=krot-wg public-key="<публичный ключ сервера>" \
+    preshared-key="<psk>" endpoint-address="<host>" endpoint-port=<port> \
+    allowed-address="<AllowedIPs через запятую>" persistent-keepalive=25
+```
+
+`preshared-key` выводится только при `--psk`.
+
+VyOS (`--vyos`): имена интерфейса и peer `wg0` и `krot-server`; блок начинается
+`configure` и завершается `commit`, `save`, `exit`:
+
+```sh
+set interfaces wireguard wg0 private-key '<приватный ключ>'
+set interfaces wireguard wg0 mtu '<mtu>'
+set interfaces wireguard wg0 description 'krot <интерфейс>: <id>'
+set interfaces wireguard wg0 address '<адрес клиента>'  # для каждого адреса
+set interfaces wireguard wg0 peer krot-server public-key '<публичный ключ сервера>'
+set interfaces wireguard wg0 peer krot-server preshared-key '<psk>'  # только при --psk
+set interfaces wireguard wg0 peer krot-server address '<host>'
+set interfaces wireguard wg0 peer krot-server port '<port>'
+set interfaces wireguard wg0 peer krot-server allowed-ips '<сеть>'  # для каждой сети
+set interfaces wireguard wg0 peer krot-server persistent-keepalive '25'
+```
 
 ## 7. Параметры AmneziaWG: правила валидации и генерации
 
