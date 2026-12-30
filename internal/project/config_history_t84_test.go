@@ -53,11 +53,17 @@ func TestConfigHistoryDocumentationT84(t *testing.T) {
 				t.Errorf("%s misses %q", name, want)
 			}
 		}
-		files := text[strings.Index(text, "\n.SH FILES"):]
-		if end := strings.Index(files[1:], "\n.SH "); end >= 0 {
-			files = files[:end+1]
+		// Заголовки разделов локализованы: FILES — раздел, где описан /run/lock/krot.lock.
+		var files string
+		for _, section := range strings.Split(text, "\n.SH ") {
+			if strings.Contains(section, "\n.I /run/lock/krot.lock\n") {
+				files = section
+			}
 		}
-		if !strings.Contains(files, "/var/lib/krot") {
+		if files == "" {
+			t.Fatalf("%s has no FILES section with /run/lock/krot.lock", name)
+		}
+		if !strings.Contains(files, "\n.I /var/lib/krot\n") {
 			t.Errorf("%s FILES section does not list /var/lib/krot", name)
 		}
 	}

@@ -500,3 +500,38 @@ func TestPruneHistory(t *testing.T) {
 	}
 	e.mustRun(errs.NotFound, "--prune-history", "--interface", "nope", "--keep", "1", "--yes")
 }
+
+// SPEC 6.19, 6.3: если набор удаляемых ревизий изменился между вопросом и блокировкой,
+// вопрос повторяется под блокировкой.
+func TestPruneHistoryReconfirmation(t *testing.T) {
+	e := newEnv(t)
+	path := setupAWG0(t, e, true)
+	newLive(e, "awg", "awg0", path, true)
+	e.mustRun(0, "--history", "--interface", "awg0")
+	for _, act := range []string{"--lock-client", "--unlock-client"} {
+		e.tick(time.Minute)
+		e.mustRun(0, act, "--interface", "awg0", "--id", "phone-sergei")
+	}
+	e.tty = true
+	e.app.Stdin = strings.NewReader("y\ny\n")
+	cmd, err := cli.Parse([]string{"--prune-history", "--interface", "awg0", "--keep", "1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	runLock := func(fn func() error) error {
+		e.tick(time.Minute)
+		e.write(path, e.read(path)+"# edited before the lock\n")
+		return e.app.withLock(fn)
+	}
+	if err := e.app.pruneHistoryWithLock(cmd, runLock); err != nil {
+		t.Fatal(err)
+	}
+	prompts := e.stderr.String()
+	if strings.Count(prompts, "Continue? [y/N]") != 2 || !strings.Contains(prompts, "remove revisions 1-2, keep revisions 3-3") ||
+		!strings.Contains(prompts, "remove revisions 1-3, keep revisions 4-4") {
+		t.Fatalf("changed revision set needs a second prompt:\n%s", prompts)
+	}
+	if got := revisions(t, e, "awg0"); !slices.Equal(got, []int{4}) {
+		t.Fatalf("revisions = %v; want [4]", got)
+	}
+}

@@ -634,3 +634,42 @@ func TestDoctorHistoryDir(t *testing.T) {
 		t.Fatalf("file instead of dir: %q", got)
 	}
 }
+
+// SPEC 5.6: если после прерванной операции конфиг не совпадает ни с прежним, ни с целевым
+// содержимым, отличия записываются внешним изменением с новой ревизией.
+func TestJournalInterruptedForeignConfig(t *testing.T) {
+	e := newEnv(t)
+	path := setupAWG0(t, e, true)
+	orig := e.read(path)
+	newLive(e, "awg", "awg0", path, true)
+	e.mustRun(0, "--history", "--interface", "awg0")
+	edited := orig + "# edited during an interrupted operation\n"
+	e.write(path, edited)
+	writePending(t, e, "awg0", map[string]any{
+		"kind": "operation", "time": e.stamp(), "started": e.stamp(), "action": "lock-client", "client": "phone-sergei",
+		"args": map[string]any{"interface": "awg0", "id": "phone-sergei"}, "user": nil, "krot_version": "v1.2.3",
+		"revision": nil, "restored_revision": nil, "result": nil, "exit_code": nil,
+		"config": map[string]any{
+			"previous": map[string]any{"path": path, "revision": 1, "sha256": sum(orig)},
+			"target":   map[string]any{"path": path, "revision": nil, "sha256": strings.Repeat("f", 64)},
+			"current":  nil,
+		},
+		"live": nil, "steps": []any{},
+	})
+	e.tick(time.Minute)
+	e.mustRun(0, "--history", "--interface", "awg0")
+	recs := journal(t, e, "awg0")
+	if len(recs) != 3 {
+		t.Fatalf("journal = %+v; want external, interrupted and external records", recs)
+	}
+	intr, ext := recs[1], recs[2]
+	if !strIs(intr.Result, "interrupted") || intr.Revision != nil || intr.Config.Current == nil || intr.Config.Current.SHA256 != sum(orig) {
+		t.Fatalf("interrupted record must keep the last known config: %+v", intr)
+	}
+	if ext.Kind != "external" || ext.Action != "config" || !intIs(ext.Revision, 2) || ext.Config.Current.SHA256 != sum(edited) {
+		t.Fatalf("foreign config must be recorded as an external change: %+v", ext)
+	}
+	if revisionText(t, e, "awg0", 2) != edited {
+		t.Fatal("revision 2 must hold the foreign config")
+	}
+}
