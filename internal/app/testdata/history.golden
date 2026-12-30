@@ -1,0 +1,6 @@
+REVISION  TIME                  SOURCE    ACTION      CLIENT  RESULT
+1         2026-10-17T03:00:00Z  external  config      -       -
+2         2026-10-17T03:01:00Z  krot      add-client  tablet  ok
+-         2026-10-17T03:02:00Z  krot      add-client  tv      compensated
+3         2026-10-17T03:04:00Z  external  config      -       -
+4         2026-10-17T03:04:00Z  krot      restore     -       ok

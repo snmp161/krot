@@ -37,6 +37,8 @@ type env struct {
 	stdin  string
 	tty    bool
 	root   string
+	now    time.Time         // текущее время App.Now; tick сдвигает его
+	vars   map[string]string // окружение App.Getenv
 }
 
 func seededRand(seed uint64) *rand.ChaCha8 {
@@ -48,13 +50,15 @@ func seededRand(seed uint64) *rand.ChaCha8 {
 func newEnv(t *testing.T) *env {
 	t.Helper()
 	root := t.TempDir()
-	e := &env{t: t, root: root, stdout: &bytes.Buffer{}, stderr: &bytes.Buffer{}, fake: &execx.Fake{}}
+	e := &env{t: t, root: root, stdout: &bytes.Buffer{}, stderr: &bytes.Buffer{}, fake: &execx.Fake{},
+		now: fixedNow, vars: map[string]string{}}
 	paths := Paths{
 		WGDir:     filepath.Join(root, "etc/wireguard"),
 		AWGDir:    filepath.Join(root, "etc/amnezia/amneziawg"),
 		LockFile:  filepath.Join(root, "run/lock/krot.lock"),
 		ProcNet:   filepath.Join(root, "proc/net"),
 		SysModule: filepath.Join(root, "sys/module"),
+		StateDir:  filepath.Join(root, "var/lib/krot"),
 	}
 	e.mkdir(paths.WGDir)
 	e.mkdir(filepath.Join(paths.SysModule, "wireguard"))
@@ -74,7 +78,8 @@ func newEnv(t *testing.T) *env {
 		IsTTY:       func() bool { return e.tty },
 		Exec:        e.fake,
 		Rand:        seededRand(1),
-		Now:         func() time.Time { return fixedNow },
+		Now:         func() time.Time { return e.now },
+		Getenv:      func(key string) string { return e.vars[key] },
 		Euid:        func() int { return 0 },
 		Paths:       paths,
 		LockTimeout: 200 * time.Millisecond,
@@ -84,6 +89,9 @@ func newEnv(t *testing.T) *env {
 	}
 	return e
 }
+
+// tick сдвигает время App.Now.
+func (e *env) tick(d time.Duration) { e.now = e.now.Add(d) }
 
 func (e *env) mkdir(p string) {
 	e.t.Helper()

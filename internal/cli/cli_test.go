@@ -13,12 +13,14 @@ import (
 var actions = []Action{
 	ActList, ActCreate, ActDelete, ActUp, ActDown,
 	ActAddClient, ActDeleteClient, ActLockClient, ActUnlockClient, ActListClient,
+	ActHistory, ActRestore, ActPruneHistory,
 	ActDoctor, ActUDPListener, ActUDPChecker,
 }
 
 var params = []string{
 	"type", "interface", "ip", "port", "endpoint", "mtu", "dns", "i1", "mimic",
 	"id", "allowed-ips", "psk", "qr", "amnezia-key", "keenetic", "openwrt", "mikrotik", "vyos", "json", "yes",
+	"revision", "at", "keep", "before",
 	"address", "listen-duration", "timeout", "count", "echo-size", "workers", "verbose",
 }
 
@@ -27,7 +29,7 @@ var boolParams = map[string]bool{"psk": true, "qr": true, "amnezia-key": true, "
 // SPEC 4.3: матрица параметров. О — обязателен, н — необязателен, — — недопустим.
 var specMatrix = map[string]map[Action]string{
 	"type":            {ActList: "н", ActCreate: "О"},
-	"interface":       {ActList: "н", ActCreate: "н", ActDelete: "О", ActUp: "О", ActDown: "О", ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "О"},
+	"interface":       {ActList: "н", ActCreate: "н", ActDelete: "О", ActUp: "О", ActDown: "О", ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "О", ActHistory: "О", ActRestore: "О", ActPruneHistory: "О"},
 	"ip":              {ActList: "н", ActCreate: "О", ActAddClient: "н"},
 	"port":            {ActList: "н", ActCreate: "О", ActUDPListener: "О", ActUDPChecker: "О"},
 	"endpoint":        {ActCreate: "О", ActAddClient: "н"},
@@ -35,7 +37,7 @@ var specMatrix = map[string]map[Action]string{
 	"dns":             {ActCreate: "н", ActAddClient: "н"},
 	"i1":              {ActCreate: "н"},
 	"mimic":           {ActCreate: "н", ActAddClient: "н"},
-	"id":              {ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "н"},
+	"id":              {ActAddClient: "О", ActDeleteClient: "О", ActLockClient: "О", ActUnlockClient: "О", ActListClient: "н", ActHistory: "н"},
 	"allowed-ips":     {ActAddClient: "О"},
 	"psk":             {ActAddClient: "н"},
 	"qr":              {ActAddClient: "н"},
@@ -44,8 +46,12 @@ var specMatrix = map[string]map[Action]string{
 	"openwrt":         {ActAddClient: "н"},
 	"mikrotik":        {ActAddClient: "н"},
 	"vyos":            {ActAddClient: "н"},
-	"json":            {ActList: "н", ActListClient: "н", ActUDPListener: "н", ActUDPChecker: "н"},
-	"yes":             {ActDelete: "н"},
+	"json":            {ActList: "н", ActListClient: "н", ActHistory: "н", ActUDPListener: "н", ActUDPChecker: "н"},
+	"yes":             {ActDelete: "н", ActRestore: "н", ActPruneHistory: "н"},
+	"revision":        {ActRestore: "н"},
+	"at":              {ActRestore: "н"},
+	"keep":            {ActPruneHistory: "н"},
+	"before":          {ActPruneHistory: "н"},
 	"address":         {ActUDPChecker: "О"},
 	"listen-duration": {ActUDPListener: "н"},
 	"timeout":         {ActUDPChecker: "н"},
@@ -53,6 +59,12 @@ var specMatrix = map[string]map[Action]string{
 	"echo-size":       {ActUDPChecker: "н"},
 	"workers":         {ActUDPChecker: "н"},
 	"verbose":         {ActUDPListener: "н", ActUDPChecker: "н"},
+}
+
+// SPEC 4.3: пары, из которых обязателен ровно один параметр (¹ и ²).
+var specOneOf = map[Action][2]string{
+	ActRestore:      {"revision", "at"},
+	ActPruneHistory: {"keep", "before"},
 }
 
 // Валидное значение параметра для действия.
@@ -98,6 +110,14 @@ func validValue(p string, a Action) string {
 		return "64"
 	case "workers":
 		return "32"
+	case "revision":
+		return "12"
+	case "at":
+		return "2026-12-01T10:05:12Z"
+	case "keep":
+		return "100"
+	case "before":
+		return "2026-06-01"
 	}
 	panic(p)
 }
@@ -109,13 +129,17 @@ func flagArgs(p string, a Action) []string {
 	return []string{"--" + p, validValue(p, a)}
 }
 
-// Минимальный валидный набор: действие + все обязательные параметры.
+// Минимальный валидный набор: действие + все обязательные параметры; из пары
+// specOneOf — первый параметр, если except не входит в пару.
 func baseArgs(a Action, except string) []string {
 	args := []string{"--" + string(a)}
 	for _, p := range params {
 		if p != except && specMatrix[p][a] == "О" {
 			args = append(args, flagArgs(p, a)...)
 		}
+	}
+	if pair, ok := specOneOf[a]; ok && except != pair[0] && except != pair[1] {
+		args = append(args, flagArgs(pair[0], a)...)
 	}
 	return args
 }
@@ -135,7 +159,7 @@ func TestMatrix(t *testing.T) {
 					t.Errorf("--%s without required --%s: code %d; want 2", a, p, got)
 				}
 			case "н":
-				args := append(baseArgs(a, ""), flagArgs(p, a)...)
+				args := append(baseArgs(a, p), flagArgs(p, a)...)
 				if _, err := Parse(args); err != nil {
 					t.Errorf("--%s with optional --%s: %v", a, p, err)
 				}
