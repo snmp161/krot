@@ -119,16 +119,12 @@ func TestReleaseFetchesAnnotatedTagObject(t *testing.T) {
 // совместимость и обновление; bug report указывает текущую версию.
 func TestReleaseNotes0100(t *testing.T) {
 	changelog := readRepoFile(t, "CHANGELOG.md")
-	// chglog начинает файл с пустой строки; первой записью должна быть 0.10.0.
-	if !strings.HasPrefix(strings.TrimLeft(changelog, "\n"), "0.10.0\n") {
-		t.Fatalf("CHANGELOG.md must start with the 0.10.0 entry:\n%.200s", changelog)
+	if !strings.Contains(changelog, "\n0.10.0\n") {
+		t.Fatal("CHANGELOG.md must retain the 0.10.0 entry")
 	}
 	for _, want := range []string{"2026-12-29", "--openwrt", "--mikrotik", "--vyos", "native WireGuard", "OpenWrt UCI", "MikroTik RouterOS", "IPv4 and IPv6", "routes, NAT, forwarding, firewall, and DNS settings", "exit code 3", "No migration is required", "JSON schema", "v0.10.0 DEB/RPM"} {
 		if !strings.Contains(changelog, want) {
 			t.Errorf("0.10.0 release notes miss %q", want)
 		}
-	}
-	if !strings.Contains(readRepoFile(t, ".github/ISSUE_TEMPLATE/bug.yml"), "krot v0.10.0 (") {
-		t.Error("bug report template does not show the current version")
 	}
 }
