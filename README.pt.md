@@ -275,8 +275,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # comandos CLI do KeeneticOS: conectar um roteador Keenetic como cliente (wg e awg 1.0/1.5/2.0, somente IPv4)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# comandos do OpenWrt UCI, MikroTik RouterOS e VyOS CLI (somente WireGuard nativo)
+# comandos UCI do OpenWrt (WireGuard e AmneziaWG)
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# comandos do MikroTik RouterOS e VyOS CLI (somente WireGuard nativo)
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -334,10 +337,13 @@ incluindo `wg`. O código QR de `--qr` contém o texto da configuração —
 AmneziaVPN e AmneziaWG podem escaneá-lo; para `wg`, o WireGuard também pode.
 
 `--openwrt`, `--mikrotik` e `--vyos` imprimem comandos do OpenWrt UCI, MikroTik
-RouterOS e VyOS CLI, respectivamente. Esses formatos suportam somente WireGuard
-nativo, incluindo IPv4 e IPv6. Configuram apenas a interface, seus endereços e o
-peer: rotas, NAT, encaminhamento e firewall ficam a cargo do administrador. O DNS
-é impresso apenas como comentário e não é aplicado. Consulte a seção 6.16 da especificação.
+RouterOS e VyOS CLI, respectivamente. O OpenWrt suporta WireGuard e AmneziaWG;
+MikroTik e VyOS suportam somente WireGuard nativo. Os três formatos suportam IPv4
+e IPv6 e configuram apenas a interface, seus endereços e o peer: rotas, NAT,
+encaminhamento e firewall ficam a cargo do administrador. Para usar AmneziaWG no
+OpenWrt, são necessários `amneziawg-tools` com `kmod-amneziawg` ou `amneziawg-go`;
+`awg3` requer uma implementação com suporte ao AWG 3.1. O DNS é impresso apenas
+como comentário e não é aplicado. Consulte a seção 6.16 da especificação.
 
 `--keenetic` imprime um bloco de comandos CLI do KeeneticOS para conectar um
 roteador Keenetic como cliente do túnel. O

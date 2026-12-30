@@ -145,7 +145,7 @@ DNS-серверы для создаваемых клиентских конфи
 AmneziaVPN key, QR-код, команды KeeneticOS, OpenWrt, MikroTik RouterOS и VyOS).
 .TP
 .B \-\-openwrt
-Вывести только команды UCI OpenWrt для клиента нативного WireGuard.
+Вывести только команды UCI OpenWrt для клиента WireGuard или AmneziaWG.
 .TP
 .B \-\-mikrotik
 Вывести только команды MikroTik RouterOS для клиента нативного WireGuard.
@@ -154,7 +154,7 @@ AmneziaVPN key, QR-код, команды KeeneticOS, OpenWrt, MikroTik RouterOS
 Вывести только команды CLI VyOS для клиента нативного WireGuard.
 Все три формата поддерживают IPv4 и IPv6, создают только интерфейс и peer,
 а DNS выводят комментарием без применения. Маршруты, NAT, forwarding и firewall
-не настраиваются. AmneziaWG не поддерживается.
+не настраиваются. AmneziaWG поддерживается только в OpenWrt.
 .TP
 .B \-\-json
 Выводить JSON вместо таблицы для list, list-client и UDP-режимов. Поля JSON,

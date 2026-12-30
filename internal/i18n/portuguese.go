@@ -104,6 +104,7 @@ var portugueseMessages = map[string]string{
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "a cadeia de mimetismo tem %d caracteres, no máximo %d (SPEC 7.1 V-06)",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic: a interface %s usa o AmneziaWG %s, versão que o KeeneticOS não suporta (versões suportadas: 1.0, 1.5 e 2.0)",
 	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s suporta apenas WireGuard; AmneziaWG não é suportado",
+	"--openwrt: OpenWrt netifd does not support AmneziaWG parameter %s":                                        "--openwrt: OpenWrt netifd não suporta o parâmetro AmneziaWG %s",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "o perfil de mimetismo %s não pode ser usado na interface %s: o WireGuard (wg) não suporta os parâmetros I1-I5",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic suporta somente IPv4: %s é IPv6",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic suporta somente IPv4: o endereço do cliente %s é IPv6; use --ip para atribuir somente um endereço IPv4",

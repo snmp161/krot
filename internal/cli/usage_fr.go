@@ -46,7 +46,7 @@ Options (--flag value ou --flag=value) :
   --amnezia-key             affiche uniquement une clé AmneziaVPN de la configuration du client (vpn://...)
   --keenetic                affiche uniquement les commandes CLI KeeneticOS pour un routeur Keenetic
                             (tunnels wg et awg 1.0/1.5/2.0, IPv4 uniquement)
-  --openwrt                 affiche uniquement les commandes UCI OpenWrt (WireGuard natif uniquement)
+  --openwrt                 affiche uniquement les commandes UCI OpenWrt (WireGuard et AmneziaWG)
   --mikrotik                affiche uniquement les commandes MikroTik RouterOS (WireGuard natif uniquement)
   --vyos                    affiche uniquement les commandes CLI VyOS (WireGuard natif uniquement)
   Avec l’un de ces drapeaux, la configuration en texte brut est omise

@@ -46,7 +46,7 @@ Flags (--flag value ou --flag=value):
   --amnezia-key             imprime apenas uma chave AmneziaVPN da configuração do cliente (vpn://...)
   --keenetic                imprime apenas comandos CLI do KeeneticOS para um router Keenetic
                             (túneis wg e awg 1.0/1.5/2.0, somente IPv4)
-  --openwrt                 imprime apenas comandos UCI do OpenWrt (somente WireGuard nativo)
+  --openwrt                 imprime apenas comandos UCI do OpenWrt (WireGuard e AmneziaWG)
   --mikrotik                imprime apenas comandos do MikroTik RouterOS (somente WireGuard nativo)
   --vyos                    imprime apenas comandos CLI do VyOS (somente WireGuard nativo)
   Com qualquer um destes flags, a configuração em texto simples é omitida

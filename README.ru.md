@@ -260,8 +260,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # команды CLI KeeneticOS: подключить роутер Keenetic клиентом (wg и awg 1.0/1.5/2.0, только IPv4)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# команды OpenWrt UCI, MikroTik RouterOS и VyOS CLI (только нативный WireGuard)
+# команды UCI OpenWrt (WireGuard и AmneziaWG)
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# команды MikroTik RouterOS и VyOS CLI (только нативный WireGuard)
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -305,10 +308,12 @@ big-endian + zlib). Ключ работает для всех типов, вкл
 конфига — его можно отсканировать в AmneziaVPN и AmneziaWG, а для типа `wg` — и в WireGuard.
 
 `--openwrt`, `--mikrotik` и `--vyos` печатают команды OpenWrt UCI, MikroTik RouterOS
-и VyOS CLI соответственно. Поддерживается только нативный WireGuard, включая IPv4
-и IPv6. Создаются только интерфейс, его адреса и peer; маршруты, NAT, forwarding
-и firewall настраивает администратор. DNS выводится только комментарием и не
-применяется. Формат — в разделе 6.16 ТЗ.
+и VyOS CLI соответственно. OpenWrt поддерживает WireGuard и AmneziaWG; MikroTik
+и VyOS — только нативный WireGuard. Все три формата поддерживают IPv4 и IPv6.
+Создаются только интерфейс, его адреса и peer; маршруты, NAT, forwarding и firewall
+настраивает администратор. Для AmneziaWG на OpenWrt требуются `amneziawg-tools`
+с `kmod-amneziawg` или `amneziawg-go`; для `awg3` нужна реализация с поддержкой
+AWG 3.1. DNS выводится только комментарием и не применяется. Формат — в разделе 6.16 ТЗ.
 
 `--keenetic` печатает блок команд CLI KeeneticOS — подключение роутера
 Keenetic клиентом туннеля. Блок повторяет синтаксис running-config KeeneticOS и

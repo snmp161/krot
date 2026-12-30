@@ -262,8 +262,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # أوامر KeeneticOS CLI: توصيل موجه Keenetic كعميل (wg وawg 1.0/1.5/2.0، وIPv4 فقط)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# أوامر OpenWrt UCI وMikroTik RouterOS وVyOS CLI (WireGuard الأصلي فقط)
+# أوامر OpenWrt UCI (WireGuard وAmneziaWG)
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# أوامر MikroTik RouterOS وVyOS CLI (WireGuard الأصلي فقط)
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -313,9 +316,12 @@ AmneziaVPN key، رمز QR، أوامر KeeneticOS وOpenWrt وMikroTik RouterOS
 الإعدادات؛ فيمكن لتطبيقي AmneziaVPN وAmneziaWG مسحه، وكذلك WireGuard في حالة `wg`.
 
 تطبع `--openwrt` و`--mikrotik` و`--vyos` أوامر OpenWrt UCI وMikroTik RouterOS
-وVyOS CLI على الترتيب. تدعم هذه الصيغ WireGuard الأصلي فقط، بما في ذلك IPv4 وIPv6.
-تُهيئ الواجهة وعناوينها وpeer فقط؛ أما المسارات وNAT وإعادة التوجيه وجدار الحماية
-فيضبطها المسؤول. يُطبع DNS كتعليق فقط ولا يُطبق. راجع القسم 6.16 من المواصفة.
+وVyOS CLI على الترتيب. يدعم OpenWrt بروتوكولي WireGuard وAmneziaWG، بينما يدعم
+MikroTik وVyOS بروتوكول WireGuard الأصلي فقط. تدعم الصيغ الثلاث IPv4 وIPv6،
+وتُهيئ الواجهة وعناوينها وpeer فقط؛ أما المسارات وNAT وإعادة التوجيه وجدار الحماية
+فيضبطها المسؤول. يتطلب استخدام AmneziaWG على OpenWrt تثبيت `amneziawg-tools`
+مع `kmod-amneziawg` أو `amneziawg-go`؛ ويتطلب `awg3` تنفيذًا يدعم AWG 3.1.
+يُطبع DNS كتعليق فقط ولا يُطبق. راجع القسم 6.16 من المواصفة.
 
 يطبع `--keenetic` مجموعة أوامر KeeneticOS CLI لتوصيل موجه Keenetic
 كعميل للنفق. تتبع المجموعة صياغة running-config في KeeneticOS، ويمكن لصقها كما هي

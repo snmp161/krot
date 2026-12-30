@@ -46,7 +46,7 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --amnezia-key             クライアント設定の AmneziaVPN キー（vpn://...）のみを出力
   --keenetic                Keenetic ルーター向けの KeeneticOS CLI コマンドのみを出力
                             （wg および awg 1.0/1.5/2.0 トンネル、IPv4 のみ）
-  --openwrt                 OpenWrt UCI コマンドのみを出力（ネイティブ WireGuard のみ）
+  --openwrt                 OpenWrt UCI コマンドのみを出力（WireGuard および AmneziaWG）
   --mikrotik                MikroTik RouterOS コマンドのみを出力（ネイティブ WireGuard のみ）
   --vyos                    VyOS CLI コマンドのみを出力（ネイティブ WireGuard のみ）
   これらのフラグのいずれかを使用した場合、プレーンテキストの設定は省略されます

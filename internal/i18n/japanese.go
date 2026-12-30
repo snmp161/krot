@@ -104,6 +104,7 @@ var japaneseMessages = map[string]string{
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "ミミクリーチェーンは %d 文字です。最大 %d 文字までです（SPEC 7.1 V-06）",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic: インターフェース %s は KeeneticOS がサポートしていない AmneziaWG %s を使用しています（サポート対象バージョン: 1.0、1.5、2.0）",
 	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s は WireGuard のみをサポートし、AmneziaWG はサポートしていません",
+	"--openwrt: OpenWrt netifd does not support AmneziaWG parameter %s":                                        "--openwrt: OpenWrt netifd は AmneziaWG パラメーター %s をサポートしていません",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "ミミクリープロファイル %s はインターフェース %s では使用できません: WireGuard（wg）は I1-I5 パラメーターをサポートしていません",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic は IPv4 のみをサポートします: %s は IPv6 です",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic は IPv4 のみをサポートします: クライアントアドレス %s は IPv6 です。--ip で IPv4 アドレスのみを割り当ててください",
