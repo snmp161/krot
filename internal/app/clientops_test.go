@@ -84,10 +84,15 @@ func TestDeleteClient(t *testing.T) {
 		e := newEnv(t)
 		path := setupAWG0(t, e, true)
 		orig := e.read(path)
-		e.fake.Fail("awg set", 1, "Unable to modify interface")
+		// SPEC 6.20: исход определяется наблюдением — peer остаётся в живом интерфейсе.
+		live := newLive(e, "awg", "awg0", path, true)
+		live.setFault = faultOn(map[int]string{1: faultBefore})
 		e.mustRun(errs.Internal, "--delete-client", "--interface", "awg0", "--id", "phone-sergei")
 		if e.read(path) != orig {
 			t.Fatal("config not rolled back")
+		}
+		if live.peer(peerKey(t, orig, "phone-sergei")) == nil {
+			t.Fatal("live peer must stay after the failed removal")
 		}
 	})
 }
@@ -138,10 +143,15 @@ func TestLockClient(t *testing.T) {
 		e := newEnv(t)
 		path := setupAWG0(t, e, true)
 		orig := e.read(path)
-		e.fake.Fail("awg set", 1, "Unable to modify interface")
+		// SPEC 6.20: исход определяется наблюдением — peer остаётся в живом интерфейсе.
+		live := newLive(e, "awg", "awg0", path, true)
+		live.setFault = faultOn(map[int]string{1: faultBefore})
 		e.mustRun(errs.Internal, "--lock-client", "--interface", "awg0", "--id", "phone-sergei")
 		if e.read(path) != orig {
 			t.Fatal("config not rolled back")
+		}
+		if live.peer(peerKey(t, orig, "phone-sergei")) == nil {
+			t.Fatal("live peer must stay after the failed removal")
 		}
 	})
 	t.Run("wg tunnel", func(t *testing.T) {
