@@ -8,7 +8,7 @@ import (
 // SPEC 5.6, 10 T86: бэклог фиксирует фоновое обнаружение внешних изменений с сохранением
 // существующей истории и без вмешательства в работу интерфейсов.
 func TestDaemonBackupBacklog(t *testing.T) {
-	backlog := readRepoFile(t, "docs/BACKLOG.md")
+	backlog := strings.Join(strings.Fields(readRepoFile(t, "docs/BACKLOG.md")), " ")
 	for _, want := range []string{
 		"**Демон фонового резервного копирования конфигов и живого состояния.**",
 		"netlink",
@@ -31,13 +31,13 @@ func TestDaemonBackupBacklog(t *testing.T) {
 
 // SPEC 10 T86: бэклог фиксирует сбор рядов RX/TX, выбор хранилища и API для запросов из krot.
 func TestDaemonTrafficStatsBacklog(t *testing.T) {
-	backlog := readRepoFile(t, "docs/BACKLOG.md")
+	backlog := strings.Join(strings.Fields(readRepoFile(t, "docs/BACKLOG.md")), " ")
 	for _, want := range []string{
 		"**Сбор и долговременное хранение статистики трафика в демоне.**",
 		"`wg|awg show <if> dump`",
 		"RX/TX",
 		"`krot:id`",
-		"уменьшении или переполнении счётчиков",
+		"уменьшения или переполнения",
 		"RRD",
 		"LSM",
 		"downsampling",
