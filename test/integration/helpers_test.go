@@ -319,6 +319,9 @@ func (tu *tunnel) addClient(t *testing.T, id string, extra ...string) string {
 }
 
 // clientUp поднимает клиентский интерфейс из выданного конфига в клиентском netns.
+// wg-quick запускается через bash: AppArmor-профиль wg-quick хоста (Ubuntu 26.04)
+// привязан к пути /usr/bin/wg-quick и разрешает читать конфиги только из /etc/wireguard,
+// а клиентский конфиг лежит во временном каталоге теста.
 func (tu *tunnel) clientUp(t *testing.T, cfg string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -326,8 +329,12 @@ func (tu *tunnel) clientUp(t *testing.T, cfg string) {
 	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	mustRun(t, "ip", "netns", "exec", nsCli, tu.quick, "up", path)
-	t.Cleanup(func() { run("ip", "netns", "exec", nsCli, tu.quick, "down", path) })
+	quick, err := exec.LookPath(tu.quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, "ip", "netns", "exec", nsCli, "bash", quick, "up", path)
+	t.Cleanup(func() { run("ip", "netns", "exec", nsCli, "bash", quick, "down", path) })
 }
 
 func ping(args ...string) bool {
