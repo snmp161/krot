@@ -9,7 +9,7 @@
       },
       "messages": {
         "path": "internal/i18n/russian.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_ru.go",
@@ -28,7 +28,7 @@
       },
       "messages": {
         "path": "internal/i18n/chinese_simplified.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_zh.go",
@@ -47,7 +47,7 @@
       },
       "messages": {
         "path": "internal/i18n/chinese_traditional.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_zh_hant.go",
@@ -66,7 +66,7 @@
       },
       "messages": {
         "path": "internal/i18n/spanish.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_es.go",
@@ -85,7 +85,7 @@
       },
       "messages": {
         "path": "internal/i18n/portuguese.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_pt.go",
@@ -104,7 +104,7 @@
       },
       "messages": {
         "path": "internal/i18n/korean.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_ko.go",
@@ -123,7 +123,7 @@
       },
       "messages": {
         "path": "internal/i18n/japanese.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_ja.go",
@@ -142,7 +142,7 @@
       },
       "messages": {
         "path": "internal/i18n/arabic.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_ar.go",
@@ -161,7 +161,7 @@
       },
       "messages": {
         "path": "internal/i18n/french.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_fr.go",
@@ -180,7 +180,7 @@
       },
       "messages": {
         "path": "internal/i18n/german.go",
-        "source_sha256": "79ddd097aeceae3044ab106f246c50069147f330333038f123745ac451d59c73"
+        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
       },
       "usage": {
         "path": "internal/cli/usage_de.go",
