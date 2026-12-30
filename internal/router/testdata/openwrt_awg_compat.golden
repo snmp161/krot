@@ -1,0 +1,23 @@
+# Requires: amneziawg-tools with kmod-amneziawg or amneziawg-go. Rename krot/krot_server if these sections already exist.
+# Routes, NAT, firewall and DNS are not configured; configure routing for AllowedIPs separately.
+# DNS (not applied): 1.1.1.1, fd00::53
+uci set network.krot=interface
+uci set network.krot.proto='amneziawg'
+uci set network.krot.private_key='client-private-key'
+uci set network.krot.mtu='1420'
+uci set network.krot.nohostroute='1'
+uci add_list network.krot.addresses='10.8.0.2/32'
+uci add_list network.krot.addresses='fd00:8::2/128'
+uci set network.krot_server=amneziawg_krot
+uci set network.krot_server.description='krot wg0: phone'
+uci set network.krot_server.public_key='server-public-key'
+uci set network.krot_server.preshared_key='client-psk'
+uci add_list network.krot_server.allowed_ips='0.0.0.0/0'
+uci add_list network.krot_server.allowed_ips='10.20.0.0/16'
+uci add_list network.krot_server.allowed_ips='::/0'
+uci set network.krot_server.endpoint_host='vpn.example.com'
+uci set network.krot_server.endpoint_port='51820'
+uci set network.krot_server.persistent_keepalive='25'
+uci set network.krot_server.route_allowed_ips='0'
+uci commit network
+ifup krot

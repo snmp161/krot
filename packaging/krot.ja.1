@@ -143,7 +143,7 @@ KeeneticOS CLI コマンドも出力します。wg と awg 1.0/1.5/2.0 を IPv4 
 QR コード、KeeneticOS、OpenWrt、MikroTik RouterOS、VyOS コマンド）。
 .TP
 .B \-\-openwrt
-ネイティブ WireGuard クライアント用の OpenWrt UCI コマンドのみを出力します。
+WireGuard または AmneziaWG クライアント用の OpenWrt UCI コマンドのみを出力します。
 .TP
 .B \-\-mikrotik
 ネイティブ WireGuard クライアント用の MikroTik RouterOS コマンドのみを出力します。
@@ -152,7 +152,7 @@ QR コード、KeeneticOS、OpenWrt、MikroTik RouterOS、VyOS コマンド）�
 ネイティブ WireGuard クライアント用の VyOS CLI コマンドのみを出力します。
 3 つの形式はいずれも IPv4 と IPv6 をサポートし、インターフェースと peer のみを設定し、
 DNS は適用せずコメントとしてのみ出力します。ルート、NAT、転送、ファイアウォールは
-設定しません。AmneziaWG はサポートしていません。
+設定しません。AmneziaWG は OpenWrt でのみサポートしています。
 .TP
 .B \-\-json
 list、list-client、UDP モードでテーブルの代わりに JSON を出力します。

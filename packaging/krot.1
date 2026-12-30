@@ -143,7 +143,7 @@ only; awg3 is not supported. With any of these flags, the plain-text config is
 omitted (order: AmneziaVPN key, QR code, KeeneticOS, OpenWrt, MikroTik RouterOS, and VyOS commands).
 .TP
 .B \-\-openwrt
-Print only OpenWrt UCI commands for a native WireGuard client.
+Print only OpenWrt UCI commands for a WireGuard or AmneziaWG client.
 .TP
 .B \-\-mikrotik
 Print only MikroTik RouterOS commands for a native WireGuard client.
@@ -152,7 +152,7 @@ Print only MikroTik RouterOS commands for a native WireGuard client.
 Print only VyOS CLI commands for a native WireGuard client.
 All three formats support IPv4 and IPv6, configure only the interface and peer,
 and print DNS as a comment without applying it. Routes, NAT, forwarding, and
-firewall are not configured. AmneziaWG is not supported.
+firewall are not configured. AmneziaWG is supported only by OpenWrt.
 .TP
 .B \-\-json
 Print JSON instead of a table for list, list-client, and UDP modes. JSON keys,

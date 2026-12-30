@@ -46,7 +46,7 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --amnezia-key             仅输出客户端配置的 AmneziaVPN 密钥（vpn://...）
   --keenetic                仅输出用于 Keenetic 路由器的 KeeneticOS CLI 命令
                             （wg 和 awg 1.0/1.5/2.0 隧道，仅限 IPv4）
-  --openwrt                 仅输出 OpenWrt UCI 命令（仅限原生 WireGuard）
+  --openwrt                 仅输出 OpenWrt UCI 命令（WireGuard 和 AmneziaWG）
   --mikrotik                仅输出 MikroTik RouterOS 命令（仅限原生 WireGuard）
   --vyos                    仅输出 VyOS CLI 命令（仅限原生 WireGuard）
   使用其中任一标志时，不输出纯文本配置

@@ -19,7 +19,7 @@ type routerOutputs struct {
 }
 
 // buildRouterOutputs prepares all selected router representations before any server changes (SPEC 6.5, 6.16).
-func buildRouterOutputs(cmd *cli.Command, amnezia bool, name, privateKey string, addresses []netip.Prefix,
+func buildRouterOutputs(cmd *cli.Command, amnezia bool, typ awg.Type, values awg.Params, name, privateKey string, addresses []netip.Prefix,
 	mtu int, dns, publicKey, psk, endpoint string) (routerOutputs, error) {
 	var out routerOutputs
 	if !cmd.OpenWrt && !cmd.MikroTik && !cmd.VyOS {
@@ -28,7 +28,7 @@ func buildRouterOutputs(cmd *cli.Command, amnezia bool, name, privateKey string,
 	for _, selected := range []struct {
 		enabled bool
 		flag    string
-	}{{cmd.OpenWrt, "--openwrt"}, {cmd.MikroTik, "--mikrotik"}, {cmd.VyOS, "--vyos"}} {
+	}{{cmd.MikroTik, "--mikrotik"}, {cmd.VyOS, "--vyos"}} {
 		if selected.enabled && amnezia {
 			return out, errs.Invalidf("%s supports only WireGuard; AmneziaWG is not supported", selected.flag)
 		}
@@ -49,8 +49,14 @@ func buildRouterOutputs(cmd *cli.Command, amnezia bool, name, privateKey string,
 		PublicKey: publicKey, EndpointHost: host, EndpointPort: port, PSK: psk,
 		AllowedIPs: cmd.AllowedIPs, Keepalive: keepalive, DNS: dns,
 	}
+	if amnezia {
+		params.Amnezia = &router.AmneziaParams{Type: typ, Values: values}
+	}
 	if cmd.OpenWrt {
-		out.openwrt = router.OpenWrt(params)
+		out.openwrt, err = router.OpenWrt(params)
+		if err != nil {
+			return out, errs.Wrap(errs.Invalid, err)
+		}
 	}
 	if cmd.MikroTik {
 		out.mikrotik = router.MikroTik(params)
