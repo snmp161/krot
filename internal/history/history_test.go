@@ -291,3 +291,56 @@ func TestPrune(t *testing.T) {
 		t.Fatalf("kept revision changed: %q, %v", got, err)
 	}
 }
+
+// SPEC 5.6: ошибки файловой системы истории возвращаются вызывающему коду, а не
+// скрываются; повреждённый pending.json — ошибка.
+func TestStoreErrors(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "var/lib/krot")
+	if err := os.MkdirAll(filepath.Dir(root), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(root, []byte("not a directory"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h := Store{Dir: root}.Interface("awg0")
+	if err := h.WriteRevision(1, []byte("x")); err == nil {
+		t.Error("WriteRevision under a file succeeded")
+	}
+	if err := h.Append(sampleRecord("add-client", "2026-12-01T10:00:00Z")); err == nil {
+		t.Error("Append under a file succeeded")
+	}
+	if err := h.SetPending(sampleRecord("add-client", "2026-12-01T10:00:00Z")); err == nil {
+		t.Error("SetPending under a file succeeded")
+	}
+	if _, err := h.Records(); err == nil {
+		t.Error("Records under a file succeeded")
+	}
+	if _, err := h.Revisions(); err == nil {
+		t.Error("Revisions under a file succeeded")
+	}
+	if _, err := h.Pending(); err == nil {
+		t.Error("Pending under a file succeeded")
+	}
+	if err := h.ClearPending(); err == nil {
+		t.Error("ClearPending under a file succeeded")
+	}
+	if err := h.Prune(1, ""); err == nil {
+		t.Error("Prune under a file succeeded")
+	}
+
+	good, dir := newIface(t)
+	if err := good.SetPending(sampleRecord("add-client", "2026-12-01T10:00:00Z")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "interfaces/awg0/pending.json"), []byte("{broken"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := good.Pending(); err == nil {
+		t.Error("broken pending.json accepted")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "interfaces/awg0/revisions"), nil, 0o600); err == nil {
+		if _, err := good.Revisions(); err == nil {
+			t.Error("Revisions on a file succeeded")
+		}
+	}
+}

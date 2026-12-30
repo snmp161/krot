@@ -673,3 +673,17 @@ func TestJournalInterruptedForeignConfig(t *testing.T) {
 		t.Fatal("revision 2 must hold the foreign config")
 	}
 }
+
+// SPEC 5.6: нечитаемый pending.json — ошибка истории до изменений, код 1.
+func TestJournalPendingUnreadable(t *testing.T) {
+	e := newEnv(t)
+	path := setupAWG0(t, e, true)
+	orig := e.read(path)
+	newLive(e, "awg", "awg0", path, true)
+	e.mustRun(0, "--history", "--interface", "awg0")
+	e.mkdir(filepath.Join(e.historyDir("awg0"), "pending.json"))
+	e.mustRun(errs.Internal, "--lock-client", "--interface", "awg0", "--id", "phone-sergei")
+	if e.read(path) != orig || e.calledPrefix("awg set") || !strings.Contains(e.stderr.String(), "cannot record the history of awg0") {
+		t.Fatalf("unreadable pending.json must stop the operation before changes: %q", e.stderr)
+	}
+}
