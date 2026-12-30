@@ -1,4 +1,11 @@
 
+0.11.0
+=============
+2026-12-30
+
+* Added AmneziaWG 1.x, 2.0, and 3.1 support to --openwrt, including compat configurations and generated mimic chains. The UCI output includes the same effective awg_* parameters as the text client config, with on/off switches rendered as 1/0. OpenWrt AmneziaWG requires amneziawg-tools with kmod-amneziawg or amneziawg-go; awg3 requires an implementation with AWG 3.1 support. Unsupported legacy J1-J3 and Itime parameters are rejected with exit code 3 before any server changes. MikroTik and VyOS remain native WireGuard only. Existing WireGuard OpenWrt output, client configuration formats, CLI flags, exit codes, and the JSON schema are unchanged. No migration is required; install the v0.11.0 DEB/RPM directly or upgrade with APT/DNF. (2134bd0)
+* Updated SPEC, all README translations, localized --help output, and manual pages with AmneziaWG OpenWrt examples, package requirements, and the unchanged WireGuard-only scope of MikroTik and VyOS. (62d5f66)
+
 0.10.0
 =============
 2026-12-29
