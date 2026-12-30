@@ -1,6 +1,7 @@
 package router
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/snmp161/krot/internal/awg"
@@ -57,6 +58,22 @@ func TestOpenWrtAmneziaGolden(t *testing.T) {
 			}
 			golden(t, tc.name, got)
 		})
+	}
+}
+
+// SPEC 6.16 T82: выключенные переключатели AWG 3.1 записываются как нули.
+func TestOpenWrtAmneziaBooleanOff(t *testing.T) {
+	p := openWrtAmneziaParams(awg.TypeAWG3,
+		awg.Param{Key: "RandomTrailers", Value: "off"},
+		awg.Param{Key: "DisableCookies", Value: "off"})
+	got, err := OpenWrt(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"network.krot.awg_random_trailers='0'", "network.krot.awg_disable_cookies='0'"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("output lacks %q:\n%s", want, got)
+		}
 	}
 }
 
