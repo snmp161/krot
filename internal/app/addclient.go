@@ -41,6 +41,14 @@ func (a *App) addClient(cmd *cli.Command) error {
 		if err := a.need(t.tool()); err != nil {
 			return err
 		}
+		live, err := a.observe(t)
+		if err != nil {
+			return err
+		}
+		hs, err := a.prepareHistory(t.name, observed{t: t, live: &live})
+		if err != nil {
+			return err
+		}
 		ifc, _ := t.conf.Interface()
 		if _, ok := t.conf.PeerByID(cmd.ID); ok {
 			return errs.Conflictf("client %s already exists on interface %s", cmd.ID, t.name)
@@ -59,7 +67,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 		if err != nil {
 			return err
 		}
-		addrs, err := clientAddresses(t, ifc, cmd.IPs)
+		addrs, err := clientAddresses(t, ifc, cmd.IPs, live)
 		if err != nil {
 			return err
 		}
@@ -198,8 +206,7 @@ func (a *App) addClient(cmd *cli.Command) error {
 			}
 		}
 
-		// Запись peer'а в конфиг.
-		orig := t.conf.Bytes()
+		// Запись peer'а в конфиг и живое применение по 6.20; при ошибке — откат конфига.
 		t.conf.AddPeer(conf.NewPeer{
 			ID:           cmd.ID,
 			Created:      a.Now().UTC().Format("2006-01-02T15:04:05Z"),
@@ -207,15 +214,8 @@ func (a *App) addClient(cmd *cli.Command) error {
 			PresharedKey: psk,
 			AllowedIPs:   addrStrs,
 		})
-		if err := a.save(t); err != nil {
-			return err
-		}
-		// Живое применение; при ошибке — откат конфига.
-		if err := a.applyPeer(t, pub.String(), addrStrs, psk); err != nil {
-			return a.rollback(t, orig, err)
-		}
-
-		return nil
+		change := peerChange{pub: pub.String(), present: true, allowed: addrStrs, psk: psk}
+		return a.commitPeers(hs, t, cmd, string(cmd.Action), live, []peerChange{change})
 	})
 	if err != nil {
 		return err
@@ -245,32 +245,6 @@ func (a *App) addClient(cmd *cli.Command) error {
 		a.printf("\n%s\n", routerText.vyos)
 	}
 	return nil
-}
-
-// applyPeer добавляет peer в поднятый интерфейс точечно: `wg|awg set <if> peer ...` (SPEC 6.5, 6.10).
-// PSK передаётся через /dev/stdin без создания временного файла.
-func (a *App) applyPeer(t *tunnel, pub string, allowed []string, psk string) error {
-	up, err := a.isUp(t)
-	if err != nil || !up {
-		return err
-	}
-	args := []string{"set", t.name, "peer", pub, "allowed-ips", strings.Join(allowed, ",")}
-	if psk != "" {
-		args = append(args, "preshared-key", "/dev/stdin")
-		_, err = a.Exec.RunWithStdin(t.tool(), psk+"\n", args...)
-		return err
-	}
-	_, err = a.Exec.Run(t.tool(), args...)
-	return err
-}
-
-// rollback возвращает конфиг к исходному состоянию после неудачной живой операции (код 1).
-func (a *App) rollback(t *tunnel, orig []byte, cause error) error {
-	t.conf = conf.Parse(orig)
-	if err := a.save(t); err != nil {
-		return i18n.Errorf("%v; rollback of %s also failed: %v", cause, t.path, err)
-	}
-	return i18n.Errorf("failed to apply the change to the running interface %s, config rolled back: %w", t.name, cause)
 }
 
 // clientEndpoint — host:port для клиентского конфига: --endpoint или # krot:endpoint (SPEC 6.5).
@@ -321,6 +295,20 @@ func serverPrefixes(ifc conf.Interface) []netip.Prefix {
 	return out
 }
 
+// liveUsedPrefixes — префиксы AllowedIPs живых peers поднятого интерфейса, в том числе
+// отсутствующих в конфиге: точно совпадающие адреса заняты (SPEC 6.5, 6.20 п. 2).
+func liveUsedPrefixes(live liveState) []netip.Prefix {
+	var out []netip.Prefix
+	for _, pub := range live.order {
+		for _, s := range live.peer(pub).allowed {
+			if pr, err := netip.ParsePrefix(s); err == nil {
+				out = append(out, pr)
+			}
+		}
+	}
+	return out
+}
+
 // usedPrefixes — занятые адреса: адреса сервера и AllowedIPs всех peer'ов (включая заблокированных и чужих).
 func usedPrefixes(c *conf.Config, servers []netip.Prefix) []netip.Prefix {
 	var out []netip.Prefix
@@ -340,12 +328,12 @@ func usedPrefixes(c *conf.Config, servers []netip.Prefix) []netip.Prefix {
 }
 
 // clientAddresses — адреса клиента: заданные вручную (проверка, код 5) или первые свободные (SPEC 6.5 п.2).
-func clientAddresses(t *tunnel, ifc conf.Interface, manual []netip.Prefix) ([]netip.Prefix, error) {
+func clientAddresses(t *tunnel, ifc conf.Interface, manual []netip.Prefix, live liveState) ([]netip.Prefix, error) {
 	servers := serverPrefixes(ifc)
 	if len(servers) == 0 {
 		return nil, errs.Invalidf("interface %s has no Address in %s", t.name, t.path)
 	}
-	used := usedPrefixes(t.conf, servers)
+	used := append(usedPrefixes(t.conf, servers), liveUsedPrefixes(live)...)
 	if len(manual) > 0 {
 		for _, p := range manual {
 			if err := ipalloc.Check(p.Addr(), servers, used); err != nil {

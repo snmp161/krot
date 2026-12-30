@@ -16,6 +16,9 @@ Actions (exactement une) :
   --lock-client     verrouille un client
   --unlock-client   déverrouille un client
   --list-client     liste les clients
+  --history         affiche l’historique de la configuration et le journal des opérations d’une interface
+  --restore         restaure une révision de la configuration et les pairs actifs d’une interface
+  --prune-history   supprime les anciennes révisions et entrées du journal d’une interface
   --doctor          vérifie l’environnement (outils, modules noyau, versions AmneziaWG)
   --udp-listener    listener UDP pour le diagnostic des ports
   --udp-checker     checker UDP pour le diagnostic des ports
@@ -51,8 +54,14 @@ Options (--flag value ou --flag=value) :
   --vyos                    affiche uniquement les commandes CLI VyOS (WireGuard natif uniquement)
   Avec l’un de ces drapeaux, la configuration en texte brut est omise
                             (ordre : AmneziaVPN key, QR code, commandes KeeneticOS, OpenWrt, MikroTik RouterOS et VyOS).
-  --json                    sortie JSON au lieu d’un tableau (list, list-client, udp-listener, udp-checker)
-  --yes                     ne demande pas de confirmation (delete)
+  --json                    sortie JSON au lieu d’un tableau
+                            (list, list-client, history, udp-listener, udp-checker)
+  --yes                     ne demande pas de confirmation (delete, restore, prune-history)
+  --revision N              révision de la configuration à restaurer, 1..999999
+  --at TIME                 restaure la révision en vigueur à TIME
+  --keep N                  conserve les N révisions les plus récentes, 1..999999 (prune-history)
+  --before TIME             supprime les révisions créées avant TIME (prune-history)
+  TIME : YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM] ; UTC sans décalage
   --listen-duration N|Nm|Nh durée totale d’écoute : minutes sans suffixe
                             (15m par défaut, maximum 24h)
   --timeout DURATION        délai d’attente du paquet, ex. 2s ou 500ms (défaut : 2s)
@@ -72,6 +81,9 @@ Options par action :
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         (aucune option ; fonctionne sans root)
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

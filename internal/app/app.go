@@ -23,6 +23,7 @@ type Paths struct {
 	LockFile  string // глобальная блокировка (SPEC 5.5)
 	ProcNet   string // /proc/net — занятые UDP-порты
 	SysModule string // /sys/module — загруженные модули ядра
+	StateDir  string // история конфигов и журнал операций (SPEC 5.6)
 }
 
 // DefaultPaths — пути на реальной системе (SPEC 3, 5.5).
@@ -33,6 +34,7 @@ func DefaultPaths() Paths {
 		LockFile:  "/run/lock/krot.lock",
 		ProcNet:   "/proc/net",
 		SysModule: "/sys/module",
+		StateDir:  "/var/lib/krot",
 	}
 }
 
@@ -45,6 +47,7 @@ type App struct {
 	Exec   execx.Runner
 	Rand   io.Reader // crypto/rand в рабочем коде
 	Now    func() time.Time
+	Getenv func(string) string // окружение: SUDO_USER для журнала (SPEC 5.6)
 	Euid   func() int
 	Paths  Paths
 
@@ -66,6 +69,7 @@ func New(version, commit, date string) *App {
 		Exec:        execx.OS{},
 		Rand:        rand.Reader,
 		Now:         time.Now,
+		Getenv:      os.Getenv,
 		Euid:        os.Geteuid,
 		Paths:       DefaultPaths(),
 		LockTimeout: 10 * time.Second,
@@ -142,6 +146,12 @@ func (a *App) run(args []string) error {
 		return a.list(cmd)
 	case cli.ActListClient:
 		return a.listClient(cmd)
+	case cli.ActHistory:
+		return a.history(cmd)
+	case cli.ActRestore:
+		return a.restore(cmd)
+	case cli.ActPruneHistory:
+		return a.pruneHistory(cmd)
 	}
 	return errs.New(errs.Internal, "action --%s is not implemented", cmd.Action)
 }

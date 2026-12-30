@@ -437,6 +437,50 @@ Notas:
   Acorta `I1` o vuelve a ejecutar el comando sin `--qr` para transferir la
   configuración como archivo o usar `--amnezia-key`.
 
+### Historial y restauración
+
+krot conserva el historial de la configuración de cada interfaz y un registro de
+sus operaciones en `/var/lib/krot` (modo `0700`, archivos del historial `0600`).
+Después de cada cambio correcto, la configuración se guarda como una revisión
+numerada. El registro anota qué cambió cada operación en la configuración y en la
+interfaz en ejecución, incluidas las comprobaciones y la compensación después de
+errores. Los cambios hechos fuera de krot, como ediciones manuales de la
+configuración o `wg set` y `awg set` en la interfaz en ejecución, se registran por
+separado como `external` la próxima vez que krot se ejecute para la interfaz.
+
+```sh
+sudo krot --history --interface awg0                  # revisiones y registro
+sudo krot --history --interface awg0 --id phone-sergei --json
+sudo krot --restore --interface awg0 --revision 12    # pide confirmación
+sudo krot --restore --interface awg0 --at "2026-12-01 10:00" --yes
+sudo krot --prune-history --interface awg0 --keep 100
+sudo krot --prune-history --interface awg0 --before 2026-06-01 --yes
+```
+
+- `--restore` escribe la revisión seleccionada y ajusta a ella los peers activos de
+  una interfaz en ejecución solo con comandos puntuales `wg set` y `awg set`, por lo
+  que los demás clientes conservan sus sesiones. Restaurar la revisión actual vuelve a
+  sincronizar la interfaz en ejecución con la configuración. Cada restauración crea
+  una revisión nueva, así que se puede deshacer.
+- Si la configuración `[Interface]` de la revisión es distinta y la interfaz está
+  activa, la restauración termina con el código `5`: aplicarla requiere un reinicio
+  que afecta a todos los clientes, así que primero ejecute `--down`.
+- `--at` elige la revisión vigente en ese momento. Acepta `YYYY-MM-DD` y
+  `YYYY-MM-DDTHH:MM[:SS]` con `Z` o `±HH:MM` opcional; una hora sin desplazamiento se
+  interpreta en UTC. Los cambios externos se fechan en el momento en que krot los
+  detecta.
+- El historial se conserva después de `--delete`: `--restore` vuelve a crear la
+  configuración y la interfaz permanece detenida hasta `krot --up`.
+- Si `wg set` o `awg set` falla o excede el tiempo de espera, krot revisa la interfaz
+  en ejecución. Un cambio que realmente se aplicó se conserva con una advertencia; un
+  cambio parcial se compensa solo para los peers afectados y la configuración se
+  revierte. Resultados del registro: `ok`, `failed`, `compensated`, `inconsistent`,
+  `unknown`, `interrupted`.
+- No hay limpieza automática: `--prune-history` elimina revisiones antiguas con
+  `--keep N` o `--before TIME`, y la revisión más reciente siempre se conserva.
+- Los archivos del historial contienen la clave privada del servidor y las PSK de los
+  clientes. Las claves privadas de los clientes nunca se almacenan.
+
 ### JSON
 
 `--list --json` produce un array de objetos con `interface`, `type`,
@@ -445,6 +489,9 @@ Notas:
 `id`, `public_key`, `addresses[]`, `status`, `latest_handshake` (hora Unix
 o `null`), `rx_bytes`, `tx_bytes`, `endpoint` (o `null`), `created` (o
 `null` para peers no administrados por krot). Un resultado vacío es `[]`.
+
+`--history --json` imprime los registros del historial como un arreglo; los campos
+se describen en la sección 5.6 de la especificación.
 
 `--udp-listener --json` imprime una línea de inicio después de abrir todos los sockets:
 `{"port_start":51820,"port_end":51822,"status":"listening"}`. Para un solo puerto,
@@ -456,10 +503,10 @@ o `null`), `rx_bytes`, `tx_bytes`, `endpoint` (o `null`), `created` (o
 |---|---|
 | 0 | éxito |
 | 1 | error interno o inesperado (incluido el fallo al aplicar un cambio a una interfaz en ejecución — configuración revertida) |
-| 2 | error de uso de CLI (flags; eliminar con clientes sin `--yes` cuando stdin no es una terminal) |
+| 2 | error de uso de CLI (flags; eliminar con clientes, restaurar o depurar el historial sin `--yes` cuando stdin no es una terminal) |
 | 3 | error de validación de valores (incluido endpoint ausente, "config too large for QR") |
-| 4 | objeto no encontrado (interfaz, cliente) |
-| 5 | conflicto: ya existe, dirección o puerto en uso, no hay direcciones libres |
+| 4 | objeto no encontrado (interfaz, cliente, revisión, historial) |
+| 5 | conflicto: ya existe, dirección o puerto en uso, no hay direcciones libres, la restauración requiere `--down` |
 | 6 | entorno: sin root, faltan herramientas, versión de AmneziaWG no soportada |
 | 7 | no se pudo adquirir el bloqueo `/run/lock/krot.lock` en 10 segundos |
 | 10 | operación cancelada por el usuario |
@@ -523,7 +570,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 - Todas las acciones que modifican toman un `flock` exclusivo en
   `/run/lock/krot.lock` — las ejecuciones concurrentes (por ejemplo, Salt y
   un humano) no pierden cambios.
-- krot no hace copias de seguridad.
+- El historial de configuraciones y el registro de operaciones se guardan en
+  `/var/lib/krot`; consulte Historial y restauración.
 
 ## Limitaciones
 

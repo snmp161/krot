@@ -16,6 +16,9 @@ Ações (exatamente uma):
   --lock-client     bloqueia um cliente
   --unlock-client   desbloqueia um cliente
   --list-client     lista os clientes
+  --history         mostra o histórico da configuração e o registro de operações de uma interface
+  --restore         restaura uma revisão da configuração e os peers ativos de uma interface
+  --prune-history   remove revisões antigas e entradas do registro de uma interface
   --doctor          verifica o ambiente (ferramentas, módulos de kernel, versões do AmneziaWG)
   --udp-listener    listener UDP para diagnóstico de portas
   --udp-checker     checker UDP para diagnóstico de portas
@@ -51,8 +54,14 @@ Flags (--flag value ou --flag=value):
   --vyos                    imprime apenas comandos CLI do VyOS (somente WireGuard nativo)
   Com qualquer um destes flags, a configuração em texto simples é omitida
                             (ordem: AmneziaVPN key, código QR, comandos do KeeneticOS, OpenWrt, MikroTik RouterOS e VyOS).
-  --json                    saída JSON em vez de tabela (list, list-client, udp-listener, udp-checker)
-  --yes                     não pede confirmação (delete)
+  --json                    saída JSON em vez de tabela
+                            (list, list-client, history, udp-listener, udp-checker)
+  --yes                     não pede confirmação (delete, restore, prune-history)
+  --revision N              revisão da configuração a restaurar, 1..999999
+  --at TIME                 restaura a revisão vigente no momento TIME
+  --keep N                  mantém as N revisões mais recentes, 1..999999 (prune-history)
+  --before TIME             remove as revisões criadas antes de TIME (prune-history)
+  TIME: YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM]; UTC quando não há deslocamento
   --listen-duration N|Nm|Nh tempo total de escuta: minutos sem sufixo
                             (padrão 15m, máximo 24h)
   --timeout DURATION        tempo limite do pacote, ex.: 2s ou 500ms (padrão: 2s)
@@ -72,6 +81,9 @@ Flags por ação:
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         (sem flags; funciona sem root)
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

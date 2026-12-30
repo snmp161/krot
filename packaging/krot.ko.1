@@ -24,6 +24,8 @@ krot \- Linux 서버에서 WireGuard 및 AmneziaWG 터널 관리
 또는
 .B awg set
 피어 호출만 사용하므로 다른 연결된 클라이언트에는 영향을 주지 않습니다.
+krot은 각 구성의 기록과 작업 로그를 보관하고, krot 밖에서 이루어진 변경을 기록하며,
+이전 리비전을 복원할 수 있습니다.
 .SH 작업
 .TP
 .B \-\-list
@@ -52,6 +54,19 @@ AmneziaVPN 키 및 KeeneticOS CLI 명령이 포함됩니다.
 .TP
 .B \-\-list\-client
 클라이언트, 주소, 상태, 마지막 핸드셰이크 및 트래픽 카운터를 나열합니다.
+.TP
+.B \-\-history
+인터페이스의 구성 기록과 작업 로그를 표시합니다. krot 밖에서 이루어진 변경도
+포함합니다. 테이블 또는 JSON 출력을 지원합니다.
+.TP
+.B \-\-restore
+구성 리비전을 복원하고 실행 중인 인터페이스의 활성 피어를 대상을 지정한 피어 호출만으로
+리비전에 맞춥니다. 다음 플래그가 없으면 확인을 요청합니다:
+.BR \-\-yes .
+.TP
+.B \-\-prune\-history
+인터페이스의 오래된 리비전과 로그 항목을 삭제합니다. 자동 정리는 없으며 최신 리비전은
+항상 유지됩니다.
 .TP
 .B \-\-doctor
 읽기 전용 환경 진단입니다. root가 필요하지 않으며 전역 잠금을 획득하지 않습니다.
@@ -154,11 +169,34 @@ WireGuard 또는 AmneziaWG 클라이언트를 위한 OpenWrt UCI 명령만 출�
 AmneziaWG는 OpenWrt에서만 지원합니다.
 .TP
 .B \-\-json
-list, list-client 및 UDP 모드에서 테이블 대신 JSON을 출력합니다. JSON 키,
-상태 값 및 detail 값은 현지화하지 않습니다.
+list, list-client, history 및 UDP 모드에서 테이블 대신 JSON을 출력합니다. JSON 키,
+상태 값 및 detail 값은 현지화되지 않습니다.
 .TP
 .B \-\-yes
-터널을 삭제할 때 확인하지 않습니다.
+터널 삭제, 리비전 복원 또는 기록 정리 시 확인을 요청하지 않습니다.
+.TP
+.BI \-\-revision " N"
+복원할 구성 리비전, 1부터 999999까지.
+.TP
+.BI \-\-at " TIME"
+TIME 시점에 적용되던 리비전을 복원합니다:
+.BR YYYY-MM-DD ,
+.B YYYY-MM-DDTHH:MM
+또는
+.B YYYY-MM-DDTHH:MM:SS
+형식이며 필요하면 그 뒤에
+.B Z
+또는
+.BR \(+-HH:MM 을
+덧붙일 수 있습니다. T 대신 공백을 사용할 수 있으며, 오프셋이 없는 시간은 UTC로
+해석합니다.
+.TP
+.BI \-\-keep " N"
+기록을 정리할 때 유지할 최신 리비전 수, 1부터 999999까지.
+.TP
+.BI \-\-before " TIME"
+기록을 정리할 때 TIME 이전에 생성된 리비전을 삭제합니다. TIME 형식은 복원과
+같습니다.
 .TP
 .BI \-\-timeout " DURATION"
 UDP 패킷의 응답 시간 제한입니다. 예:
@@ -235,10 +273,11 @@ JSON, 구성 파일, KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령, 셸
 잘못된 값.
 .TP
 .B 4
-인터페이스나 클라이언트를 찾을 수 없음.
+인터페이스, 클라이언트, 리비전 또는 기록을 찾을 수 없습니다.
 .TP
 .B 5
-충돌: 개체가 이미 존재하거나 주소나 포트가 사용 중입니다.
+충돌: 객체가 이미 있거나, 주소 또는 포트가 사용 중이거나, 복원하려면 먼저
+인터페이스를 중지해야 합니다.
 .TP
 .B 6
 환경 오류: 권한, 도구 또는 필요한 AmneziaWG 버전이 없습니다.
@@ -258,6 +297,17 @@ AmneziaWG 인터페이스 구성.
 .TP
 .I /run/lock/krot.lock
 krot 전역 잠금.
+.TP
+.I /var/lib/krot
+구성 기록과 작업 로그: 리비전은
+.IR interfaces/<interface>/revisions/ ,
+작업 로그는
+.IR journal.jsonl ,
+실행 중인 작업은
+.IR pending.json 에
+있습니다. krot은 이 디렉터리를 모드 0700으로 만듭니다. 이 디렉터리를 소유하는 패키지는
+없으며 purge를 포함해 패키지를 제거해도 삭제되지 않습니다. 기록에는 서버 개인 키와
+클라이언트 사전 공유 키가 들어 있습니다.
 .TP
 .I /etc/apt/sources.list.d/krot.list
 DEB 패키지가 설치하는 APT 소스.
@@ -302,6 +352,13 @@ sudo krot \-\-add\-client \-\-interface awg0 \-\-id phone \e
 krot \-\-udp\-checker \-\-address 203.0.113.1 \e
     \-\-port 51820:51830 \-\-workers 64 \-\-verbose
 .fi
+.PP
+인터페이스의 기록을 표시하고 리비전을 복원합니다:
+.PP
+.nf
+sudo krot \-\-history \-\-interface awg0
+sudo krot \-\-restore \-\-interface awg0 \-\-revision 12
+.fi
 .SH 참고
 help, version, doctor 또는 UDP 검사에는 root가 필요하지 않습니다. UDP 리스너는
 1024 미만 포트이거나 /proc/net/udp와 /proc/net/udp6를 읽을 수 없을 때만 root가
@@ -315,6 +372,11 @@ help, version, doctor 또는 UDP 검사에는 root가 필요하지 않습니다.
 인터페이스 구성 파일은 wg-quick/awg-quick처럼 일반 파일을 가리키는 심볼릭 링크일 수 있습니다.
 링크 이름이 인터페이스 이름으로 사용됩니다. 변경 내용은 링크를 교체하지 않고 대상 파일에
 기록되며, \-\-delete는 링크만 삭제합니다. 끊어진 링크는 경고와 함께 건너뜁니다.
+.PP
+wg set 또는 awg set이 실패하거나 시간 초과되면 krot은 실행 중인 인터페이스의 상태를
+읽습니다. 실제로 적용된 변경은 경고와 함께 유지되고, 일부만 적용된 변경은 영향을 받은
+피어에 대해서만 보정되며 구성은 롤백됩니다. krot 밖에서 이루어진 변경은 다음에 해당
+인터페이스에 대해 krot을 실행할 때 기록됩니다.
 .PP
 krot는 WireGuard나 AmneziaWG를 설치하지 않으며 NAT, 포워딩, 방화벽 규칙 또는
 sysctl 설정을 구성하지 않습니다.

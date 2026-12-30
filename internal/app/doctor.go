@@ -45,6 +45,7 @@ func (a *App) doctor() error {
 	a.doctorWGModule(add)
 	a.doctorAmnezia(add)
 	a.doctorDirs(add)
+	a.doctorHistory(add)
 
 	w := tabwriter.NewWriter(a.Stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(w, i18n.Text("CHECK\tSTATUS\tDETAIL"))
@@ -168,6 +169,36 @@ func (a *App) doctorDirs(add func(string, string, string)) {
 		default:
 			add(d.check, "fail", i18n.Sprintf("%s is not writable", nearestExisting(filepath.Dir(d.path))))
 		}
+	}
+}
+
+// historyOwnerUID — ожидаемый владелец каталога истории (root); тесты подменяют его.
+var historyOwnerUID uint32
+
+// doctorHistory — каталог истории (SPEC 5.6, 6.11): ok, если существует или может быть
+// создан; warn при режиме шире 0700 или владельце не root; fail, если это не каталог.
+func (a *App) doctorHistory(add func(string, string, string)) {
+	const check = "history dir"
+	dir := a.Paths.StateDir
+	switch st, err := statFile(dir); {
+	case err == nil && st.IsDir():
+		if mode := st.Mode().Perm(); mode&0o077 != 0 {
+			add(check, "warn", i18n.Sprintf("%s is accessible by other users (mode %04o): history contains server private keys", dir, mode))
+			return
+		}
+		if sys, ok := st.Sys().(*syscall.Stat_t); ok && sys.Uid != historyOwnerUID {
+			add(check, "warn", i18n.Sprintf("%s is not owned by root (uid %d)", dir, sys.Uid))
+			return
+		}
+		add(check, "ok", dir)
+	case err == nil:
+		add(check, "fail", i18n.Sprintf("%s exists and is not a directory", dir))
+	case !errors.Is(err, fs.ErrNotExist):
+		add(check, "fail", err.Error())
+	case accessWOK(filepath.Dir(dir)):
+		add(check, "ok", i18n.Sprintf("will be created: %s", dir))
+	default:
+		add(check, "fail", i18n.Sprintf("%s is not writable", nearestExisting(filepath.Dir(dir))))
 	}
 }
 

@@ -25,6 +25,8 @@ usam somente chamadas pontuais
 ou
 .B awg set
 peer, de modo que os demais clientes conectados não sejam afetados.
+O krot mantém o histórico de cada configuração e um registro das suas operações,
+registra alterações feitas fora do krot e pode restaurar uma revisão anterior.
 .SH AÇÕES
 .TP
 .B \-\-list
@@ -53,6 +55,20 @@ Desabilita ou restaura um cliente sem alterar outros peers.
 .TP
 .B \-\-list\-client
 Lista clientes, endereços, status, último handshake e contadores de tráfego.
+.TP
+.B \-\-history
+Mostra o histórico da configuração e o registro de operações de uma interface,
+incluindo alterações feitas fora do krot. Suporta saída em tabela ou JSON.
+.TP
+.B \-\-restore
+Restaura uma revisão da configuração e alinha a ela os peers ativos de uma interface
+em execução apenas com chamadas pontuais por peer. Pede confirmação, a menos que
+.B \-\-yes
+seja informado.
+.TP
+.B \-\-prune\-history
+Remove revisões antigas e entradas do registro de uma interface. Não há limpeza
+automática; a revisão mais recente é sempre mantida.
 .TP
 .B \-\-doctor
 Diagnóstico do ambiente somente de leitura. Não requer root nem obtém o bloqueio global.
@@ -154,11 +170,33 @@ e imprimem o DNS como comentário sem aplicá-lo. Rotas, NAT, encaminhamento e
 firewall não são configurados. AmneziaWG é suportado apenas pelo OpenWrt.
 .TP
 .B \-\-json
-Imprime JSON em vez de tabela para list, list-client e modos UDP. Chaves JSON e
-valores de status e detail não são localizados.
+Imprime JSON em vez de tabela para list, list-client, history e os modos UDP. As chaves
+JSON, os valores de status e os valores de detail não são localizados.
 .TP
 .B \-\-yes
-Não pede confirmação ao excluir um túnel.
+Não pede confirmação ao excluir um túnel, restaurar uma revisão ou limpar o histórico.
+.TP
+.BI \-\-revision " N"
+Revisão da configuração a restaurar, de 1 a 999999.
+.TP
+.BI \-\-at " TIME"
+Restaura a revisão vigente no momento TIME:
+.BR YYYY-MM-DD ,
+.B YYYY-MM-DDTHH:MM
+ou
+.BR YYYY-MM-DDTHH:MM:SS ,
+opcionalmente seguido de
+.B Z
+ou
+.BR \(+-HH:MM .
+Um espaço pode substituir o T. Um horário sem deslocamento é interpretado em UTC.
+.TP
+.BI \-\-keep " N"
+Número de revisões mais recentes mantidas ao limpar o histórico, de 1 a 999999.
+.TP
+.BI \-\-before " TIME"
+Remove as revisões criadas antes de TIME ao limpar o histórico. TIME usa o mesmo
+formato da restauração.
 .TP
 .BI \-\-timeout " DURATION"
 Tempo limite de resposta para um pacote UDP, por exemplo
@@ -237,10 +275,11 @@ Erro de uso da linha de comando.
 Valor inválido.
 .TP
 .B 4
-Interface ou cliente não encontrado.
+Interface, cliente, revisão ou histórico não encontrado.
 .TP
 .B 5
-Conflito: o objeto já existe, ou o endereço ou a porta está em uso.
+Conflito: o objeto já existe, um endereço ou uma porta está em uso, ou a restauração
+exige parar a interface primeiro.
 .TP
 .B 6
 Erro de ambiente: faltam privilégios, ferramentas ou uma versão necessária do AmneziaWG.
@@ -260,6 +299,17 @@ Configurações de interfaces AmneziaWG.
 .TP
 .I /run/lock/krot.lock
 Bloqueio global do krot.
+.TP
+.I /var/lib/krot
+Histórico de configurações e registro de operações: revisões em
+.IR interfaces/<interface>/revisions/ ,
+o registro em
+.IR journal.jsonl ,
+e a operação em andamento em
+.IR pending.json .
+O krot cria o diretório com modo 0700. Nenhum pacote é dono dele, e remover o pacote,
+inclusive com purge, não o exclui. O histórico contém a chave privada do servidor e as
+chaves pré-compartilhadas dos clientes.
 .TP
 .I /etc/apt/sources.list.d/krot.list
 Fonte APT instalada pelo pacote DEB.
@@ -304,6 +354,13 @@ Verificar uma faixa de portas UDP com 64 workers e mensagens de progresso:
 krot \-\-udp\-checker \-\-address 203.0.113.1 \e
     \-\-port 51820:51830 \-\-workers 64 \-\-verbose
 .fi
+.PP
+Mostrar o histórico de uma interface e restaurar uma revisão:
+.PP
+.nf
+sudo krot \-\-history \-\-interface awg0
+sudo krot \-\-restore \-\-interface awg0 \-\-revision 12
+.fi
 .SH NOTAS
 Root não é necessário para help, version, doctor ou UDP checking. O listener UDP
 requer root somente para portas abaixo de 1024 ou quando /proc/net/udp e
@@ -318,6 +375,12 @@ As configurações de interface podem ser links simbólicos para arquivos normai
 com wg-quick/awg-quick. O nome do link identifica a interface. As alterações são
 gravadas no arquivo de destino sem substituir o link, e \-\-delete remove apenas o link.
 Links quebrados são ignorados com um aviso.
+.PP
+Se wg set ou awg set falhar ou exceder o tempo limite, o krot lê o estado da interface
+em execução. Uma alteração realmente aplicada é mantida com um aviso; uma alteração
+aplicada parcialmente é compensada apenas para os peers afetados, e a configuração é
+revertida. Alterações feitas fora do krot são registradas no histórico na próxima vez
+que o krot for executado para a interface.
 .PP
 O krot não instala WireGuard ou AmneziaWG e não configura NAT, forwarding, regras
 de firewall ou parâmetros sysctl.

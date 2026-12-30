@@ -7,10 +7,18 @@ import (
 	"github.com/snmp161/krot/internal/i18n"
 )
 
+// clientChange — результат изменения конфига клиентской операцией: изменения живых peers,
+// сообщение и признак операции без изменений («already locked» и т. п.).
+type clientChange struct {
+	changes []peerChange
+	msg     string
+	noop    bool
+}
+
 // clientOp — общая часть --delete-client/--lock-client/--unlock-client: блокировка, поиск
-// интерфейса и клиента (только по krot:id), изменение конфига, точечная живая операция
-// и откат конфига при её неудаче (SPEC 6.6–6.8, 6.10).
-func (a *App) clientOp(cmd *cli.Command, op func(t *tunnel, p conf.Peer) (live func() error, msg string, err error)) error {
+// интерфейса и клиента (только по krot:id), история, изменение конфига и точечная живая
+// операция с проверкой и компенсацией (SPEC 5.6, 6.6–6.8, 6.10, 6.20).
+func (a *App) clientOp(cmd *cli.Command, op func(t *tunnel, p conf.Peer) (clientChange, error)) error {
 	return a.withLock(func() error {
 		t, err := a.findTunnel(cmd.Interface)
 		if err != nil {
@@ -19,77 +27,69 @@ func (a *App) clientOp(cmd *cli.Command, op func(t *tunnel, p conf.Peer) (live f
 		if err := a.need(t.tool()); err != nil {
 			return err
 		}
+		live, err := a.observe(t)
+		if err != nil {
+			return err
+		}
+		hs, err := a.prepareHistory(t.name, observed{t: t, live: &live})
+		if err != nil {
+			return err
+		}
 		p, ok := t.conf.PeerByID(cmd.ID)
 		if !ok {
 			return errs.NotFoundf("client %s not found on interface %s", cmd.ID, t.name)
 		}
-		orig := t.conf.Bytes()
-		live, msg, err := op(t, p)
+		ch, err := op(t, p)
 		if err != nil {
 			return err
 		}
-		if live != nil {
-			if err := a.save(t); err != nil {
+		if !ch.noop {
+			if err := a.commitPeers(hs, t, cmd, string(cmd.Action), live, ch.changes); err != nil {
 				return err
 			}
-			if err := live(); err != nil {
-				return a.rollback(t, orig, err)
-			}
 		}
-		a.printf("%s\n", msg)
+		a.printf("%s\n", ch.msg)
 		return nil
 	})
 }
 
 // SPEC 6.6: --delete-client. Заблокированного клиента нет в интерфейсе — живой вызов не нужен.
 func (a *App) deleteClient(cmd *cli.Command) error {
-	return a.clientOp(cmd, func(t *tunnel, p conf.Peer) (func() error, string, error) {
+	return a.clientOp(cmd, func(t *tunnel, p conf.Peer) (clientChange, error) {
 		if err := t.conf.RemovePeer(p.ID); err != nil {
-			return nil, "", err
+			return clientChange{}, err
 		}
-		live := func() error {
-			if p.Locked {
-				return nil
-			}
-			return a.removePeerLive(t, p.PublicKey())
+		ch := clientChange{msg: i18n.Sprintf("Client %s deleted from %s", p.ID, t.name)}
+		if !p.Locked {
+			ch.changes = []peerChange{{pub: p.PublicKey()}}
 		}
-		return live, i18n.Sprintf("Client %s deleted from %s", p.ID, t.name), nil
+		return ch, nil
 	})
 }
 
 // SPEC 6.7: --lock-client.
 func (a *App) lockClient(cmd *cli.Command) error {
-	return a.clientOp(cmd, func(t *tunnel, p conf.Peer) (func() error, string, error) {
+	return a.clientOp(cmd, func(t *tunnel, p conf.Peer) (clientChange, error) {
 		if p.Locked {
-			return nil, i18n.Sprintf("Client %s is already locked", p.ID), nil
+			return clientChange{msg: i18n.Sprintf("Client %s is already locked", p.ID), noop: true}, nil
 		}
 		if err := t.conf.LockPeer(p.ID, a.Now().UTC().Format("2006-01-02T15:04:05Z")); err != nil {
-			return nil, "", err
+			return clientChange{}, err
 		}
-		return func() error { return a.removePeerLive(t, p.PublicKey()) }, i18n.Sprintf("Client %s locked", p.ID), nil
+		return clientChange{changes: []peerChange{{pub: p.PublicKey()}}, msg: i18n.Sprintf("Client %s locked", p.ID)}, nil
 	})
 }
 
 // SPEC 6.8: --unlock-client — вживую возвращается с его AllowedIPs и PresharedKey.
 func (a *App) unlockClient(cmd *cli.Command) error {
-	return a.clientOp(cmd, func(t *tunnel, p conf.Peer) (func() error, string, error) {
+	return a.clientOp(cmd, func(t *tunnel, p conf.Peer) (clientChange, error) {
 		if !p.Locked {
-			return nil, i18n.Sprintf("Client %s is already unlocked", p.ID), nil
+			return clientChange{msg: i18n.Sprintf("Client %s is already unlocked", p.ID), noop: true}, nil
 		}
 		if err := t.conf.UnlockPeer(p.ID); err != nil {
-			return nil, "", err
+			return clientChange{}, err
 		}
-		live := func() error { return a.applyPeer(t, p.PublicKey(), p.AllowedIPs(), p.PresharedKey()) }
-		return live, i18n.Sprintf("Client %s unlocked", p.ID), nil
+		c := peerChange{pub: p.PublicKey(), present: true, allowed: p.AllowedIPs(), psk: p.PresharedKey()}
+		return clientChange{changes: []peerChange{c}, msg: i18n.Sprintf("Client %s unlocked", p.ID)}, nil
 	})
-}
-
-// removePeerLive удаляет peer из поднятого интерфейса: `wg|awg set <if> peer <pub> remove`.
-func (a *App) removePeerLive(t *tunnel, pub string) error {
-	up, err := a.isUp(t)
-	if err != nil || !up {
-		return err
-	}
-	_, err = a.Exec.Run(t.tool(), "set", t.name, "peer", pub, "remove")
-	return err
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/snmp161/krot/internal/conf"
 	"github.com/snmp161/krot/internal/errs"
 	"github.com/snmp161/krot/internal/fsutil"
+	"github.com/snmp161/krot/internal/history"
 	"github.com/snmp161/krot/internal/i18n"
 	"github.com/snmp161/krot/internal/keys"
 )
@@ -87,35 +88,68 @@ func (a *App) create(cmd *cli.Command) error {
 			Params:     kvs,
 		})
 
-		// 5. Атомарная запись.
+		// 5. Атомарная запись; до неё — история (SPEC 5.6).
 		dir := a.Paths.WGDir
 		if amnezia {
 			dir = a.Paths.AWGDir
 		}
-		if err := os.MkdirAll(dir, 0o700); err != nil {
-			return err
-		}
 		path := filepath.Join(dir, name+".conf")
-		if err := fsutil.WriteFileAtomic(path, data); err != nil {
+		tu := &tunnel{name: name, path: path, amnezia: amnezia, conf: conf.Parse(data), raw: data}
+		hs, err := a.prepareHistory(name, observed{})
+		if err != nil {
 			return err
 		}
+		op := a.beginOp(hs, name, cmd, string(cmd.Action))
+		op.rec.Config.Target = &history.ConfigState{Path: path, SHA256: sha(data)}
+		op.rec.Live = &history.LiveStates{Previous: &history.LiveState{Status: statusDown, Peers: []history.PeerState{}}}
+		if err := op.start(); err != nil {
+			return err
+		}
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			op.step("write-config", "", 1, err)
+			op.finish(resultFailed, errs.Internal, nil, nil)
+			return err
+		}
+		if err := fsutil.WriteFileAtomic(path, data); err != nil {
+			op.step("write-config", "", 1, err)
+			op.finish(resultFailed, errs.Internal, nil, nil)
+			return err
+		}
+		op.step("write-config", "", 0, nil)
 
 		// 6. Запуск; при ошибке — возврат системы в исходное состояние.
 		unit := unitName(amnezia, name)
-		if _, err := a.Exec.Run("systemctl", "enable", "--now", unit); err != nil {
+		start := "systemctl enable --now " + unit
+		if r, err := a.Exec.Run("systemctl", "enable", "--now", unit); err != nil {
+			op.step("systemctl", start, r.ExitCode, err)
 			var rb []string
-			if _, derr := a.Exec.Run("systemctl", "disable", "--now", unit); derr != nil {
+			result, current := resultFailed, (*history.ConfigState)(nil)
+			if r, derr := a.Exec.Run("systemctl", "disable", "--now", unit); derr != nil {
+				op.step("systemctl", "systemctl disable --now "+unit, r.ExitCode, derr)
 				rb = append(rb, i18n.Sprintf("failed to disable %s: %v", unit, derr))
+				result = resultInconsistent
+			} else {
+				op.step("systemctl", "systemctl disable --now "+unit, 0, nil)
 			}
 			if rerr := os.Remove(path); rerr != nil {
+				op.step("remove-config", "", 1, rerr)
 				rb = append(rb, i18n.Sprintf("failed to remove %s: %v", path, rerr))
+				result, current = resultInconsistent, op.rec.Config.Target
+			} else {
+				op.step("remove-config", "", 0, nil)
 			}
+			op.rec.Live.Current = a.observeAfter(tu, nil)
+			op.finish(result, errs.Internal, current, nil)
 			suffix := ""
 			if len(rb) > 0 {
 				suffix = i18n.Sprintf("; rollback incomplete: %s", strings.Join(rb, "; "))
 			}
 			return i18n.Errorf("failed to start %s, changes rolled back: %w%s", unit, err, suffix)
 		}
+		op.step("systemctl", start, 0, nil)
+		cur, rev := op.saveRevision(path, data)
+		op.rec.Live.Current = a.observeAfter(tu, nil)
+		op.finish(resultOK, 0, cur, rev)
 
 		// 7. Сводка.
 		a.printf("Interface %s created\n", name)

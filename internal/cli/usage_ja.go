@@ -16,6 +16,9 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --lock-client     クライアントをロック
   --unlock-client   クライアントのロックを解除
   --list-client     クライアントを一覧表示
+  --history         インターフェースの設定履歴と操作ジャーナルを表示
+  --restore         インターフェースの設定リビジョンとアクティブなピアを復元
+  --prune-history   インターフェースの古いリビジョンとジャーナルのレコードを削除
   --doctor          環境をチェック（ツール、カーネルモジュール、AmneziaWG バージョン）
   --udp-listener    ポート診断用 UDP リスナー
   --udp-checker     ポート診断用 UDP チェッカー
@@ -51,8 +54,14 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --vyos                    VyOS CLI コマンドのみを出力（ネイティブ WireGuard のみ）
   これらのフラグのいずれかを使用した場合、プレーンテキストの設定は省略されます
                             （順序: AmneziaVPN key、QR コード、KeeneticOS、OpenWrt、MikroTik RouterOS、VyOS コマンド）。
-  --json                    テーブルではなく JSON で出力（list、list-client、udp-listener、udp-checker）
-  --yes                     確認を省略（delete）
+  --json                    テーブルではなく JSON で出力
+                            （list、list-client、history、udp-listener、udp-checker）
+  --yes                     確認を省略（delete、restore、prune-history）
+  --revision N              復元する設定リビジョン、1..999999
+  --at TIME                 TIME の時点で有効だったリビジョンを復元
+  --keep N                  最新のリビジョンを N 個保持、1..999999（prune-history）
+  --before TIME             TIME より前に作成されたリビジョンを削除（prune-history）
+  TIME: YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM]（オフセットがなければ UTC）
   --listen-duration N|Nm|Nh 合計リスニング時間: サフィックスなしの場合は分（デフォルト 15m、最大 24h）
   --timeout DURATION        パケットのタイムアウト（例: 2s や 500ms、デフォルト: 2s）
   --count N                 ポートごとの各タイプのパケット数、1..100（デフォルト: 3）
@@ -71,6 +80,9 @@ const usageTextJapanese = `krot — WireGuard と AmneziaWG のトンネルを�
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         （フラグなし、root なしで動作）
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

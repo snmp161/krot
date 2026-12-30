@@ -16,6 +16,9 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --lock-client     قفل عميل
   --unlock-client   إلغاء قفل عميل
   --list-client     سرد العملاء
+  --history         عرض سجل إعدادات الواجهة وسجل عملياتها
+  --restore         استعادة مراجعة من إعدادات الواجهة ونظرائها النشطة
+  --prune-history   حذف المراجعات القديمة وقيود السجل للواجهة
   --doctor          فحص البيئة (الأدوات، وحدات النواة، إصدارات AmneziaWG)
   --udp-listener    مستمع UDP لتشخيص المنافذ
   --udp-checker     فاحص UDP لتشخيص المنافذ
@@ -51,8 +54,14 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --vyos                    يطبع فقط أوامر VyOS CLI (WireGuard الأصلي فقط)
   عند استخدام أي من هذه الأعلام، يتم حذف التكوين النصي العادي
                             (الترتيب: AmneziaVPN key، رمز QR، أوامر KeeneticOS وOpenWrt وMikroTik RouterOS وVyOS).
-  --json                    إخراج JSON بدلًا من الجدول (list وlist-client وudp-listener وudp-checker)
-  --yes                     عدم طلب التأكيد (delete)
+  --json                    إخراج JSON بدلًا من الجدول
+                            (list وlist-client وhistory وudp-listener وudp-checker)
+  --yes                     عدم طلب التأكيد (delete وrestore وprune-history)
+  --revision N              مراجعة الإعدادات المراد استعادتها، 1..999999
+  --at TIME                 استعادة المراجعة السارية في اللحظة TIME
+  --keep N                  الاحتفاظ بأحدث N من المراجعات، 1..999999 (prune-history)
+  --before TIME             حذف المراجعات المنشأة قبل TIME (prune-history)
+  TIME: YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM]؛ ودون إزاحة يُعدّ الوقت بتوقيت UTC
   --listen-duration N|Nm|Nh إجمالي وقت الاستماع: الدقائق بدون لاحقة (الافتراضي 15m، بحد أقصى 24h)
   --timeout DURATION        مهلة الحزمة، مثل 2s أو 500ms (الافتراضي: 2s)
   --count N                 حزم من كل نوع لكل منفذ، من 1 إلى 100 (الافتراضي: 3)
@@ -71,6 +80,9 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         (دون خيارات؛ يعمل دون root)
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

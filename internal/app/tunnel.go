@@ -15,6 +15,7 @@ import (
 	"github.com/snmp161/krot/internal/conf"
 	"github.com/snmp161/krot/internal/errs"
 	"github.com/snmp161/krot/internal/fsutil"
+	"github.com/snmp161/krot/internal/history"
 	"github.com/snmp161/krot/internal/i18n"
 )
 
@@ -24,6 +25,7 @@ type tunnel struct {
 	path    string
 	amnezia bool // конфиг в каталоге AmneziaWG
 	conf    *conf.Config
+	raw     []byte // содержимое файла при чтении — для истории (SPEC 5.6)
 }
 
 // tool — утилита управления: wg или awg (SPEC 3).
@@ -58,7 +60,7 @@ func readTunnel(path, name string, amnezia bool) (*tunnel, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &tunnel{name: name, path: path, amnezia: amnezia, conf: conf.Parse(b)}, nil
+	return &tunnel{name: name, path: path, amnezia: amnezia, conf: conf.Parse(b), raw: b}, nil
 }
 
 // findTunnel ищет конфиг интерфейса в обоих каталогах: нет — код 4, в обоих — код 5.
@@ -194,17 +196,44 @@ func (a *App) deleteTunnelWithLock(cmd *cli.Command, runLocked func(func() error
 		if err != nil {
 			return err
 		}
+		// Наблюдение не мешает удалению: ошибка чтения живого состояния — статус unknown.
+		live, err := a.observe(t)
+		if err != nil {
+			live = liveState{status: statusUnknown, peers: map[string]peerLive{}}
+		}
+		hs, err := a.prepareHistory(t.name, observed{t: t, live: &live})
+		if err != nil {
+			return err
+		}
 		if !cmd.Yes && !sameClientSet(confirmed, t.conf.Peers()) {
 			if err := a.confirmDelete(t, reader); err != nil {
 				return err
 			}
 		}
-		if _, err := a.Exec.Run("systemctl", "disable", "--now", t.unit()); err != nil {
-			return i18n.Errorf("failed to stop %s, config kept: %w", t.unit(), err)
-		}
-		if err := os.Remove(t.path); err != nil {
+		// SPEC 5.6, 6.3: актуальный конфиг уже сохранён ревизией; удаление — запись delete.
+		op := a.beginOp(hs, t.name, cmd, string(cmd.Action))
+		op.rec.Config.Previous = hs.state(t.path, t.raw)
+		op.rec.Live = &history.LiveStates{Previous: live.record(nil)}
+		if err := op.start(); err != nil {
 			return err
 		}
+		stop := "systemctl disable --now " + t.unit()
+		if r, err := a.Exec.Run("systemctl", "disable", "--now", t.unit()); err != nil {
+			op.step("systemctl", stop, r.ExitCode, err)
+			op.rec.Live.Current = a.observeAfter(t, nil)
+			op.finish(resultFailed, errs.Internal, op.rec.Config.Previous, nil)
+			return i18n.Errorf("failed to stop %s, config kept: %w", t.unit(), err)
+		}
+		op.step("systemctl", stop, 0, nil)
+		if err := os.Remove(t.path); err != nil {
+			op.step("remove-config", "", 1, err)
+			op.rec.Live.Current = a.observeAfter(t, nil)
+			op.finish(resultInconsistent, errs.Internal, op.rec.Config.Previous, nil)
+			return err
+		}
+		op.step("remove-config", "", 0, nil)
+		op.rec.Live.Current = a.observeAfter(t, nil)
+		op.finish(resultOK, 0, nil, nil)
 		a.printf("Interface %s deleted\n", t.name)
 		return nil
 	})
@@ -258,7 +287,11 @@ func (a *App) upDown(cmd *cli.Command, up bool) error {
 		if err := a.need(t.tool(), "systemctl"); err != nil {
 			return err
 		}
-		running, err := a.isUp(t)
+		live, err := a.observe(t)
+		if err != nil {
+			return err
+		}
+		hs, err := a.prepareHistory(t.name, observed{t: t, live: &live})
 		if err != nil {
 			return err
 		}
@@ -266,13 +299,26 @@ func (a *App) upDown(cmd *cli.Command, up bool) error {
 		if up {
 			verb, state = "start", "up"
 		}
-		if running == up {
+		if (live.status == statusUp) == up {
 			a.printf("Interface %s is already %s\n", t.name, state)
 			return nil
 		}
-		if _, err := a.Exec.Run("systemctl", verb, t.unit()); err != nil {
+		// SPEC 5.6, 6.4: запуск и остановка — записи журнала с живым состоянием до и после.
+		op := a.beginOp(hs, t.name, cmd, string(cmd.Action))
+		cfg := hs.state(t.path, t.raw)
+		op.rec.Config.Previous, op.rec.Config.Target = cfg, cfg
+		op.rec.Live = &history.LiveStates{Previous: live.record(nil)}
+		if err := op.start(); err != nil {
+			return err
+		}
+		r, err := a.Exec.Run("systemctl", verb, t.unit())
+		op.step("systemctl", "systemctl "+verb+" "+t.unit(), r.ExitCode, err)
+		op.rec.Live.Current = a.observeAfter(t, nil)
+		if err != nil {
+			op.finish(resultFailed, errs.Internal, cfg, nil)
 			return i18n.Errorf("systemctl %s %s failed: %w", verb, t.unit(), err)
 		}
+		op.finish(resultOK, 0, cfg, nil)
 		a.printf("Interface %s is %s\n", t.name, state)
 		return nil
 	})
