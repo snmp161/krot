@@ -51,10 +51,10 @@ func TestAddClientNativeRouterOutputs(t *testing.T) {
 	}
 }
 
-// SPEC 6.16 T79: любой AWG отклоняется кодом 3 без записи peer и живых изменений.
+// SPEC 6.16 T82: MikroTik и VyOS отклоняют любой AWG кодом 3 без записи peer и живых изменений.
 func TestAddClientRouterRejectsAWG(t *testing.T) {
 	for _, typ := range []string{"awg", "awg2", "awg3"} {
-		for _, flag := range []string{"--openwrt", "--mikrotik", "--vyos"} {
+		for _, flag := range []string{"--mikrotik", "--vyos"} {
 			t.Run(typ+flag, func(t *testing.T) {
 				e := newEnv(t)
 				e.mustRun(0, createArgs(typ)...)
