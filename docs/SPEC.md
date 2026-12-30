@@ -201,7 +201,7 @@ AmneziaWG поддерживает запрошенный тип:
 | `--qr` | флаг | дополнительно вывести клиентский конфиг QR-кодом |
 | `--amnezia-key` | флаг | дополнительно вывести клиентский конфиг ключом AmneziaVPN (`vpn://…`) |
 | `--keenetic` | флаг | дополнительно вывести команды CLI KeeneticOS для подключения роутера Keenetic (`wg`, `awg` 1.0/1.5, `awg2`; не `awg3`; только IPv4 — см. 6.13) |
-| `--openwrt` | флаг | дополнительно вывести UCI-команды OpenWrt для подключения роутера клиентом нативного WireGuard (6.16) |
+| `--openwrt` | флаг | дополнительно вывести UCI-команды OpenWrt для подключения роутера клиентом WireGuard или AmneziaWG (6.16) |
 | `--mikrotik` | флаг | дополнительно вывести команды RouterOS для подключения роутера MikroTik клиентом нативного WireGuard (6.16) |
 | `--vyos` | флаг | дополнительно вывести команды VyOS для подключения роутера клиентом нативного WireGuard (6.16) |
 | `--json` | флаг | вывод в JSON вместо таблицы |
@@ -801,8 +801,9 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
 ### 6.16. Вывод для OpenWrt, MikroTik и VyOS
 
 Флаги `--openwrt`, `--mikrotik` и `--vyos` при `--add-client` выводят команды
-для подключения соответствующего роутера клиентом **нативного WireGuard**.
-Любой AmneziaWG, включая compat и чужие конфиги, не поддерживается: ошибка `3`
+для подключения соответствующего роутера клиентом туннеля. OpenWrt поддерживает
+WireGuard и AmneziaWG всех типов, включая compat и чужие конфиги. MikroTik и VyOS
+поддерживают только нативный WireGuard: любой AmneziaWG отклоняется с ошибкой `3`
 до каких-либо изменений. Если выбрано несколько представлений и одно из них
 неприменимо, не формируется ни одно из них (6.5).
 
@@ -823,8 +824,10 @@ PORT     STATUS   PING    ECHO    TIME (min/avg/max)   DETAIL
   конфликте. Существующие объекты не удаляются. Команды и комментарии не
   локализуются (4.7).
 
-OpenWrt (`--openwrt`): требуется `wireguard-tools`; имена секций `krot` и
-`krot_server`. Блок завершается `uci commit network` и `ifup krot`:
+OpenWrt (`--openwrt`): для WireGuard требуется `wireguard-tools`, для AmneziaWG —
+`amneziawg-tools` с `kmod-amneziawg` или `amneziawg-go`; для `awg3` реализация должна
+поддерживать AWG 3.1. Имена секций `krot` и `krot_server`. Блок завершается
+`uci commit network` и `ifup krot`:
 
 ```sh
 uci set network.krot=interface
@@ -845,6 +848,31 @@ uci set network.krot_server.route_allowed_ips='0'
 uci commit network
 ifup krot
 ```
+
+Для AmneziaWG, включая compat без AWG-параметров, протокол и тип peer-секции:
+`amneziawg` и `amneziawg_krot`. Эффективные параметры клиентского конфига (7.5),
+включая сгенерированную mimic-цепочку (6.12), выводятся между `nohostroute` и
+адресами в каноническом порядке:
+
+```sh
+uci set network.krot.proto='amneziawg'
+uci set network.krot.awg_jc='<Jc>'
+uci set network.krot.awg_i1='<I1>'  # если задан I1
+uci set network.krot_server=amneziawg_krot
+```
+
+Соответствие опций: `Jc`, `Jmin`, `Jmax` → `awg_jc`, `awg_jmin`, `awg_jmax`;
+`S1`–`S4` → `awg_s1`–`awg_s4`; `H1`–`H4` → `awg_h1`–`awg_h4`;
+`I1`–`I5` → `awg_i1`–`awg_i5`; `HeaderProtectionKey` → `awg_header_protection_key`;
+`ContentPaddingAddition` → `awg_content_padding_addition`; `RekeyAfterTime` →
+`awg_rekey_after_time`; `RejectAfterTime` → `awg_reject_after_time`; `RekeyTimeout` →
+`awg_rekey_timeout`; `KeepaliveTimeout` → `awg_keepalive_timeout`;
+`MaxHandshakeAttempts` → `awg_max_handshake_attempts`; `RandomTrailers` и
+`DisableCookies` → `awg_random_trailers` и `awg_disable_cookies`. Значения `on`/`off`
+этих двух переключателей записываются как `1`/`0`. Остальные значения сохраняются
+без изменений, включая диапазоны и CPS-строки. Legacy-параметры `J1`–`J3` и `Itime`,
+которые netifd AmneziaWG не принимает, вызывают ошибку `3` до записи peer и живых
+изменений; значения не пропускаются молча.
 
 MikroTik (`--mikrotik`): требуется RouterOS 7 с нативным WireGuard; имя
 интерфейса `krot-wg`:
@@ -1384,6 +1412,7 @@ Smoke и lifecycle проверяют владение этими файлами
 | T78 | Подготовка и выпуск `v0.9.1` с T75–T77; версия `VERSION=0.9.1` в примерах установки всех README, curated release notes и актуальная версия в шаблоне bug report (9.2) |
 | T79 | `--openwrt`, `--mikrotik`, `--vyos`: команды для подключения роутеров клиентом нативного WireGuard; IPv4/IPv6, только интерфейс и peer, DNS комментарием, без маршрутов, NAT, forwarding и firewall; AmneziaWG отклоняется с кодом `3` (4.3, 4.4, 4.7, 6.5, 6.16) |
 | T80 | Подготовка и выпуск `v0.10.0` с T79; версия `VERSION=0.10.0` в примерах установки всех README, curated release notes и актуальная версия в шаблоне bug report (9.2) |
+| T82 | `--openwrt`: вывод UCI для WireGuard и AmneziaWG 1.x/2.0/3.1, включая compat и mimic-цепочки; единые эффективные AWG-параметры с текстовым конфигом, опции `awg_*`, отклонение legacy `J1`–`J3`/`Itime` без изменений; MikroTik и VyOS остаются только с WireGuard (4.4, 4.7, 6.5, 6.12, 6.16) |
 
 ## 11. Вне рамок
 

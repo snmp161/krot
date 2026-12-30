@@ -274,8 +274,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # commandes CLI KeeneticOS : connecter un routeur Keenetic comme client (wg et awg 1.0/1.5/2.0, IPv4 uniquement)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# commandes OpenWrt UCI, MikroTik RouterOS et VyOS CLI (WireGuard natif uniquement)
+# commandes UCI OpenWrt (WireGuard et AmneziaWG)
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# commandes MikroTik RouterOS et VyOS CLI (WireGuard natif uniquement)
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -332,11 +335,14 @@ Le code QR de `--qr` contient le texte de la configuration — AmneziaVPN et
 AmneziaWG peuvent le scanner ; pour `wg`, WireGuard le peut également.
 
 `--openwrt`, `--mikrotik` et `--vyos` affichent respectivement des commandes
-OpenWrt UCI, MikroTik RouterOS et VyOS CLI. Ces formats prennent uniquement en
-charge WireGuard natif, y compris IPv4 et IPv6. Ils configurent seulement l’interface,
-ses adresses et le peer ; les routes, le NAT, le forwarding et le pare-feu restent
-à la charge de l’administrateur. Le DNS est affiché uniquement en commentaire et
-n’est pas appliqué. Voir la section 6.16 de la spécification.
+OpenWrt UCI, MikroTik RouterOS et VyOS CLI. OpenWrt prend en charge WireGuard et
+AmneziaWG ; MikroTik et VyOS prennent uniquement en charge WireGuard natif.
+Ces trois formats prennent en charge IPv4 et IPv6 et configurent seulement
+l’interface, ses adresses et le peer ; les routes, le NAT, le forwarding et le
+pare-feu restent à la charge de l’administrateur. Pour AmneziaWG sur OpenWrt,
+`amneziawg-tools` avec `kmod-amneziawg` ou `amneziawg-go` est requis ; `awg3`
+nécessite une implémentation prenant en charge AWG 3.1. Le DNS est affiché
+uniquement en commentaire et n’est pas appliqué. Voir la section 6.16 de la spécification.
 
 `--keenetic` affiche un bloc de commandes CLI KeeneticOS
 pour connecter un routeur Keenetic comme client du tunnel. Le bloc respecte la

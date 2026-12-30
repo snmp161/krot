@@ -142,7 +142,7 @@ awg3는 지원하지 않습니다.
 KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령).
 .TP
 .B \-\-openwrt
-네이티브 WireGuard 클라이언트를 위한 OpenWrt UCI 명령만 출력합니다.
+WireGuard 또는 AmneziaWG 클라이언트를 위한 OpenWrt UCI 명령만 출력합니다.
 .TP
 .B \-\-mikrotik
 네이티브 WireGuard 클라이언트를 위한 MikroTik RouterOS 명령만 출력합니다.
@@ -151,7 +151,7 @@ KeeneticOS, OpenWrt, MikroTik RouterOS 및 VyOS 명령).
 네이티브 WireGuard 클라이언트를 위한 VyOS CLI 명령만 출력합니다.
 세 형식 모두 IPv4와 IPv6를 지원하고 인터페이스와 peer만 구성하며 DNS를 적용하지
 않고 주석으로만 출력합니다. 경로, NAT, 전달 및 방화벽은 구성하지 않습니다.
-AmneziaWG는 지원하지 않습니다.
+AmneziaWG는 OpenWrt에서만 지원합니다.
 .TP
 .B \-\-json
 list, list-client 및 UDP 모드에서 테이블 대신 JSON을 출력합니다. JSON 키,

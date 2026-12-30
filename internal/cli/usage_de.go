@@ -46,7 +46,7 @@ Flags (--flag value oder --flag=value):
   --amnezia-key             gibt nur einen AmneziaVPN-Schlüssel für die Client-Konfiguration aus (vpn://...)
   --keenetic                gibt nur KeeneticOS-CLI-Befehle für einen Keenetic-Router aus
                             (wg- und awg-1.0/1.5/2.0-Tunnel, nur IPv4)
-  --openwrt                 gibt nur OpenWrt-UCI-Befehle aus (nur natives WireGuard)
+  --openwrt                 gibt nur OpenWrt-UCI-Befehle aus (WireGuard und AmneziaWG)
   --mikrotik                gibt nur MikroTik-RouterOS-Befehle aus (nur natives WireGuard)
   --vyos                    gibt nur VyOS-CLI-Befehle aus (nur natives WireGuard)
   Bei Verwendung eines dieser Flags wird die Klartext-Konfiguration ausgelassen

@@ -141,7 +141,7 @@ AmneziaWG I1 簽名數據包，最多 2048 個字符。僅對 awg 類型有效�
 OpenWrt、MikroTik RouterOS 和 VyOS 指令）。
 .TP
 .B \-\-openwrt
-僅輸出用於原生 WireGuard 客戶端的 OpenWrt UCI 指令。
+僅輸出用於 WireGuard 或 AmneziaWG 客戶端的 OpenWrt UCI 指令。
 .TP
 .B \-\-mikrotik
 僅輸出用於原生 WireGuard 客戶端的 MikroTik RouterOS 指令。
@@ -149,7 +149,7 @@ OpenWrt、MikroTik RouterOS 和 VyOS 指令）。
 .B \-\-vyos
 僅輸出用於原生 WireGuard 客戶端的 VyOS CLI 指令。
 這三種格式均支持 IPv4 和 IPv6，只配置接口和 peer，並且僅以註釋形式輸出 DNS，
-不予套用。不配置路由、NAT、轉發或防火牆。不支持 AmneziaWG。
+不予套用。不配置路由、NAT、轉發或防火牆。僅 OpenWrt 支持 AmneziaWG。
 .TP
 .B \-\-json
 在 list、list-client 和 UDP 模式下輸出 JSON 而非表格。JSON 鍵以及狀態和

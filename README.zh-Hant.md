@@ -258,8 +258,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # KeeneticOS CLI 命令：將 Keenetic 路由器連接為客戶端（wg 和 awg 1.0/1.5/2.0，僅限 IPv4）
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# OpenWrt UCI、MikroTik RouterOS 和 VyOS CLI 指令（僅限原生 WireGuard）
+# OpenWrt UCI 指令（WireGuard 和 AmneziaWG）
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# MikroTik RouterOS 和 VyOS CLI 指令（僅限原生 WireGuard）
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -308,9 +311,11 @@ AmneziaVPN key、QR Code、KeeneticOS、OpenWrt、MikroTik RouterOS 和 VyOS 指
 對於 `wg`，WireGuard 也可掃描。
 
 `--openwrt`、`--mikrotik` 和 `--vyos` 分別輸出 OpenWrt UCI、MikroTik RouterOS
-和 VyOS CLI 指令。這些格式僅支持原生 WireGuard，包括 IPv4 和 IPv6。它們只配置接口、
-接口地址和 peer；路由、NAT、轉發和防火牆由管理員配置。DNS 僅以註釋形式輸出，
-不會套用。格式參見規範的 6.16 節。
+和 VyOS CLI 指令。OpenWrt 支持 WireGuard 和 AmneziaWG；MikroTik 和 VyOS
+僅支持原生 WireGuard。這三種格式均支持 IPv4 和 IPv6，只配置接口、接口地址和
+peer；路由、NAT、轉發和防火牆由管理員配置。在 OpenWrt 上使用 AmneziaWG 需要
+`amneziawg-tools` 以及 `kmod-amneziawg` 或 `amneziawg-go`；`awg3` 需要支持
+AWG 3.1 的實現。DNS 僅以註釋形式輸出，不會套用。格式參見規範的 6.16 節。
 
 `--keenetic` 顯示 KeeneticOS CLI 命令區塊——將 Keenetic 路由器
 連接為隧道客戶端。此區塊遵循 KeeneticOS 的 running-config 語法，可原樣
