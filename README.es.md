@@ -98,7 +98,7 @@ incluye una versión anterior (por ejemplo, Ubuntu 24.04), instala un `gh` actua
 desde los [releases oficiales de GitHub CLI](https://github.com/cli/cli/releases).
 
 ```sh
-VERSION=0.10.0
+VERSION=0.11.0
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # descargar el paquete y la lista de sumas de comprobación
@@ -277,8 +277,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # comandos CLI de KeeneticOS: conectar un router Keenetic como cliente (wg y awg 1.0/1.5/2.0, solo IPv4)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# comandos de OpenWrt UCI, MikroTik RouterOS y VyOS CLI (solo WireGuard nativo)
+# comandos UCI de OpenWrt (WireGuard y AmneziaWG)
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# comandos de MikroTik RouterOS y VyOS CLI (solo WireGuard nativo)
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -336,10 +339,13 @@ contiene el texto de la configuración — AmneziaVPN y AmneziaWG pueden
 escanearlo; para `wg`, WireGuard también puede.
 
 `--openwrt`, `--mikrotik` y `--vyos` imprimen comandos de OpenWrt UCI, MikroTik
-RouterOS y VyOS CLI, respectivamente. Estos formatos solo admiten WireGuard nativo,
-incluidos IPv4 e IPv6. Configuran únicamente la interfaz, sus direcciones y el peer:
-las rutas, NAT, el reenvío y el firewall quedan a cargo del administrador. El DNS
-solo se imprime como comentario y no se aplica. Consulta la sección 6.16 de la especificación.
+RouterOS y VyOS CLI, respectivamente. OpenWrt admite WireGuard y AmneziaWG;
+MikroTik y VyOS solo admiten WireGuard nativo. Los tres formatos admiten IPv4 e IPv6
+y configuran únicamente la interfaz, sus direcciones y el peer: las rutas, NAT, el
+reenvío y el firewall quedan a cargo del administrador. Para usar AmneziaWG en
+OpenWrt, se requiere `amneziawg-tools` con `kmod-amneziawg` o `amneziawg-go`;
+`awg3` requiere una implementación compatible con AWG 3.1. El DNS solo se imprime
+como comentario y no se aplica. Consulta la sección 6.16 de la especificación.
 
 `--keenetic` imprime un bloque de comandos CLI de KeeneticOS para conectar un
 router Keenetic como cliente del túnel. El

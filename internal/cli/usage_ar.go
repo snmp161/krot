@@ -46,7 +46,7 @@ const usageTextArabic = `krot — إدارة أنفاق WireGuard وAmneziaWG
   --amnezia-key             طباعة مفتاح AmneziaVPN لتكوين العميل فقط (vpn://...)
   --keenetic                طباعة أوامر KeeneticOS CLI لجهاز Keenetic فقط
                             (أنفاق wg وawg 1.0/1.5/2.0، IPv4 فقط)
-  --openwrt                 يطبع فقط أوامر OpenWrt UCI (WireGuard الأصلي فقط)
+  --openwrt                 يطبع فقط أوامر OpenWrt UCI (WireGuard وAmneziaWG)
   --mikrotik                يطبع فقط أوامر MikroTik RouterOS (WireGuard الأصلي فقط)
   --vyos                    يطبع فقط أوامر VyOS CLI (WireGuard الأصلي فقط)
   عند استخدام أي من هذه الأعلام، يتم حذف التكوين النصي العادي

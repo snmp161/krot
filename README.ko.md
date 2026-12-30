@@ -89,7 +89,7 @@ sudo dnf upgrade krot
 최신 `gh`를 설치하십시오.
 
 ```sh
-VERSION=0.10.0
+VERSION=0.11.0
 BASE=https://github.com/snmp161/krot/releases/download/v$VERSION
 
 # 패키지와 체크섬 목록 다운로드
@@ -264,8 +264,11 @@ sudo krot --add-client --interface awg0 --id tablet --allowed-ips 0.0.0.0/0,::/0
 # KeeneticOS CLI 명령: Keenetic 라우터를 클라이언트로 연결(wg 전용, IPv4 전용)
 sudo krot --add-client --interface wg0 --id keenetic --allowed-ips 0.0.0.0/0 --keenetic
 
-# OpenWrt UCI, MikroTik RouterOS 및 VyOS CLI 명령(네이티브 WireGuard 전용)
+# OpenWrt UCI 명령(WireGuard 및 AmneziaWG)
 sudo krot --add-client --interface wg0 --id openwrt --allowed-ips 0.0.0.0/0 --openwrt
+sudo krot --add-client --interface awg0 --id openwrt-awg --allowed-ips 0.0.0.0/0 --openwrt
+
+# MikroTik RouterOS 및 VyOS CLI 명령(네이티브 WireGuard 전용)
 sudo krot --add-client --interface wg0 --id mikrotik --allowed-ips 0.0.0.0/0 --mikrotik
 sudo krot --add-client --interface wg0 --id vyos --allowed-ips 0.0.0.0/0 --vyos
 
@@ -316,9 +319,12 @@ base64url(`=` 없음)이며, 형식은 4바이트 빅 엔디언 길이 + zlib입
 들어 있으므로 AmneziaVPN과 AmneziaWG에서 스캔할 수 있으며, `wg`의 경우 WireGuard에서도 스캔할 수 있습니다.
 
 `--openwrt`, `--mikrotik` 및 `--vyos`는 각각 OpenWrt UCI, MikroTik RouterOS
-및 VyOS CLI 명령을 출력합니다. 이러한 형식은 IPv4와 IPv6를 포함한 네이티브
-WireGuard만 지원합니다. 인터페이스, 해당 주소 및 peer만 구성하며 경로, NAT,
-전달 및 방화벽은 관리자가 구성합니다. DNS는 주석으로만 출력되며 적용되지 않습니다.
+및 VyOS CLI 명령을 출력합니다. OpenWrt는 WireGuard와 AmneziaWG를 지원하고,
+MikroTik과 VyOS는 네이티브 WireGuard만 지원합니다. 세 형식 모두 IPv4와 IPv6를
+지원하며 인터페이스, 해당 주소 및 peer만 구성합니다. 경로, NAT, 전달 및 방화벽은
+관리자가 구성합니다. OpenWrt에서 AmneziaWG를 사용하려면 `amneziawg-tools`와
+`kmod-amneziawg` 또는 `amneziawg-go`가 필요하며, `awg3`는 AWG 3.1을 지원하는
+구현이 필요합니다. DNS는 주석으로만 출력되며 적용되지 않습니다.
 형식은 사양의 6.16절을 참조하십시오.
 
 `--keenetic`은 Keenetic 라우터를 터널 클라이언트로 연결하기 위한

@@ -182,7 +182,8 @@ func (a *App) addClient(cmd *cli.Command) error {
 		addrStrs := prefixStrings(addrs)
 		dns := clientDNS(ifc, cmd.DNS)
 		mtu, _ := strconv.Atoi(ifc.Get("MTU"))
-		routerText, err = buildRouterOutputs(cmd, t.amnezia, "krot "+t.name+": "+cmd.ID,
+		typ, _ := awg.Detect(t.amnezia, ifc.Meta["type"], params(ifc))
+		routerText, err = buildRouterOutputs(cmd, t.amnezia, typ, clientAWGParams(ifc, chain), "krot "+t.name+": "+cmd.ID,
 			priv.String(), addrs, mtu, dns, serverPub.String(), psk, endpoint)
 		if err != nil {
 			return err
@@ -373,6 +374,28 @@ func clientAddresses(t *tunnel, ifc conf.Interface, manual []netip.Prefix) ([]ne
 	return out, nil
 }
 
+// clientAWGParams возвращает эффективные параметры клиента в каноническом порядке.
+// При повторах берётся последнее значение; mimic заменяет I-параметры сервера.
+func clientAWGParams(ifc conf.Interface, mimic []string) awg.Params {
+	var out awg.Params
+	for _, k := range awg.Keys {
+		if mimic != nil && slices.Contains(iKeys, k) {
+			continue
+		}
+		for i := len(ifc.Keys) - 1; i >= 0; i-- {
+			kv := ifc.Keys[i]
+			if strings.EqualFold(kv.Key, k) {
+				out = append(out, awg.Param{Key: k, Value: kv.Value})
+				break
+			}
+		}
+	}
+	for i, cps := range mimic {
+		out = append(out, awg.Param{Key: fmt.Sprintf("I%d", i+1), Value: cps})
+	}
+	return out
+}
+
 // renderClient формирует клиентский конфиг (SPEC 6.5, 7.5).
 // mimic — сгенерированная цепочка I1–Ik (SPEC 6.12): не nil — заменяет
 // I-параметры, скопированные с сервера; nil — копирование по 7.5.
@@ -387,23 +410,8 @@ func renderClient(ifc conf.Interface, priv string, addrs []string, dns, serverPu
 	if mtu := ifc.Get("MTU"); mtu != "" {
 		b.WriteString("MTU = " + mtu + "\n")
 	}
-	// Все AWG-параметры сервера — без изменений, в каноническом порядке;
-	// при повторах берётся последнее значение; I-параметры пропускаются,
-	// если есть сгенерированная цепочка.
-	for _, k := range awg.Keys {
-		if mimic != nil && slices.Contains(iKeys, k) {
-			continue
-		}
-		for i := len(ifc.Keys) - 1; i >= 0; i-- {
-			kv := ifc.Keys[i]
-			if strings.EqualFold(kv.Key, k) {
-				b.WriteString(k + " = " + kv.Value + "\n")
-				break
-			}
-		}
-	}
-	for i, cps := range mimic {
-		b.WriteString(fmt.Sprintf("I%d = %s\n", i+1, cps))
+	for _, param := range clientAWGParams(ifc, mimic) {
+		b.WriteString(param.Key + " = " + param.Value + "\n")
 	}
 	b.WriteString("\n[Peer]\n")
 	b.WriteString("PublicKey = " + serverPub + "\n")

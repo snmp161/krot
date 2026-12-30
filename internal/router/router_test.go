@@ -39,9 +39,18 @@ func golden(t *testing.T, name, got string) {
 	}
 }
 
+func openWrtForTest(t *testing.T, p Params) string {
+	t.Helper()
+	got, err := OpenWrt(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
 // SPEC 6.16 T79: OpenWrt UCI создаёт только WireGuard interface и peer.
 func TestOpenWrtGolden(t *testing.T) {
-	golden(t, "openwrt", OpenWrt(testParams()))
+	golden(t, "openwrt", openWrtForTest(t, testParams()))
 }
 
 // SPEC 6.16 T79: MikroTik RouterOS создаёт только WireGuard interface, addresses и peer.
@@ -60,7 +69,7 @@ func TestOptionalPSKAndDNS(t *testing.T) {
 	p.PSK = ""
 	p.DNS = ""
 	for name, render := range map[string]func(Params) string{
-		"openwrt": OpenWrt, "mikrotik": MikroTik, "vyos": VyOS,
+		"openwrt": func(p Params) string { return openWrtForTest(t, p) }, "mikrotik": MikroTik, "vyos": VyOS,
 	} {
 		got := render(p)
 		if strings.Contains(got, "preshared") || strings.Contains(got, "# DNS (not applied):") {
@@ -74,7 +83,7 @@ func TestIPv6Endpoint(t *testing.T) {
 	p := testParams()
 	p.EndpointHost = "2001:db8:100::7"
 	for name, render := range map[string]func(Params) string{
-		"openwrt": OpenWrt, "mikrotik": MikroTik, "vyos": VyOS,
+		"openwrt": func(p Params) string { return openWrtForTest(t, p) }, "mikrotik": MikroTik, "vyos": VyOS,
 	} {
 		got := render(p)
 		if !strings.Contains(got, "2001:db8:100::7") || strings.Contains(got, "[2001:db8:100::7]") {
@@ -86,7 +95,7 @@ func TestIPv6Endpoint(t *testing.T) {
 // SPEC 6.16 T79: исполняемые route/DNS/NAT/firewall/container команды не выводятся.
 func TestNoInfrastructureCommands(t *testing.T) {
 	for name, render := range map[string]func(Params) string{
-		"openwrt": OpenWrt, "mikrotik": MikroTik, "vyos": VyOS,
+		"openwrt": func(p Params) string { return openWrtForTest(t, p) }, "mikrotik": MikroTik, "vyos": VyOS,
 	} {
 		for _, line := range strings.Split(render(testParams()), "\n") {
 			line = strings.TrimSpace(line)

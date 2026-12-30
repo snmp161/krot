@@ -46,7 +46,7 @@ const usageTextKorean = `krot — WireGuard 및 AmneziaWG 터널 관리
   --amnezia-key             클라이언트 구성의 AmneziaVPN 키(vpn://...)만 출력합니다
   --keenetic                Keenetic 라우터용 KeeneticOS CLI 명령만 출력합니다
                             (wg 및 awg 1.0/1.5/2.0 터널, IPv4 전용)
-  --openwrt                 OpenWrt UCI 명령만 출력(네이티브 WireGuard 전용)
+  --openwrt                 OpenWrt UCI 명령만 출력(WireGuard 및 AmneziaWG)
   --mikrotik                MikroTik RouterOS 명령만 출력(네이티브 WireGuard 전용)
   --vyos                    VyOS CLI 명령만 출력(네이티브 WireGuard 전용)
   이 플래그 중 하나를 사용하면 일반 텍스트 구성은 생략합니다

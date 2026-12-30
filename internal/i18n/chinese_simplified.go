@@ -104,6 +104,7 @@ var chineseSimplifiedMessages = map[string]string{
 	"mimic chain is %d characters, at most %d (SPEC 7.1 V-06)": "伪装链包含 %d 个字符，最多允许 %d 个（SPEC 7.1 V-06）",
 	"--keenetic: interface %s uses AmneziaWG %s, which KeeneticOS does not support (supported: 1.0, 1.5, 2.0)": "--keenetic：接口 %s 使用 AmneziaWG %s，KeeneticOS 不支持该版本（支持的版本：1.0、1.5、2.0）",
 	"%s supports only WireGuard; AmneziaWG is not supported":                                                   "%s 仅支持 WireGuard，不支持 AmneziaWG",
+	"--openwrt: OpenWrt netifd does not support AmneziaWG parameter %s":                                        "--openwrt：OpenWrt netifd 不支持 AmneziaWG 参数 %s",
 	"mimic profile %s cannot be used on interface %s: WireGuard (wg) does not support I1-I5":                   "伪装配置文件 %s 不能用于接口 %s：WireGuard（wg）不支持 I1-I5 参数",
 	"--keenetic supports IPv4 only: %s is IPv6":                                                                "--keenetic 仅支持 IPv4：%s 是 IPv6",
 	"--keenetic supports IPv4 only: client address %s is IPv6; use --ip to assign only an IPv4 address":        "--keenetic 仅支持 IPv4：客户端地址 %s 为 IPv6 地址；请使用 --ip 仅分配 IPv4 地址",

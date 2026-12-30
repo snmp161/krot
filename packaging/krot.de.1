@@ -145,7 +145,7 @@ Bei Verwendung eines der Flags `--qr`, `--amnezia-key`, `--keenetic`, `--openwrt
 AmneziaVPN key, QR-Code, Befehle für KeeneticOS, OpenWrt, MikroTik RouterOS und VyOS).
 .TP
 .B \-\-openwrt
-Gibt nur OpenWrt-UCI-Befehle für einen nativen WireGuard-Client aus.
+Gibt nur OpenWrt-UCI-Befehle für einen WireGuard- oder AmneziaWG-Client aus.
 .TP
 .B \-\-mikrotik
 Gibt nur MikroTik-RouterOS-Befehle für einen nativen WireGuard-Client aus.
@@ -154,7 +154,7 @@ Gibt nur MikroTik-RouterOS-Befehle für einen nativen WireGuard-Client aus.
 Gibt nur VyOS-CLI-Befehle für einen nativen WireGuard-Client aus.
 Alle drei Formate unterstützen IPv4 und IPv6, konfigurieren nur Interface und Peer
 und geben DNS als Kommentar aus, ohne es anzuwenden. Routen, NAT, Forwarding und
-Firewall werden nicht konfiguriert. AmneziaWG wird nicht unterstützt.
+Firewall werden nicht konfiguriert. AmneziaWG wird nur von OpenWrt unterstützt.
 .TP
 .B \-\-json
 Gibt JSON statt einer Tabelle für list, list-client und UDP-Modi aus. JSON-Schlüssel

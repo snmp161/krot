@@ -5,7 +5,15 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+
+	"github.com/snmp161/krot/internal/awg"
 )
+
+// AmneziaParams contains the effective AmneziaWG client parameters.
+type AmneziaParams struct {
+	Type   awg.Type
+	Values awg.Params
+}
 
 // Params contains the client configuration shared by all router representations.
 type Params struct {
@@ -20,6 +28,7 @@ type Params struct {
 	AllowedIPs   []netip.Prefix
 	Keepalive    int
 	DNS          string
+	Amnezia      *AmneziaParams
 }
 
 func shellQuote(s string) string {

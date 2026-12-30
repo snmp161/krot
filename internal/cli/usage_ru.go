@@ -46,7 +46,7 @@ const usageTextRussian = `krot — управление туннелями WireG
   --amnezia-key             вывести только ключ AmneziaVPN клиентского конфига (vpn://...)
   --keenetic                вывести только команды CLI KeeneticOS для роутера Keenetic
                             (туннели wg и awg 1.0/1.5/2.0, только IPv4)
-  --openwrt                 вывести только команды UCI OpenWrt (только нативный WireGuard)
+  --openwrt                 вывести только команды UCI OpenWrt (WireGuard и AmneziaWG)
   --mikrotik                вывести только команды RouterOS MikroTik (только нативный WireGuard)
   --vyos                    вывести только команды CLI VyOS (только нативный WireGuard)
   При любом из этих флагов стандартный конфиг не печатается
