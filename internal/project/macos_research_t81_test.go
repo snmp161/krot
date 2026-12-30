@@ -14,7 +14,7 @@ func TestMacOSResearchSpec(t *testing.T) {
 		"отложен",
 		"`darwin/amd64`",
 		"`darwin/arm64`",
-		"клиентском устройстве с macOS",
+		"устройстве с macOS",
 		"публичных хостингах",
 		"5–10 рабочих дней",
 		"не выполнялись",
