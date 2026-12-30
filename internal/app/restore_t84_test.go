@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"encoding/json"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -534,4 +535,21 @@ func TestPruneHistoryReconfirmation(t *testing.T) {
 	if got := revisions(t, e, "awg0"); !slices.Equal(got, []int{4}) {
 		t.Fatalf("revisions = %v; want [4]", got)
 	}
+}
+
+// SPEC 6.18 п. 6, 6.17: без конфига и без пути в истории восстановление невозможно (код 1);
+// конфиг в обоих каталогах — конфликт и для истории (код 5).
+func TestHistoryEdgeCases(t *testing.T) {
+	e := newEnv(t)
+	e.write(filepath.Join(e.historyDir("lost"), "revisions", "000001.conf"), fixture(t, "wg0_empty.conf"))
+	e.mustRun(errs.Internal, "--restore", "--interface", "lost", "--revision", "1", "--yes")
+	if !strings.Contains(e.stderr.String(), "no config path") {
+		t.Fatalf("stderr = %q", e.stderr)
+	}
+	e.write(e.wgConf("dup0"), fixture(t, "wg0_empty.conf"))
+	e.write(e.awgConf("dup0"), fixture(t, "wg0_empty.conf"))
+	e.mustRun(errs.Conflict, "--history", "--interface", "dup0")
+	e.mustRun(errs.NotFound, "--restore", "--interface", "dup0", "--revision", "1", "--yes")
+	e.write(filepath.Join(e.historyDir("dup0"), "revisions", "000001.conf"), fixture(t, "wg0_empty.conf"))
+	e.mustRun(errs.Conflict, "--restore", "--interface", "dup0", "--revision", "1", "--yes")
 }
