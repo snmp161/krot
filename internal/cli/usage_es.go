@@ -16,6 +16,9 @@ Acciones (exactamente una):
   --lock-client     bloquea un cliente
   --unlock-client   desbloquea un cliente
   --list-client     lista los clientes
+  --history         muestra el historial de la configuración y el registro de operaciones de una interfaz
+  --restore         restaura una revisión de la configuración y los peers activos de una interfaz
+  --prune-history   elimina revisiones antiguas y entradas del registro de una interfaz
   --doctor          comprueba el entorno (herramientas, módulos de kernel, versiones de AmneziaWG)
   --udp-listener    listener UDP para diagnosticar puertos
   --udp-checker     checker UDP para diagnosticar puertos
@@ -51,8 +54,14 @@ Flags (--flag value o --flag=value):
   --vyos                    imprime solo comandos CLI de VyOS (solo WireGuard nativo)
   Con cualquiera de estos flags, se omite la configuración en texto plano
                             (orden: AmneziaVPN key, código QR, comandos de KeeneticOS, OpenWrt, MikroTik RouterOS y VyOS).
-  --json                    salida JSON en lugar de tabla (list, list-client, udp-listener, udp-checker)
-  --yes                     no pide confirmación (delete)
+  --json                    salida JSON en lugar de tabla
+                            (list, list-client, history, udp-listener, udp-checker)
+  --yes                     no pide confirmación (delete, restore, prune-history)
+  --revision N              revisión de la configuración que se restaurará, 1..999999
+  --at TIME                 restaura la revisión vigente en el momento TIME
+  --keep N                  conserva las N revisiones más recientes, 1..999999 (prune-history)
+  --before TIME             elimina las revisiones creadas antes de TIME (prune-history)
+  TIME: YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM]; UTC si no se indica un desplazamiento
   --listen-duration N|Nm|Nh tiempo total de escucha: minutos sin sufijo
                             (predeterminado 15m, máximo 24h)
   --timeout DURATION        tiempo de espera del paquete, p. ej. 2s o 500ms (predeterminado: 2s)
@@ -72,6 +81,9 @@ Flags por acción:
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         (sin flags; funciona sin root)
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

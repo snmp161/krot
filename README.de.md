@@ -428,6 +428,50 @@ Hinweise:
   nichts aus. Kürzen Sie `I1` oder führen Sie den Befehl ohne `--qr` erneut aus, um die
   Konfiguration als Datei zu übertragen oder `--amnezia-key` zu verwenden.
 
+### Verlauf und Wiederherstellung
+
+krot speichert den Konfigurationsverlauf jedes Interfaces und ein Journal seiner
+Vorgänge in `/var/lib/krot` (Modus `0700`, Verlaufsdateien `0600`). Nach jeder
+erfolgreichen Änderung wird die Konfiguration als nummerierte Revision gespeichert. Das
+Journal hält fest, was jeder Vorgang an der Konfiguration und am laufenden Interface
+geändert hat, einschließlich Prüfungen und Kompensation nach Fehlern. Änderungen
+außerhalb von krot, etwa manuelle Bearbeitungen der Konfiguration oder `wg set` und
+`awg set` am laufenden Interface, werden beim nächsten Lauf von krot für das Interface
+separat als `external` erfasst.
+
+```sh
+sudo krot --history --interface awg0                  # Revisionen und Journal
+sudo krot --history --interface awg0 --id phone-sergei --json
+sudo krot --restore --interface awg0 --revision 12    # mit Bestätigung
+sudo krot --restore --interface awg0 --at "2026-12-01 10:00" --yes
+sudo krot --prune-history --interface awg0 --keep 100
+sudo krot --prune-history --interface awg0 --before 2026-06-01 --yes
+```
+
+- `--restore` schreibt die gewählte Revision und gleicht die aktiven Peers eines
+  laufenden Interfaces ausschließlich mit gezielten Befehlen `wg set` und `awg set` an,
+  sodass die übrigen Clients ihre Sitzungen behalten. Das Wiederherstellen der aktuellen
+  Revision synchronisiert das laufende Interface erneut mit der Konfiguration. Jede
+  Wiederherstellung erzeugt eine neue Revision und lässt sich daher rückgängig machen.
+- Unterscheiden sich die `[Interface]`-Einstellungen der Revision und ist das Interface
+  aktiv, endet die Wiederherstellung mit Code `5`: Ihre Anwendung erfordert einen
+  Neustart, der alle Clients betrifft. Führen Sie daher zuerst `--down` aus.
+- `--at` wählt die zu diesem Zeitpunkt gültige Revision. Akzeptiert werden `YYYY-MM-DD`
+  und `YYYY-MM-DDTHH:MM[:SS]` mit optionalem `Z` oder `±HH:MM`; eine Zeit ohne Offset
+  gilt als UTC. Externe Änderungen erhalten den Zeitpunkt, zu dem krot sie erkennt.
+- Der Verlauf bleibt nach `--delete` erhalten: `--restore` erstellt die Konfiguration
+  neu, und das Interface bleibt bis `krot --up` gestoppt.
+- Schlägt `wg set` oder `awg set` fehl oder läuft in ein Timeout, prüft krot das
+  laufende Interface. Eine tatsächlich angewendete Änderung bleibt mit einer Warnung
+  erhalten; eine teilweise angewendete wird nur für die betroffenen Peers kompensiert,
+  und die Konfiguration wird zurückgerollt. Ergebnisse im Journal: `ok`, `failed`,
+  `compensated`, `inconsistent`, `unknown`, `interrupted`.
+- Eine automatische Bereinigung gibt es nicht: `--prune-history` entfernt alte
+  Revisionen mit `--keep N` oder `--before TIME`, die neueste Revision bleibt immer
+  erhalten.
+- Verlaufsdateien enthalten den privaten Schlüssel des Servers und die PSKs der
+  Clients. Private Schlüssel der Clients werden nie gespeichert.
+
 ### JSON
 
 `--list --json` gibt ein Array von Objekten mit `interface`, `type`, `version`,
@@ -436,6 +480,9 @@ Hinweise:
 `addresses[]`, `status`, `latest_handshake` (Unix-Zeit oder `null`), `rx_bytes`,
 `tx_bytes`, `endpoint` (oder `null`), `created` (oder `null` für nicht von krot verwaltete Peers) aus.
 Ein leeres Ergebnis ist `[]`.
+
+`--history --json` gibt die Journaleinträge als Array aus; die Felder sind in
+Abschnitt 5.6 der Spezifikation beschrieben.
 
 `--udp-listener --json` gibt nach dem Öffnen aller Sockets eine einzige Startzeile aus:
 `{"port_start":51820,"port_end":51822,"status":"listening"}`. Bei einem einzelnen Port
@@ -447,10 +494,10 @@ sind `port_start` und `port_end` gleich.
 |---|---|
 | 0 | Erfolg |
 | 1 | interner oder unerwarteter Fehler (einschließlich fehlgeschlagener Änderung an einem aktiven Interface — Konfiguration zurückgerollt) |
-| 2 | Fehler bei der CLI-Verwendung (Flags; Löschen mit Clients ohne `--yes`, wenn stdin kein Terminal ist) |
+| 2 | Fehler bei der CLI-Verwendung (Flags; Löschen mit Clients, Wiederherstellen oder Bereinigen des Verlaufs ohne `--yes`, wenn stdin kein Terminal ist) |
 | 3 | Fehler bei der Wertvalidierung (einschließlich eines fehlenden Endpoints, „config too large for QR“) |
-| 4 | Objekt nicht gefunden (Interface, Client) |
-| 5 | Konflikt: existiert bereits, Adresse oder Port belegt, keine freien Adressen |
+| 4 | Objekt nicht gefunden (Interface, Client, Revision, Verlauf) |
+| 5 | Konflikt: existiert bereits, Adresse oder Port belegt, keine freien Adressen, Wiederherstellung erfordert `--down` |
 | 6 | Umgebung: keine Root-Rechte, fehlende Tools, nicht unterstützte AmneziaWG-Version |
 | 7 | die Sperre `/run/lock/krot.lock` konnte nicht innerhalb von 10 Sekunden erworben werden |
 | 10 | Vorgang vom Benutzer abgebrochen |
@@ -514,7 +561,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 - Alle verändernden Aktionen nehmen eine exklusive `flock`-Sperre auf
   `/run/lock/krot.lock` — parallele Ausführungen (beispielsweise durch Salt und
   einen Menschen) verlieren keine Änderungen.
-- krot erstellt keine Backups.
+- Konfigurationsverlauf und Vorgangsjournal liegen in `/var/lib/krot`; siehe
+  Verlauf und Wiederherstellung.
 
 ## Einschränkungen
 

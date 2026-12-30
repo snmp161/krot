@@ -14,3 +14,4 @@ amneziawg 3.1 (awg3)           ok      amneziawg-go 3.1.20260828
 config dir (wg)                ok      /ROOT/etc/wireguard
 config dir (awg)               ok      will be created: /ROOT/etc/amnezia/amneziawg
 lock file dir                  ok      will be created: /ROOT/run/lock
+history dir                    ok      will be created: /ROOT/var/lib/krot

@@ -5,190 +5,190 @@
       "language": "ru_RU",
       "readme": {
         "path": "README.ru.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/russian.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_ru.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.ru.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "zh_Hans",
       "readme": {
         "path": "README.zh.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/chinese_simplified.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_zh.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.zh.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "zh_Hant",
       "readme": {
         "path": "README.zh-Hant.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/chinese_traditional.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_zh_hant.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.zh-Hant.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "es_MX",
       "readme": {
         "path": "README.es.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/spanish.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_es.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.es.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "pt_BR",
       "readme": {
         "path": "README.pt.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/portuguese.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_pt.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.pt.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "ko_KR",
       "readme": {
         "path": "README.ko.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/korean.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_ko.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.ko.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "ja_JP",
       "readme": {
         "path": "README.ja.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/japanese.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_ja.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.ja.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "ar",
       "readme": {
         "path": "README.ar.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/arabic.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_ar.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.ar.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "fr_FR",
       "readme": {
         "path": "README.fr.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/french.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_fr.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.fr.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     },
     {
       "language": "de_DE",
       "readme": {
         "path": "README.de.md",
-        "source_sha256": "1e8f2e6b6bdc7b62e5c720b18994a2e6d8e28711233d1e170aa8b7f5c70dea66"
+        "source_sha256": "f12902555af70292b7fdcac96124c0dbb568996366c1858dd205977ee79d36ae"
       },
       "messages": {
         "path": "internal/i18n/german.go",
-        "source_sha256": "70bc7619f5548cb4dad10a515290b338d218be2bf0e212e7aac9659965641b21"
+        "source_sha256": "f5b77e6db20941607588b8d793b829ce54b3b7a18b2f840b9bb6297a53e4b2e5"
       },
       "usage": {
         "path": "internal/cli/usage_de.go",
-        "source_sha256": "992d25b4bf4c5fcc3a773ac5413126af9ca3d2778e01cfdc2e7340de32ea05a2"
+        "source_sha256": "80b3b1e3a7b4ead7da52b3552656ab7747b3f2a460ec27c7d249f7dd3c486a02"
       },
       "man": {
         "path": "packaging/krot.de.1",
-        "source_sha256": "130e76b6e2b00a9fba908a0bf5d960750c19e856dd817a630bdf2a79a2e05ea9"
+        "source_sha256": "e194f961f1a1a2ad3ca4924fade22696f5cd98d870421302b42c9ab4c6e8126b"
       }
     }
   ]

@@ -122,6 +122,36 @@ func TestInvisibility(t *testing.T) {
 					mustKrot(t, "--delete-client", "--interface", tu.name, "--id", id)
 				}
 			}
+
+			// SPEC 6.18, 8.3 T84: --restore к ревизии с клиентами B, C, D и обратно.
+			base := tu.latestRevision(t)
+			for _, id := range []string{"b", "c", "d"} {
+				tu.addClient(t, id)
+			}
+			withBCD := tu.latestRevision(t)
+			mustKrot(t, "--restore", "--interface", tu.name, "--revision", strconv.Itoa(base), "--yes")
+			if peers := tu.livePeers(t); !slices.Equal(peers, []string{pubA}) {
+				t.Fatalf("live peers after restore to revision %d = %q; want only A", base, peers)
+			}
+			mustKrot(t, "--restore", "--interface", tu.name, "--revision", strconv.Itoa(withBCD), "--yes")
+			if peers := tu.livePeers(t); len(peers) != 4 || !slices.Contains(peers, pubA) {
+				t.Fatalf("live peers after restore to revision %d = %q; want A, B, C, D", withBCD, peers)
+			}
+			mustKrot(t, "--restore", "--interface", tu.name, "--revision", strconv.Itoa(base), "--yes")
+
+			// SPEC 6.20, 8.3 T84: частичный сбой компенсируется, подтверждённый — успех.
+			wrap := tu.faultWrapper(t)
+			args := []string{"--add-client", "--interface", tu.name, "--id", "e", "--allowed-ips", tu.subnet + ".0/24"}
+			if _, errOut, code := wrap.krot("partial", args...); code != 1 || !strings.Contains(errOut, "compensated") {
+				t.Fatalf("partial set failure: exit %d; want 1 with compensation\n%s", code, errOut)
+			}
+			if peers := tu.livePeers(t); !slices.Equal(peers, []string{pubA}) {
+				t.Fatalf("live peers after compensation = %q; want only A", peers)
+			}
+			if out, errOut, code := wrap.krot("after", args...); code != 0 || !strings.Contains(out, "[Interface]") || !strings.Contains(errOut, "warning") {
+				t.Fatalf("verified set failure: exit %d; want 0 with a warning\n%s%s", code, out, errOut)
+			}
+			mustKrot(t, "--delete-client", "--interface", tu.name, "--id", "e")
 			elapsed := time.Since(start)
 			time.Sleep(time.Second) // последние ответы
 			cmd.Process.Signal(syscall.SIGINT)
@@ -152,6 +182,44 @@ func TestInvisibility(t *testing.T) {
 			}
 			t.Logf("%s: %d replies without loss during %s of client operations", typ, len(seqs), elapsed)
 		})
+	}
+}
+
+// SPEC 5.6, 6.17, 6.18, 8.3 T84: --history --json отражает операции и внешнее изменение
+// конфига; --restore после --delete восстанавливает конфиг остановленного интерфейса.
+func TestHistoryRestore(t *testing.T) {
+	tu := newTunnel(t, "wg", 50)
+	tu.create(t, tu.serverIP()+"/24")
+	tu.addClient(t, "a")
+	saved := readFile(t, tu.conf)
+	if err := os.WriteFile(tu.conf, []byte(saved+"# edited by hand\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, r := range tu.history(t) {
+		got = append(got, r.Kind+":"+r.Action)
+		if r.Kind == "operation" && (r.Result == nil || *r.Result != "ok") {
+			t.Fatalf("operation %s not ok: %+v", r.Action, r)
+		}
+	}
+	if want := []string{"operation:create", "operation:add-client", "external:config"}; !slices.Equal(got, want) {
+		t.Fatalf("history = %q; want %q", got, want)
+	}
+
+	mustKrot(t, "--delete", "--interface", tu.name, "--yes")
+	if _, err := os.Stat(tu.conf); !os.IsNotExist(err) {
+		t.Fatalf("config still exists after --delete: %v", err)
+	}
+	mustKrot(t, "--restore", "--interface", tu.name, "--revision", "2", "--yes")
+	if readFile(t, tu.conf) != saved {
+		t.Fatal("restored config differs from revision 2")
+	}
+	if it := tu.list(t); it.Status != "down" || it.ClientsTotal != 1 {
+		t.Fatalf("restored interface: %+v; want down with one client", it)
+	}
+	mustKrot(t, "--up", "--interface", tu.name)
+	if peers := tu.livePeers(t); len(peers) != 1 {
+		t.Fatalf("live peers after --up = %q; want the restored client", peers)
 	}
 }
 

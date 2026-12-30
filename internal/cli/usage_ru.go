@@ -16,6 +16,9 @@ const usageTextRussian = `krot — управление туннелями WireG
   --lock-client     заблокировать клиента
   --unlock-client   разблокировать клиента
   --list-client     показать список клиентов
+  --history         показать историю конфига и журнал операций интерфейса
+  --restore         восстановить ревизию конфига и активные peers интерфейса
+  --prune-history   удалить старые ревизии и записи журнала интерфейса
   --doctor          проверить окружение (утилиты, модули ядра, версии AmneziaWG)
   --udp-listener    UDP-сервер для диагностики портов
   --udp-checker     UDP-клиент для диагностики портов
@@ -51,8 +54,14 @@ const usageTextRussian = `krot — управление туннелями WireG
   --vyos                    вывести только команды CLI VyOS (только нативный WireGuard)
   При любом из этих флагов стандартный конфиг не печатается
                             (порядок: AmneziaVPN key, QR-код, команды KeeneticOS, OpenWrt, MikroTik RouterOS и VyOS).
-  --json                    вывод JSON вместо таблицы (list, list-client, udp-listener, udp-checker)
-  --yes                     не запрашивать подтверждение (delete)
+  --json                    вывод JSON вместо таблицы
+                            (list, list-client, history, udp-listener, udp-checker)
+  --yes                     не запрашивать подтверждение (delete, restore, prune-history)
+  --revision N              восстанавливаемая ревизия конфига, 1..999999
+  --at TIME                 восстановить ревизию, действовавшую в момент TIME
+  --keep N                  сохранить N последних ревизий, 1..999999 (prune-history)
+  --before TIME             удалить ревизии, созданные раньше TIME (prune-history)
+  TIME: YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM]; без смещения — UTC
   --listen-duration N|Nm|Nh общее время прослушивания: минуты без суффикса
                             (по умолчанию 15m, максимум 24h)
   --timeout DURATION        таймаут ожидания пакета, например 2s или 500ms (по умолчанию 2s)
@@ -72,6 +81,9 @@ const usageTextRussian = `krot — управление туннелями WireG
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         (без флагов; работает без root)
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

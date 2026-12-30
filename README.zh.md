@@ -395,6 +395,39 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
   退出，且不会输出任何内容。请缩短 `I1`，或在不使用 `--qr` 的情况下重新运行，
   以通过文件传输配置或使用 `--amnezia-key`。
 
+### 历史与恢复
+
+krot 在 `/var/lib/krot` 中保存每个接口的配置历史和操作日志（模式 `0700`，历史文件
+`0600`）。每次成功更改后，配置都会保存为一个带编号的修订。操作日志记录每个操作对配置
+和运行中的接口所做的更改，包括出错后的检查和补偿。在 krot 之外进行的更改，例如手动编辑
+配置，或在运行中的接口上执行 `wg set` 和 `awg set`，会在下次针对该接口运行 krot 时作为
+`external` 单独记录。
+
+```sh
+sudo krot --history --interface awg0                  # 修订和操作日志
+sudo krot --history --interface awg0 --id phone-sergei --json
+sudo krot --restore --interface awg0 --revision 12    # 需要确认
+sudo krot --restore --interface awg0 --at "2026-12-01 10:00" --yes
+sudo krot --prune-history --interface awg0 --keep 100
+sudo krot --prune-history --interface awg0 --before 2026-06-01 --yes
+```
+
+- `--restore` 写入所选修订，并仅通过针对性的 `wg set` 和 `awg set` 命令使运行中接口的
+  活动对端与该修订一致，因此其他客户端的会话保持不变。恢复当前修订会让运行中的接口
+  重新与配置同步。每次恢复都会创建新修订，因此恢复操作可以撤销。
+- 如果修订中的 `[Interface]` 设置不同且接口处于运行状态，恢复会以代码 `5` 退出：应用
+  这些设置需要重启接口，会影响所有客户端，因此请先运行 `--down`。
+- `--at` 选择在指定时刻生效的修订，接受 `YYYY-MM-DD` 和 `YYYY-MM-DDTHH:MM[:SS]`，可附加
+  `Z` 或 `±HH:MM`；未指定偏移的时间按 UTC 解释。外部更改的时间为 krot 检测到它们的时刻。
+- `--delete` 之后历史仍然保留：`--restore` 会重新创建配置，接口在运行 `krot --up`
+  之前保持停止。
+- 如果 `wg set` 或 `awg set` 失败或超时，krot 会检查运行中的接口：实际已生效的更改会
+  保留并给出警告；部分生效的更改仅针对受影响的对端进行补偿，配置随之回滚。日志中的
+  结果：`ok`、`failed`、`compensated`、`inconsistent`、`unknown`、`interrupted`。
+- 没有自动清理：`--prune-history` 按 `--keep N` 或 `--before TIME` 删除旧修订，最新修订
+  始终保留。
+- 历史文件包含服务器私钥和客户端 PSK。客户端私钥不会保存在任何位置。
+
 ### JSON
 
 `--list --json` 输出对象数组，字段包括 `interface`、`type`、
@@ -403,6 +436,8 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
 `public_key`、`addresses[]`、`status`、`latest_handshake`（unix 时间或
 `null`）、`rx_bytes`、`tx_bytes`、`endpoint`（或 `null`）、`created`
 （非 krot 管理的 peer 为 `null`）。空结果为 `[]`。
+
+`--history --json` 以数组形式输出操作日志记录；字段说明见规范的 5.6 节。
 
 `--udp-listener --json` 在成功打开所有套接字后输出一行启动信息：
 `{"port_start":51820,"port_end":51822,"status":"listening"}`。对于单个端口，
@@ -414,10 +449,10 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
 |---|---|
 | 0 | 成功 |
 | 1 | 内部或意外错误（包括无法将更改应用到运行中的接口——配置已回滚） |
-| 2 | CLI 使用错误（标志；有客户端时未使用 `--yes` 且 stdin 非终端的删除操作） |
+| 2 | CLI 使用错误（标志；stdin 非终端时未使用 `--yes` 执行有客户端的删除、恢复或历史清理操作） |
 | 3 | 值验证错误（包括缺少 endpoint、“config too large for QR”） |
-| 4 | 未找到对象（接口、客户端） |
-| 5 | 冲突：已存在、地址或端口被占用、无空闲地址 |
+| 4 | 未找到对象（接口、客户端、修订、历史） |
+| 5 | 冲突：已存在、地址或端口被占用、无空闲地址、恢复需要先执行 `--down` |
 | 6 | 环境：无 root、缺少工具、AmneziaWG 版本不受支持 |
 | 7 | 10 秒内无法获取 `/run/lock/krot.lock` 锁 |
 | 10 | 用户取消操作 |
@@ -476,7 +511,7 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
   权限为 `0600`。
 - 所有修改操作都会对 `/run/lock/krot.lock` 获取排他 `flock`——
   并发运行（例如 Salt 和人工操作）不会丢失更改。
-- krot 不创建备份。
+- 配置历史和操作日志保存在 `/var/lib/krot` 中；参见“历史与恢复”。
 
 ## 限制
 

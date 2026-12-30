@@ -29,6 +29,9 @@ const (
 	ActLockClient   Action = "lock-client"
 	ActUnlockClient Action = "unlock-client"
 	ActListClient   Action = "list-client"
+	ActHistory      Action = "history"
+	ActRestore      Action = "restore"
+	ActPruneHistory Action = "prune-history"
 	ActDoctor       Action = "doctor"
 	ActUDPListener  Action = "udp-listener"
 	ActUDPChecker   Action = "udp-checker"
@@ -37,6 +40,7 @@ const (
 var allActions = []Action{
 	ActList, ActCreate, ActDelete, ActUp, ActDown,
 	ActAddClient, ActDeleteClient, ActLockClient, ActUnlockClient, ActListClient,
+	ActHistory, ActRestore, ActPruneHistory,
 	ActDoctor, ActUDPListener, ActUDPChecker,
 }
 
@@ -44,6 +48,9 @@ const (
 	DefaultListenDuration = 15 * time.Minute
 	MaxListenDuration     = 24 * time.Hour
 )
+
+// MaxRevision — верхняя граница --revision и --keep (SPEC 4.4).
+const MaxRevision = 999999
 
 type need int
 
@@ -70,7 +77,8 @@ type param struct {
 var paramTable = []param{
 	{"type", false, map[Action]need{ActList: opt, ActCreate: req}},
 	{"interface", false, map[Action]need{ActList: opt, ActCreate: opt, ActDelete: req, ActUp: req, ActDown: req,
-		ActAddClient: req, ActDeleteClient: req, ActLockClient: req, ActUnlockClient: req, ActListClient: req}},
+		ActAddClient: req, ActDeleteClient: req, ActLockClient: req, ActUnlockClient: req, ActListClient: req,
+		ActHistory: req, ActRestore: req, ActPruneHistory: req}},
 	{"ip", false, map[Action]need{ActList: opt, ActCreate: req, ActAddClient: opt}},
 	{"port", false, map[Action]need{ActList: opt, ActCreate: req, ActUDPListener: req, ActUDPChecker: req}},
 	{"endpoint", false, map[Action]need{ActCreate: req, ActAddClient: opt}},
@@ -78,7 +86,7 @@ var paramTable = []param{
 	{"dns", false, map[Action]need{ActCreate: opt, ActAddClient: opt}},
 	{"i1", false, map[Action]need{ActCreate: opt}},
 	{"mimic", false, map[Action]need{ActCreate: opt, ActAddClient: opt}},
-	{"id", false, map[Action]need{ActAddClient: req, ActDeleteClient: req, ActLockClient: req, ActUnlockClient: req, ActListClient: opt}},
+	{"id", false, map[Action]need{ActAddClient: req, ActDeleteClient: req, ActLockClient: req, ActUnlockClient: req, ActListClient: opt, ActHistory: opt}},
 	{"allowed-ips", false, map[Action]need{ActAddClient: req}},
 	{"psk", true, map[Action]need{ActAddClient: opt}},
 	{"qr", true, map[Action]need{ActAddClient: opt}},
@@ -87,8 +95,12 @@ var paramTable = []param{
 	{"openwrt", true, map[Action]need{ActAddClient: opt}},
 	{"mikrotik", true, map[Action]need{ActAddClient: opt}},
 	{"vyos", true, map[Action]need{ActAddClient: opt}},
-	{"json", true, map[Action]need{ActList: opt, ActListClient: opt, ActUDPListener: opt, ActUDPChecker: opt}},
-	{"yes", true, map[Action]need{ActDelete: opt}},
+	{"json", true, map[Action]need{ActList: opt, ActListClient: opt, ActHistory: opt, ActUDPListener: opt, ActUDPChecker: opt}},
+	{"yes", true, map[Action]need{ActDelete: opt, ActRestore: opt, ActPruneHistory: opt}},
+	{"revision", false, map[Action]need{ActRestore: opt}},
+	{"at", false, map[Action]need{ActRestore: opt}},
+	{"keep", false, map[Action]need{ActPruneHistory: opt}},
+	{"before", false, map[Action]need{ActPruneHistory: opt}},
 	{"address", false, map[Action]need{ActUDPChecker: req}},
 	{"listen-duration", false, map[Action]need{ActUDPListener: opt}},
 	{"timeout", false, map[Action]need{ActUDPChecker: opt}},
@@ -96,6 +108,12 @@ var paramTable = []param{
 	{"echo-size", false, map[Action]need{ActUDPChecker: opt}},
 	{"workers", false, map[Action]need{ActUDPChecker: opt}},
 	{"verbose", true, map[Action]need{ActUDPListener: opt, ActUDPChecker: opt}},
+}
+
+// oneOf — пары параметров, из которых обязателен ровно один (SPEC 4.3 ¹ ²).
+var oneOf = map[Action][2]string{
+	ActRestore:      {"revision", "at"},
+	ActPruneHistory: {"keep", "before"},
 }
 
 // Command — результат разбора.
@@ -136,11 +154,34 @@ type Command struct {
 
 	ListenDuration time.Duration
 
+	Revision int       // restore: номер ревизии (SPEC 6.18)
+	At       time.Time // restore: момент, UTC
+	Keep     int       // prune-history: число сохраняемых ревизий (SPEC 6.19)
+	Before   time.Time // prune-history: граница, UTC
+
 	set map[string]bool
+	raw map[string]string
 }
 
 // Has сообщает, был ли параметр задан в командной строке.
 func (c *Command) Has(name string) bool { return c.set[name] }
+
+// Args — заданные параметры для журнала (SPEC 5.6): имя без `--` → значение строкой,
+// true для флага без значения. Действие в набор не входит.
+func (c *Command) Args() map[string]any {
+	out := map[string]any{}
+	for _, p := range paramTable {
+		if !c.set[p.name] {
+			continue
+		}
+		if p.isBool {
+			out[p.name] = true
+		} else {
+			out[p.name] = c.raw[p.name]
+		}
+	}
+	return out
+}
 
 var (
 	interfaceRe = regexp.MustCompile(`^[a-zA-Z0-9_.=+-]{1,15}$`)
@@ -148,6 +189,7 @@ var (
 	digitsRe    = regexp.MustCompile(`^[0-9]{1,6}$`)
 	labelRe     = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
 	durationRe  = regexp.MustCompile(`^([0-9]+)([mh])?$`)
+	momentRe    = regexp.MustCompile(`^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:[T ]([0-9]{2}:[0-9]{2})(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$`)
 )
 
 // ValidInterfaceName проверяет имя интерфейса (SPEC 4.4; "." и ".." Linux не допускает).
@@ -237,6 +279,10 @@ func Parse(args []string) (*Command, error) {
 			return nil, errs.Usagef("--%s requires --%s", act, p.name)
 		}
 	}
+	// SPEC 4.3 ¹ ²: из пары обязателен ровно один параметр.
+	if pair, ok := oneOf[act]; ok && set[pair[0]] == set[pair[1]] {
+		return nil, errs.Usagef("--%s requires exactly one of --%s and --%s", act, pair[0], pair[1])
+	}
 	// SPEC 4.3: --i1 допустим только для awg*.
 	if set["i1"] {
 		if t, ok := awg.ParseType(values["type"]); ok && !t.IsAmnezia() {
@@ -254,7 +300,7 @@ func Parse(args []string) (*Command, error) {
 		}
 	}
 
-	c := &Command{Action: act, set: set}
+	c := &Command{Action: act, set: set, raw: values}
 	if err := c.fill(values); err != nil {
 		return nil, err
 	}
@@ -411,6 +457,26 @@ func (c *Command) fill(v map[string]string) error {
 			return errs.Invalidf("invalid --workers %q: must be an integer 1..%d", v["workers"], portcheck.MaxWorkers)
 		}
 	}
+	for _, f := range []struct {
+		name string
+		dst  *int
+	}{{"revision", &c.Revision}, {"keep", &c.Keep}} {
+		if c.Has(f.name) {
+			if *f.dst, err = parseInt(v[f.name], 1, MaxRevision); err != nil {
+				return errs.Invalidf("invalid --%s %q: must be an integer 1..%d", f.name, v[f.name], MaxRevision)
+			}
+		}
+	}
+	for _, f := range []struct {
+		name string
+		dst  *time.Time
+	}{{"at", &c.At}, {"before", &c.Before}} {
+		if c.Has(f.name) {
+			if *f.dst, err = ParseMoment(v[f.name]); err != nil {
+				return errs.Invalidf("invalid --%s %q: must be YYYY-MM-DD, optionally with THH:MM[:SS] and an offset Z or ±HH:MM", f.name, v[f.name])
+			}
+		}
+	}
 	c.PSK, c.QR, c.AmneziaKey, c.Keenetic = c.Has("psk"), c.Has("qr"), c.Has("amnezia-key"), c.Has("keenetic")
 	c.OpenWrt, c.MikroTik, c.VyOS = c.Has("openwrt"), c.Has("mikrotik"), c.Has("vyos")
 	c.JSON, c.Yes = c.Has("json"), c.Has("yes")
@@ -445,6 +511,30 @@ func parseListenDuration(s string) (time.Duration, error) {
 		return 0, errs.Invalidf("invalid --listen-duration %q: must be a positive number of minutes (N or Nm) or hours (Nh), at most 24h", s)
 	}
 	return time.Duration(n) * unit, nil
+}
+
+// ParseMoment разбирает дату и время --at/--before (SPEC 4.4): YYYY-MM-DD или
+// YYYY-MM-DD[T ]HH:MM[:SS] с необязательным смещением Z или ±HH:MM; без смещения — UTC.
+func ParseMoment(s string) (time.Time, error) {
+	m := momentRe.FindStringSubmatch(s)
+	if m == nil {
+		return time.Time{}, strconv.ErrSyntax
+	}
+	if m[2] == "" {
+		return time.Parse(time.DateOnly, m[1])
+	}
+	sec, zone := m[3], m[4]
+	if sec == "" {
+		sec = ":00"
+	}
+	if zone == "" {
+		zone = "Z"
+	}
+	t, err := time.Parse(time.RFC3339, m[1]+"T"+m[2]+sec+zone)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return t.UTC(), nil
 }
 
 func parseInt(s string, lo, hi int) (int, error) {

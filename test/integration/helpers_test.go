@@ -33,6 +33,7 @@ const (
 	wgDir    = "/etc/wireguard"
 	awgDir   = "/etc/amnezia/amneziawg"
 	unitDir  = "/etc/systemd/system"
+	stateDir = "/var/lib/krot/interfaces" // история krot (SPEC 5.6)
 )
 
 var krotBin string
@@ -81,6 +82,9 @@ func refuseLeftovers() error {
 		if m, _ := filepath.Glob(filepath.Join(d, prefix+"*.conf")); len(m) > 0 {
 			return fmt.Errorf("leftovers from a previous run: %v; remove them first", m)
 		}
+	}
+	if m, _ := filepath.Glob(filepath.Join(stateDir, prefix+"*")); len(m) > 0 {
+		return fmt.Errorf("history leftovers from a previous run: %v; remove them first", m)
 	}
 	for _, ns := range []string{nsSrv, nsCli} {
 		if _, err := os.Stat("/run/netns/" + ns); err == nil {
@@ -189,8 +193,95 @@ func newTunnel(t *testing.T, typ string, n int) *tunnel {
 	t.Cleanup(func() {
 		run("systemctl", "disable", "--now", tu.unit)
 		os.Remove(tu.conf)
+		os.RemoveAll(filepath.Join(stateDir, tu.name))
 	})
 	return tu
+}
+
+// historyRecord — поля записи журнала krot, нужные тестам (SPEC 5.6).
+type historyRecord struct {
+	Kind     string  `json:"kind"`
+	Action   string  `json:"action"`
+	Client   *string `json:"client"`
+	Revision *int    `json:"revision"`
+	Result   *string `json:"result"`
+}
+
+func (tu *tunnel) history(t *testing.T) []historyRecord {
+	t.Helper()
+	var recs []historyRecord
+	out := mustKrot(t, "--history", "--interface", tu.name, "--json")
+	if err := json.Unmarshal([]byte(out), &recs); err != nil {
+		t.Fatalf("--history --json: %v %s", err, out)
+	}
+	return recs
+}
+
+// latestRevision — номер последней ревизии конфига туннеля.
+func (tu *tunnel) latestRevision(t *testing.T) int {
+	t.Helper()
+	latest := 0
+	for _, r := range tu.history(t) {
+		if r.Revision != nil && *r.Revision > latest {
+			latest = *r.Revision
+		}
+	}
+	if latest == 0 {
+		t.Fatal("tunnel has no revisions")
+	}
+	return latest
+}
+
+// faultWrapper — обёртка wg|awg в отдельном каталоге PATH (SPEC 6.20, 8.3): первый
+// `set <if> peer` запуска завершается ошибкой после частичного (partial) или полного
+// (after) применения. Каталог создаётся в /var/lib: /tmp и /run контейнера — noexec.
+type faultWrapper struct {
+	dir string
+}
+
+func (tu *tunnel) faultWrapper(t *testing.T) *faultWrapper {
+	t.Helper()
+	real, err := exec.LookPath(tu.tool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, err := os.MkdirTemp("/var/lib", "krot-it-wrap-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	script := "#!/bin/sh\n" +
+		"real=" + real + "\n" +
+		"if [ \"$1\" = set ] && [ \"$3\" = peer ] && [ -n \"$KROT_IT_FAULT\" ] && [ ! -e \"$KROT_IT_FAULT_DONE\" ]; then\n" +
+		"  : > \"$KROT_IT_FAULT_DONE\"\n" +
+		"  case \"$KROT_IT_FAULT\" in\n" +
+		"  partial) \"$real\" set \"$2\" peer \"$4\"; echo 'Unable to modify interface: Cannot allocate memory' >&2; exit 1 ;;\n" +
+		"  after) \"$real\" \"$@\"; echo 'Unable to modify interface: Interrupted system call' >&2; exit 1 ;;\n" +
+		"  esac\n" +
+		"fi\n" +
+		"exec \"$real\" \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(dir, tu.tool), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return &faultWrapper{dir: dir}
+}
+
+// krot запускает krot в серверном netns с обёрткой в PATH и режимом сбоя mode.
+func (w *faultWrapper) krot(mode string, args ...string) (stdout, stderr string, code int) {
+	marker := filepath.Join(w.dir, "fault-done")
+	os.Remove(marker)
+	var o, e bytes.Buffer
+	cmd := exec.Command("ip", append([]string{"netns", "exec", nsSrv, krotBin}, args...)...)
+	cmd.Env = append(os.Environ(), "PATH="+w.dir+":"+os.Getenv("PATH"), "KROT_IT_FAULT="+mode, "KROT_IT_FAULT_DONE="+marker)
+	cmd.Stdout, cmd.Stderr = &o, &e
+	err := cmd.Run()
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		code = ee.ExitCode()
+	} else if err != nil {
+		code = -1
+	}
+	return o.String(), e.String(), code
 }
 
 // addDropIn помещает unit в серверный netns. Drop-in лежит в /etc: если netns пропадёт
@@ -228,6 +319,9 @@ func (tu *tunnel) addClient(t *testing.T, id string, extra ...string) string {
 }
 
 // clientUp поднимает клиентский интерфейс из выданного конфига в клиентском netns.
+// wg-quick запускается через bash: AppArmor-профиль wg-quick хоста (Ubuntu 26.04)
+// привязан к пути /usr/bin/wg-quick и разрешает читать конфиги только из /etc/wireguard,
+// а клиентский конфиг лежит во временном каталоге теста.
 func (tu *tunnel) clientUp(t *testing.T, cfg string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -235,8 +329,12 @@ func (tu *tunnel) clientUp(t *testing.T, cfg string) {
 	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	mustRun(t, "ip", "netns", "exec", nsCli, tu.quick, "up", path)
-	t.Cleanup(func() { run("ip", "netns", "exec", nsCli, tu.quick, "down", path) })
+	quick, err := exec.LookPath(tu.quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, "ip", "netns", "exec", nsCli, "bash", quick, "up", path)
+	t.Cleanup(func() { run("ip", "netns", "exec", nsCli, "bash", quick, "down", path) })
 }
 
 func ping(args ...string) bool {

@@ -405,6 +405,45 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
   추가하기 전에 종료 코드 `3`으로 종료하며 아무것도 출력하지 않습니다. `I1`을 줄이거나
   `--qr` 없이 다시 실행하여 구성을 파일로 전달하거나 `--amnezia-key`를 사용하십시오.
 
+### 기록과 복원
+
+krot은 각 인터페이스의 구성 기록과 작업 로그를 `/var/lib/krot`에 보관합니다(모드
+`0700`, 기록 파일 `0600`). 변경이 성공할 때마다 구성은 번호가 붙은 리비전으로
+저장됩니다. 작업 로그에는 각 작업이 구성과 실행 중인 인터페이스에서 무엇을 바꿨는지가
+오류 후 검사와 보정을 포함해 기록됩니다. 구성을 직접 편집하거나 실행 중인 인터페이스에
+`wg set`, `awg set`을 실행하는 등 krot 밖에서 이루어진 변경은 다음에 해당 인터페이스에
+대해 krot을 실행할 때 `external`로 따로 기록됩니다.
+
+```sh
+sudo krot --history --interface awg0                  # 리비전과 작업 로그
+sudo krot --history --interface awg0 --id phone-sergei --json
+sudo krot --restore --interface awg0 --revision 12    # 확인을 요청함
+sudo krot --restore --interface awg0 --at "2026-12-01 10:00" --yes
+sudo krot --prune-history --interface awg0 --keep 100
+sudo krot --prune-history --interface awg0 --before 2026-06-01 --yes
+```
+
+- `--restore`는 선택한 리비전을 기록하고 실행 중인 인터페이스의 활성 피어를
+  `wg set`, `awg set` 대상 지정 명령만으로 리비전에 맞춥니다. 따라서 다른 클라이언트의
+  세션은 유지됩니다. 현재 리비전을 복원하면 실행 중인 인터페이스가 구성과 다시
+  동기화됩니다. 복원할 때마다 새 리비전이 만들어지므로 복원을 되돌릴 수 있습니다.
+- 리비전의 `[Interface]` 설정이 다르고 인터페이스가 실행 중이면 복원은 코드 `5`로
+  종료됩니다. 이 설정을 적용하려면 모든 클라이언트에 영향을 주는 재시작이 필요하므로
+  먼저 `--down`을 실행하세요.
+- `--at`은 지정한 시점에 적용되던 리비전을 선택합니다. `YYYY-MM-DD`와
+  `YYYY-MM-DDTHH:MM[:SS]`를 받으며 `Z` 또는 `±HH:MM`을 덧붙일 수 있습니다. 오프셋이
+  없는 시간은 UTC로 해석합니다. 외부 변경의 시간은 krot이 그 변경을 감지한 시점입니다.
+- 기록은 `--delete` 후에도 남습니다. `--restore`가 구성을 다시 만들며 인터페이스는
+  `krot --up`을 실행할 때까지 중지된 상태로 유지됩니다.
+- `wg set` 또는 `awg set`이 실패하거나 시간 초과되면 krot은 실행 중인 인터페이스를
+  확인합니다. 실제로 적용된 변경은 경고와 함께 유지되고, 일부만 적용된 변경은 영향을
+  받은 피어에 대해서만 보정되며 구성은 롤백됩니다. 작업 로그의 결과: `ok`, `failed`,
+  `compensated`, `inconsistent`, `unknown`, `interrupted`.
+- 자동 정리는 없습니다. `--prune-history`가 `--keep N` 또는 `--before TIME`으로 오래된
+  리비전을 삭제하며, 최신 리비전은 항상 유지됩니다.
+- 기록 파일에는 서버 개인 키와 클라이언트 PSK가 들어 있습니다. 클라이언트 개인 키는
+  어디에도 저장되지 않습니다.
+
 ### JSON
 
 `--list --json`은 `interface`, `type`, `version`, `addresses[]`, `port`, `status`,
@@ -413,6 +452,9 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
 `latest_handshake`(Unix 시간 또는 `null`), `rx_bytes`, `tx_bytes`, `endpoint`(또는 `null`),
 `created`(krot이 관리하지 않는 peer는 `null`) 필드를 가진 객체 배열을 출력합니다.
 결과가 비어 있으면 `[]`입니다.
+
+`--history --json`은 작업 로그 레코드를 배열로 출력합니다. 필드는 사양의 5.6절에
+설명되어 있습니다.
 
 `--udp-listener --json`은 모든 소켓을 연 후 시작 줄 하나를 출력합니다:
 `{"port_start":51820,"port_end":51822,"status":"listening"}`. 단일 포트에서는
@@ -424,10 +466,10 @@ sudo krot --create --type awg2 --ip 10.8.0.1/24 --port 51820 --endpoint vpn.exam
 |---|---|
 | 0 | 성공 |
 | 1 | 내부 또는 예기치 않은 오류(실행 중인 인터페이스에 변경을 적용하지 못한 경우 포함 — 구성 롤백됨) |
-| 2 | CLI 사용 오류(플래그; stdin이 터미널이 아닐 때 클라이언트가 있는 터널을 `--yes` 없이 삭제하는 경우) |
+| 2 | CLI 사용 오류(플래그; stdin이 터미널이 아닐 때 클라이언트가 있는 터널 삭제, 복원 또는 기록 정리를 `--yes` 없이 실행하는 경우) |
 | 3 | 값 검증 오류(endpoint 누락, "config too large for QR" 등) |
-| 4 | 객체를 찾을 수 없음(인터페이스, 클라이언트) |
-| 5 | 충돌: 이미 존재함, 주소 또는 포트 사용 중, 사용 가능한 주소 없음 |
+| 4 | 객체를 찾을 수 없음(인터페이스, 클라이언트, 리비전, 기록) |
+| 5 | 충돌: 이미 존재함, 주소 또는 포트 사용 중, 사용 가능한 주소 없음, 복원에 `--down`이 필요함 |
 | 6 | 환경: root 없음, 도구 누락, 지원되지 않는 AmneziaWG 버전 |
 | 7 | 10초 이내에 `/run/lock/krot.lock` 잠금을 획득하지 못함 |
 | 10 | 사용자가 작업을 취소함 |
@@ -486,7 +528,8 @@ AllowedIPs = 10.8.0.2/32, fd00:8::2/128
 - 쓰기는 원자적입니다(임시 파일 → `fsync` → `rename` → 디렉터리 `fsync`). 권한은 `0600`입니다.
 - 모든 변경 작업은 `/run/lock/krot.lock`에 배타적 `flock`을 획득합니다.
   동시 실행(예: Salt와 사람)에서도 변경 사항이 유실되지 않습니다.
-- krot은 백업을 만들지 않습니다.
+- 구성 기록과 작업 로그는 `/var/lib/krot`에 보관됩니다. 기록과 복원 절을
+  참조하세요.
 
 ## 제한 사항
 

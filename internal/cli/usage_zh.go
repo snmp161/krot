@@ -16,6 +16,9 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --lock-client     锁定客户端
   --unlock-client   解锁客户端
   --list-client     列出客户端
+  --history         显示接口的配置历史和操作日志
+  --restore         恢复接口的配置修订和活动对端
+  --prune-history   删除接口的旧修订和日志记录
   --doctor          检查环境（工具、内核模块、AmneziaWG 版本）
   --udp-listener    用于端口诊断的 UDP 监听器
   --udp-checker     用于端口诊断的 UDP 检查器
@@ -51,8 +54,14 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --vyos                    仅输出 VyOS CLI 命令（仅限原生 WireGuard）
   使用其中任一标志时，不输出纯文本配置
                             （顺序：AmneziaVPN key、QR 码、KeeneticOS、OpenWrt、MikroTik RouterOS 和 VyOS 命令）。
-  --json                    使用 JSON 代替表格（list、list-client、udp-listener、udp-checker）
-  --yes                     不要求确认（delete）
+  --json                    使用 JSON 代替表格
+                            （list、list-client、history、udp-listener、udp-checker）
+  --yes                     不要求确认（delete、restore、prune-history）
+  --revision N              要恢复的配置修订，1..999999
+  --at TIME                 恢复在 TIME 时生效的修订
+  --keep N                  保留最近的 N 个修订，1..999999（prune-history）
+  --before TIME             删除在 TIME 之前创建的修订（prune-history）
+  TIME：YYYY-MM-DD[THH:MM[:SS]][Z|±HH:MM]；未指定偏移时为 UTC
   --listen-duration N|Nm|Nh 总监听时间：无后缀时为分钟（默认 15m，最多 24h）
   --timeout DURATION        数据包超时时间，例如 2s 或 500ms（默认：2s）
   --count N                 每个端口每种类型发送的数据包数，1..100（默认：3）
@@ -71,6 +80,9 @@ const usageTextChineseSimplified = `krot — 管理 WireGuard 和 AmneziaWG 隧�
   --lock-client    --interface --id
   --unlock-client  --interface --id
   --list-client    --interface [--id] [--json]
+  --history        --interface [--id] [--json]
+  --restore        --interface (--revision N | --at TIME) [--yes]
+  --prune-history  --interface (--keep N | --before TIME) [--yes]
   --doctor         （无选项；无需 root 即可运行）
   --udp-listener   --port [--listen-duration] [--json] [--verbose]
   --udp-checker    --address --port [--timeout] [--count] [--echo-size] [--workers] [--json] [--verbose]

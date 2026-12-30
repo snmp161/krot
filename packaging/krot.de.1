@@ -25,6 +25,8 @@ verwenden ausschließlich gezielte
 oder
 .B awg set
 Peer-Aufrufe, sodass andere verbundene Clients nicht beeinträchtigt werden.
+krot speichert den Verlauf jeder Konfiguration und ein Journal seiner Vorgänge,
+erfasst Änderungen außerhalb von krot und kann eine frühere Revision wiederherstellen.
 .SH AKTIONEN
 .TP
 .B \-\-list
@@ -53,6 +55,21 @@ Deaktiviert oder stellt einen Client wieder her, ohne andere Peers zu ändern.
 .TP
 .B \-\-list\-client
 Listet Clients, Adressen, Status, letzten Handshake und Verkehrszähler auf.
+.TP
+.B \-\-history
+Zeigt den Konfigurationsverlauf und das Vorgangsjournal einer Schnittstelle,
+einschließlich Änderungen außerhalb von krot. Unterstützt Tabellen- und JSON-Ausgabe.
+.TP
+.B \-\-restore
+Stellt eine Konfigurationsrevision wieder her und gleicht die aktiven Peers einer
+laufenden Schnittstelle ausschließlich mit gezielten Peer-Aufrufen an. Fragt nach einer
+Bestätigung, sofern nicht
+.B \-\-yes
+angegeben ist.
+.TP
+.B \-\-prune\-history
+Entfernt alte Revisionen und Journaleinträge einer Schnittstelle. Eine automatische
+Bereinigung gibt es nicht; die neueste Revision bleibt immer erhalten.
 .TP
 .B \-\-doctor
 Nur lesende Umgebungsdiagnose. Erfordert weder root noch die globale Sperre.
@@ -157,11 +174,35 @@ und geben DNS als Kommentar aus, ohne es anzuwenden. Routen, NAT, Forwarding und
 Firewall werden nicht konfiguriert. AmneziaWG wird nur von OpenWrt unterstützt.
 .TP
 .B \-\-json
-Gibt JSON statt einer Tabelle für list, list-client und UDP-Modi aus. JSON-Schlüssel
-sowie Status- und Detailwerte werden nicht lokalisiert.
+Gibt für list, list-client, history und die UDP-Modi JSON statt einer Tabelle aus.
+JSON-Schlüssel, Statuswerte und detail-Werte werden nicht lokalisiert.
 .TP
 .B \-\-yes
-Fragt beim Löschen eines Tunnels nicht nach Bestätigung.
+Fragt beim Löschen eines Tunnels, Wiederherstellen einer Revision oder Bereinigen des
+Verlaufs nicht nach Bestätigung.
+.TP
+.BI \-\-revision " N"
+Wiederherzustellende Konfigurationsrevision, von 1 bis 999999.
+.TP
+.BI \-\-at " TIME"
+Stellt die zum Zeitpunkt TIME gültige Revision wieder her:
+.BR YYYY-MM-DD ,
+.B YYYY-MM-DDTHH:MM
+oder
+.BR YYYY-MM-DDTHH:MM:SS ,
+optional gefolgt von
+.B Z
+oder
+.BR \(+-HH:MM .
+Statt des T ist ein Leerzeichen zulässig. Eine Zeit ohne Offset gilt als UTC.
+.TP
+.BI \-\-keep " N"
+Anzahl der neuesten Revisionen, die beim Bereinigen des Verlaufs erhalten bleiben,
+von 1 bis 999999.
+.TP
+.BI \-\-before " TIME"
+Entfernt beim Bereinigen des Verlaufs Revisionen, die vor TIME erstellt wurden. TIME
+verwendet dasselbe Format wie bei der Wiederherstellung.
 .TP
 .BI \-\-timeout " DURATION"
 Antwort-Timeout für ein UDP-Paket, zum Beispiel
@@ -241,10 +282,11 @@ Fehler bei der Verwendung der Befehlszeile.
 Ungültiger Wert.
 .TP
 .B 4
-Schnittstelle oder Client nicht gefunden.
+Schnittstelle, Client, Revision oder Verlauf nicht gefunden.
 .TP
 .B 5
-Konflikt: Objekt existiert bereits, oder Adresse oder Port ist belegt.
+Konflikt: Ein Objekt existiert bereits, eine Adresse oder ein Port ist belegt, oder
+eine Wiederherstellung erfordert zuerst das Stoppen der Schnittstelle.
 .TP
 .B 6
 Umgebungsfehler: fehlende Rechte, Tools oder erforderliche AmneziaWG-Version.
@@ -264,6 +306,17 @@ AmneziaWG-Schnittstellenkonfigurationen.
 .TP
 .I /run/lock/krot.lock
 Globale krot-Sperre.
+.TP
+.I /var/lib/krot
+Konfigurationsverlauf und Vorgangsjournal: Revisionen in
+.IR interfaces/<interface>/revisions/ ,
+das Journal in
+.IR journal.jsonl ,
+und der laufende Vorgang in
+.IR pending.json .
+krot erstellt das Verzeichnis mit Modus 0700. Kein Paket besitzt es, und das Entfernen
+des Pakets, auch mit purge, löscht es nicht. Der Verlauf enthält den privaten Schlüssel
+des Servers und die Pre-Shared Keys der Clients.
 .TP
 .I /etc/apt/sources.list.d/krot.list
 APT-Quelle, die durch das DEB-Paket installiert wird.
@@ -308,6 +361,13 @@ Einen UDP-Portbereich mit 64 Workern und Fortschrittsmeldungen prüfen:
 krot \-\-udp\-checker \-\-address 203.0.113.1 \e
     \-\-port 51820:51830 \-\-workers 64 \-\-verbose
 .fi
+.PP
+Verlauf einer Schnittstelle anzeigen und eine Revision wiederherstellen:
+.PP
+.nf
+sudo krot \-\-history \-\-interface awg0
+sudo krot \-\-restore \-\-interface awg0 \-\-revision 12
+.fi
 .SH HINWEISE
 Root ist für help, version, doctor oder UDP-Prüfung nicht erforderlich. Der UDP-Listener
 erfordert root nur für Ports unter 1024 oder wenn /proc/net/udp und /proc/net/udp6
@@ -322,6 +382,12 @@ Interface-Konfigurationen können wie bei wg-quick/awg-quick symbolische Links a
 normale Dateien sein. Der Linkname dient als Interface-Name. Änderungen werden in die
 Zieldatei geschrieben, ohne den Link zu ersetzen; \-\-delete entfernt nur den Link.
 Defekte Links werden mit einer Warnung übersprungen.
+.PP
+Schlägt wg set oder awg set fehl oder läuft in ein Timeout, liest krot den Zustand der
+laufenden Schnittstelle. Eine tatsächlich angewendete Änderung bleibt mit einer Warnung
+erhalten; eine teilweise angewendete Änderung wird nur für die betroffenen Peers
+kompensiert, und die Konfiguration wird zurückgesetzt. Änderungen außerhalb von krot
+werden beim nächsten Lauf von krot für die Schnittstelle im Verlauf erfasst.
 .PP
 krot installiert weder WireGuard noch AmneziaWG und konfiguriert keine NAT-,
 Forwarding- oder Firewall-Regeln oder sysctl-Einstellungen.

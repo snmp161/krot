@@ -24,6 +24,7 @@ AmneziaVPN 密鑰和 KeeneticOS 命令。
 或
 .B awg set
 對端調用，因此不會影響其他已連接的客戶端。
+krot 保存每個配置的歷史和操作日誌，記錄在 krot 之外進行的更改，並可恢復以前的修訂。
 .SH 操作
 .TP
 .B \-\-list
@@ -52,6 +53,18 @@ KeeneticOS CLI 命令。
 .TP
 .B \-\-list\-client
 列出客戶端、地址、狀態、上次握手和流量計數器。
+.TP
+.B \-\-history
+顯示接口的配置歷史和操作日誌，包括在 krot 之外進行的更改。支持表格或 JSON 輸出。
+.TP
+.B \-\-restore
+恢復配置修訂，並僅通過針對性的對端調用使運行中接口的活動對端與該修訂一致。
+除非指定
+.BR \-\-yes ，
+否則會請求確認。
+.TP
+.B \-\-prune\-history
+刪除接口的舊修訂和日誌記錄。沒有自動清理；最新修訂始終保留。
 .TP
 .B \-\-doctor
 只讀環境診斷。不需要 root，也不會獲取全局鎖。
@@ -152,11 +165,32 @@ OpenWrt、MikroTik RouterOS 和 VyOS 指令）。
 不予套用。不配置路由、NAT、轉發或防火牆。僅 OpenWrt 支持 AmneziaWG。
 .TP
 .B \-\-json
-在 list、list-client 和 UDP 模式下輸出 JSON 而非表格。JSON 鍵以及狀態和
-detail 值不本地化。
+對 list、list-client、history 和 UDP 模式輸出 JSON 而非表格。
+JSON 鍵、狀態值和 detail 值不做本地化。
 .TP
 .B \-\-yes
-刪除隧道時不要求確認。
+刪除隧道、恢復修訂或清理歷史時不請求確認。
+.TP
+.BI \-\-revision " N"
+要恢復的配置修訂，範圍為 1 到 999999。
+.TP
+.BI \-\-at " TIME"
+恢復在 TIME 時生效的修訂：
+.BR YYYY-MM-DD 、
+.B YYYY-MM-DDTHH:MM
+或
+.BR YYYY-MM-DDTHH:MM:SS ；
+可附加
+.B Z
+或
+.BR \(+-HH:MM 。
+可用空格代替 T。未指定偏移的時間按 UTC 解釋。
+.TP
+.BI \-\-keep " N"
+清理歷史時保留的最新修訂數，範圍為 1 到 999999。
+.TP
+.BI \-\-before " TIME"
+清理歷史時刪除在 TIME 之前創建的修訂。TIME 的格式與恢復時相同。
 .TP
 .BI \-\-timeout " DURATION"
 一個 UDP 數據包的響應超時時間，例如
@@ -231,10 +265,10 @@ detail 值不本地化。
 無效值。
 .TP
 .B 4
-未找到接口或客戶端。
+未找到接口、客戶端、修訂或歷史。
 .TP
 .B 5
-衝突：對象已存在，或者地址或端口已被佔用。
+衝突：對象已存在、地址或端口被佔用，或者恢復前需要先停止接口。
 .TP
 .B 6
 環境錯誤：缺少權限、工具或所需的 AmneziaWG 版本。
@@ -254,6 +288,17 @@ AmneziaWG 接口配置。
 .TP
 .I /run/lock/krot.lock
 krot 全局鎖。
+.TP
+.I /var/lib/krot
+配置歷史和操作日誌：修訂位於
+.IR interfaces/<interface>/revisions/ ，
+日誌位於
+.IR journal.jsonl ，
+進行中的操作位於
+.IR pending.json 。
+krot 以模式 0700 創建該目錄。
+該目錄不屬於任何軟件包，刪除軟件包（包括 purge）不會刪除它。
+歷史中包含服務器私鑰和客戶端預共享密鑰。
 .TP
 .I /etc/apt/sources.list.d/krot.list
 由 DEB 軟件包安裝的 APT 軟件源。
@@ -297,6 +342,13 @@ sudo krot \-\-add\-client \-\-interface awg0 \-\-id phone \e
 krot \-\-udp\-checker \-\-address 203.0.113.1 \e
     \-\-port 51820:51830 \-\-workers 64 \-\-verbose
 .fi
+.PP
+顯示接口的歷史並恢復修訂：
+.PP
+.nf
+sudo krot \-\-history \-\-interface awg0
+sudo krot \-\-restore \-\-interface awg0 \-\-revision 12
+.fi
 .SH 注意
 help、version、doctor 或 UDP 檢查不需要 root。UDP 監聽器僅在端口低於 1024
 或 /proc/net/udp 和 /proc/net/udp6 不可讀時需要 root。其他操作需要 root。
@@ -308,6 +360,11 @@ help、version、doctor 或 UDP 檢查不需要 root。UDP 監聽器僅在端口
 介面設定檔可以是指向普通檔案的符號連結，與 wg-quick/awg-quick 相同。連結名稱用作
 介面名稱。更改會寫入目標檔案而不會替換連結，\-\-delete 僅刪除連結。失效的連結會在
 警告後略過。
+.PP
+如果 wg set 或 awg set 失敗或超時，krot 會讀取運行中接口的狀態：
+實際已生效的更改會保留並給出警告；
+部分生效的更改僅針對受影響的對端進行補償，配置隨之回滾。
+在 krot 之外進行的更改會在下次針對該接口運行 krot 時記錄到歷史中。
 .PP
 krot 不安裝 WireGuard 或 AmneziaWG，也不配置 NAT、轉發、防火牆規則或 sysctl 設置。
 .SH "另請參閱"
